@@ -4,7 +4,7 @@ Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Mon
 
 ## Probar el mapa
 
-Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y modelos propios. El cielo 2D, los bancos y las farolas se cargan del contenido base de Garry’s Mod.
+Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 
 ## Continuar el proyecto
 
@@ -33,8 +33,8 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 
 1. Se alinearon las tres capturas del encargo con ortofotos del ICGC. El centro del trazo verde se convirtió en un perímetro georreferenciado.
 2. Se combinó el relieve LiDAR con el viario y las huellas de edificio. El mapa usa coordenadas locales en metros antes de convertirlas a unidades de Source, con 39,37008 unidades por metro.
-3. Se trazaron los elementos del parque y se construyeron el portal y la pérgola como geometría editable. El arbolado propio se generó en SMD, se compiló con StudioMDL y se empotró en el BSP junto con sus materiales.
-4. Se compiló con las herramientas del juego y se comprobó la carga en Sandbox. Las pruebas de colisión detalladas y las capturas archivadas corresponden a una revisión anterior. [Verificaciones y estado](PROGRESS.md)
+3. Se trazaron los elementos del parque y se construyeron el portal y la pérgola como geometría editable. Las mallas SMD del arbolado y el mobiliario se compilaron con StudioMDL y se empotraron en el BSP junto con sus materiales.
+4. Se compiló con las herramientas del juego y se comprobó la carga en Sandbox. Cada tanda de pruebas se relaciona con su compilación en el registro del proyecto. [Verificaciones y estado](PROGRESS.md)
 
 ## Archivos principales
 
@@ -42,7 +42,7 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 |---|---|
 | `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
 | `generate_map.py` y `park-*.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
-| `make_materials.py`, `make_trees.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales y el arbolado. |
+| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
 | `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
 | `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
 

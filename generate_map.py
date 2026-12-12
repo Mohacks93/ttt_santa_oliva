@@ -1,5 +1,6 @@
 """Rebuild ttt_santa_oliva.vmf from the bundled metric surveys and traced features."""
 import argparse
+from bisect import bisect_right
 import json
 import math
 import random
@@ -21,6 +22,11 @@ CLIP = "TOOLS/TOOLSPLAYERCLIP"
 WORLD = -113, -120, 127, 120
 SKY_CAMERA = 0, 0, 6500
 SKY_SCALE = 24
+# Shared sampled grid for the terrain and items resting against it.
+TERRAIN_X = (-113, -97, -81, -65, -49, -41, -33, -25, -17, -9, -1, 7, 15, 23, 31, 39,
+             55, 71, 87, 103, 119, 127)
+TERRAIN_Y = (-120, -104, -88, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0, 8, 16, 24,
+             32, 40, 48, 64, 80, 96, 112, 120)
 
 
 def load(path):
@@ -68,6 +74,23 @@ def faces(geom):
                     yield coords(triangle)
 
 
+def terrain_triangles(x, y, xx, yy):
+    a, b, c, d = (x, y), (xx, y), (xx, yy), (x, yy)
+    if (x + y) // 4 % 2:
+        return (a, b, d), (b, c, d)
+    return (a, b, c), (a, c, d)
+
+
+def terrain_plane(triangle, height):
+    a, b, c = triangle
+    za, zb, zc = [height(p) for p in triangle]
+    dx1, dy1, dx2, dy2 = b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]
+    det = dx1 * dy2 - dx2 * dy1
+    gx = ((zb - za) * dy2 - (zc - za) * dy1) / det
+    gy = (dx1 * (zc - za) - dx2 * (zb - za)) / det
+    return lambda p: za + gx * (p[0] - a[0]) + gy * (p[1] - a[1])
+
+
 class Elevations:
     def __init__(self, path):
         data = load(path)
@@ -111,7 +134,7 @@ class VMF:
         fields = "".join(f' "{key}" "{value}"\n' for key, value in data.items())
         self.entities.append("entity\n{\n" + fields + "}\n")
 
-    def brush(self, ring, top, bottom, top_material, side_material=None, light=16):
+    def brush(self, ring, top, bottom, top_material, side_material=None, light=16, underside=None):
         if len(ring) < 3:
             return
         loop = Polygon(ring).simplify(.014, preserve_topology=True)
@@ -131,7 +154,7 @@ class VMF:
         _, j, k = max(triples, key=lambda a: Polygon([ring[i] for i in a]).area)
         sides = [
             ((top[0], top[k], top[j]), top_material, (1, 0, 0), (0, -1, 0)),
-            ((bottom[0], bottom[j], bottom[k]), NODRAW if top_material != SKY else SKY,
+            ((bottom[0], bottom[j], bottom[k]), underside or (NODRAW if top_material != SKY else SKY),
              (1, 0, 0), (0, -1, 0)),
         ]
         if top_material == CLIP:
@@ -142,7 +165,8 @@ class VMF:
             sides.append(((top[i], top[n], bottom[n]), side_material, (*along, 0), (0, 0, -1)))
         output = [f'solid\n{{\n "id" "{uid}"\n']
         for plane, mat, u, v in sides:
-            scale = {"masonry": .29, "grass_dry": .57, "hill": .72, "rock_hill": .85}
+            scale = {"masonry": .29, "historic_brick": .37, "grass_dry": .57,
+                     "hill": .72, "rock_hill": .85, "portal_pavers": .31}
             axis_scale = scale.get(mat.rsplit("/", 1)[-1], .38)
             plane_text = " ".join(f"({self.vector(self.transform(p))})" for p in plane)
             output.append(
@@ -204,12 +228,22 @@ class Survey:
     def pixel(self, p):
         return local([a * p[0] + b * p[1] + c for a, b, c in self.affine])
 
+    def ground(self, p):
+        i = min(len(TERRAIN_X) - 2, bisect_right(TERRAIN_X, p[0]) - 1)
+        j = min(len(TERRAIN_Y) - 2, bisect_right(TERRAIN_Y, p[1]) - 1)
+        triangles = terrain_triangles(TERRAIN_X[i], TERRAIN_Y[j], TERRAIN_X[i + 1], TERRAIN_Y[j + 1])
+        first, second = triangles
+        triangle = first if Polygon(first).covers(Point(p)) else second
+        return terrain_plane(triangle, self.near)(p)
+
     def zone_list(self):
         zones = []
         metres_per_pixel = math.hypot(self.affine[0][0], self.affine[1][0])
         materials = {"court": "court", "grass": "grass", "gravel": "saulo",
-                     "terrace": "terrace", "footpath": "walk"}
-        priorities = {"court": 0, "footpath": 1, "terrace": 2, "grass": 3, "gravel": 4}
+                     "terrace": "terrace", "footpath": "walk", "portal_paving": "portal_pavers",
+                     "brick_paving": "walk_brick"}
+        priorities = {"court": 0, "portal_paving": 0, "brick_paving": 0, "footpath": 1,
+                      "terrace": 2, "grass": 3, "gravel": 4}
         for item in sorted(self.park, key=lambda p: priorities.get(p["kind"], 5)):
             if item["kind"] not in materials:
                 continue
@@ -245,31 +279,11 @@ def build_terrain(vmf, survey):
     zones = survey.zone_list()
     shapes = [shape for shape, _ in zones]
     spatial = STRtree(shapes)
-    x0, y0, x1, y1 = WORLD
     height = survey.near
-    # Keep shared tile edges continuous where the sampling interval changes.
-    xs = [x0, -97, -81, -65, -49, -41, -33, -25, -17, -9, -1, 7, 15, 23, 31, 39,
-          55, 71, 87, 103, 119, x1]
-    ys = [y0, -104, -88, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0, 8, 16, 24,
-          32, 40, 48, 64, 80, 96, 112, y1]
-    for y, yy in zip(ys, ys[1:]):
-        for x, xx in zip(xs, xs[1:]):
-            a, b, c, d = (x, y), (xx, y), (xx, yy), (x, yy)
-            if (x + y) // 4 % 2:
-                triangles = ((a, b, d), (b, c, d))
-            else:
-                triangles = ((a, b, c), (a, c, d))
-            for triangle in triangles:
-                a, b, c = triangle
-                za, zb, zc = [height(p) for p in triangle]
-                dx1, dy1, dx2, dy2 = b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]
-                det = dx1 * dy2 - dx2 * dy1
-                gx = ((zb - za) * dy2 - (zc - za) * dy1) / det
-                gy = (dx1 * (zc - za) - dx2 * (zb - za)) / det
-
-                def plane(p):
-                    return za + gx * (p[0] - a[0]) + gy * (p[1] - a[1])
-
+    for y, yy in zip(TERRAIN_Y, TERRAIN_Y[1:]):
+        for x, xx in zip(TERRAIN_X, TERRAIN_X[1:]):
+            for triangle in terrain_triangles(x, y, xx, yy):
+                plane = terrain_plane(triangle, height)
                 remaining = Polygon(triangle)
                 base = "grass_dry" if y > 45 or x < -55 else "saulo"
                 candidates = sorted(spatial.query(remaining, predicate="intersects"))
@@ -303,7 +317,7 @@ def wall(vmf, line, height, bottom, offset, width=.42):
         vmf.brush(rectangle(a, b, width + .11, .04), lambda p: top(p) + .09, top, material("coping"))
 
 
-def steps(vmf, lower, upper, width, z0, z1, count):
+def steps(vmf, lower, upper, width, z0, z1, count, rail_sides=(-1, 1)):
     vec = upper[0] - lower[0], upper[1] - lower[1]
     for i in range(count):
         a = xy_add(lower, vec, i / count)
@@ -312,7 +326,7 @@ def steps(vmf, lower, upper, width, z0, z1, count):
         vmf.beam(a, b, width, z0 - .30, z, material("coping"))
     along = direction(lower, upper)
     normal = -along[1], along[0]
-    for sign in (-1, 1):
+    for sign in rail_sides:
         a, b = [xy_add(p, normal, sign * width * .44) for p in (lower, upper)]
         for i in (0, 1, 2, 3):
             p = xy_add(a, (b[0] - a[0], b[1] - a[1]), i / 3)
@@ -327,7 +341,7 @@ def steps(vmf, lower, upper, width, z0, z1, count):
 
 
 def park_structures(vmf, survey):
-    height = survey.near
+    height = survey.ground
     f = survey.features
     wall(vmf, f["murete-valles"], height, height, .55)
     wall(vmf, f["murete-garraf"], height, height, .61)
@@ -359,11 +373,12 @@ def park_structures(vmf, survey):
         vmf.beam(left, right, .15, deck + 2.74, deck + 2.85, material("wood"), .16)
     # Low, open half-ring of coping at the edge of the circular dance floor.
     center = survey.pixel((390, 450))
-    for index in range(15):
-        first, second = [math.radians(65 + i * 12) for i in (index, index + 1)]
-        a, b = [xy_add(center, (math.cos(rad), math.sin(rad)), 5.28) for rad in (first, second)]
-        z = max(height(a), height(b))
-        vmf.beam(a, b, .36, min(height(a), height(b)) - .20, z + .14, material("coping"), .016)
+    for radius, lift in ((5.24, .12), (5.54, .24)):
+        for index in range(15):
+            first, second = [math.radians(65 + i * 12) for i in (index, index + 1)]
+            a, b = [xy_add(center, (math.cos(rad), math.sin(rad)), radius) for rad in (first, second)]
+            z = max(height(a), height(b))
+            vmf.beam(a, b, .32, min(height(a), height(b)) - .20, z + lift, material("coping"), .016)
 
 
 def build_portal(vmf, survey):
@@ -372,52 +387,109 @@ def build_portal(vmf, survey):
     along = direction(south, north)
     right = along[1], -along[0]
     base = max(survey.near(north), survey.near(south))
-    span = 3.22
-    opening = 2.22
-    left = xy_add(south, right, -span / 2)
-    for side in (-1, 1):
-        center = (span + opening) * .25 * side
+    span = 4.12
+    opening = 3.10
+    n_face = xy_add(north, along, .057)
+    s_face = xy_add(south, along, -.057)
+    for lo, hi, outside in ((-span / 2, -opening / 2, "masonry"), (opening / 2, span / 2, "historic_brick")):
+        center = (lo + hi) / 2
         a, b = [xy_add(p, right, center) for p in (south, north)]
-        vmf.beam(a, b, (span - opening) * .5, base - 1.25, base + 2.80, material("brick"))
-    vmf.beam(south, north, span, base + 2.83, base + 5.23, material("plaster_light"))
-    n_face = xy_add(north, along, .046)
-    s_face = xy_add(south, along, -.046)
-    for p, facade in ((n_face, "brick"), (s_face, "plaster_light")):
-        vmf.beam(xy_add(p, right, -span / 2), xy_add(p, right, span / 2), .11,
-                 base + 2.72, base + 5.26, material(facade))
-        vmf.beam(xy_add(p, right, -opening / 2), xy_add(p, right, opening / 2), .16,
-                 base + 2.60, base + 2.83, material("wood"))
+        vmf.beam(a, b, hi - lo, base - 1.65, base + 2.80, material("plaster_sand"))
+        for p in (s_face, n_face):
+            pier = xy_add(p, right, center)
+            vmf.beam(xy_add(pier, right, -(hi - lo) / 2), xy_add(pier, right, (hi - lo) / 2),
+                     .23, base - 1.54, base + 2.80, material(outside))
+            vmf.beam(xy_add(pier, right, -(hi - lo) / 2 - .025),
+                     xy_add(pier, right, (hi - lo) / 2 + .025), .25,
+                     base + 2.63, base + 2.82, material("coping"))
+    vmf.brush(rectangle(south, north, span), base + 5.28, base + 2.82,
+              material("plaster_light"), material("plaster_light"), underside=material("plaster_sand"))
+
+    def face_stripe(p, x0, x1, z0, z1, width, mat):
+        vmf.beam(xy_add(p, right, x0), xy_add(p, right, x1), width, base + z0, base + z1, material(mat))
+
+    face_stripe(n_face, -span / 2, span / 2, 2.80, 5.31, .155, "historic_brick")
+    for p in (n_face, s_face):
+        face_stripe(p, -opening / 2 - .075, opening / 2 + .075, 2.61, 2.83, .20, "dark")
+        for level, projection in ((5.14, .20), (5.24, .30)):
+            face_stripe(p, -span / 2 - .04, span / 2 + .04, level, level + .075, projection, "historic_brick")
     for i in range(9):
         p = xy_add(south, along, (.5 + i) * math.dist(south, north) / 9)
-        vmf.beam(xy_add(p, right, -opening / 2), xy_add(p, right, opening / 2),
-                 .14, base + 2.64, base + 2.90, material("wood"))
+        vmf.brush(rectangle(xy_add(p, right, -opening / 2), xy_add(p, right, opening / 2), .16),
+                  base + 2.87, base + 2.64, material("dark"), underside=material("dark"))
     for i in (-1, 1):
         ridge_a, ridge_b = xy_add(south, along, -.21), xy_add(north, along, .21)
         edge_a = xy_add(ridge_a, right, i * (span + .45) / 2)
         edge_b = xy_add(ridge_b, right, i * (span + .45) / 2)
         def roof(p):
-            off = abs((p[0] - left[0]) * right[0] + (p[1] - left[1]) * right[1] - span / 2)
-            return base + 5.99 - .34 * off
-        vmf.brush([ridge_a, edge_a, edge_b, ridge_b], roof, base + 5.21, material("roof"))
-    balcony = xy_add(s_face, along, -.47)
-    vmf.beam(xy_add(balcony, right, -.86), xy_add(balcony, right, .86), .85,
-             base + 3.06, base + 3.19, material("coping"))
-    rail = xy_add(s_face, along, -.88)
-    vmf.beam(xy_add(rail, right, -.86), xy_add(rail, right, .86), .08,
-             base + 3.96, base + 4.03, material("metal"))
-    for i in range(-5, 6):
-        vmf.column(xy_add(rail, right, i * .17), .059, base + 3.18, base + 3.99, material("metal"))
-    vmf.beam(xy_add(s_face, right, -.63), xy_add(s_face, right, .63), .15,
-             base + 3.24, base + 4.83, material("glass"))
-    for p in (north, south):
-        q = xy_add(p, right, -.75 if p == north else .52)
-        vmf.column(q, .12, base + 3.25, base + 4.86, material("wood"))
-    # Voussoirs mark the blind relieving arch over the lintel.
-    for i in range(11):
-        offset0, offset1 = [(j / 11 - .5) * opening for j in (i, i + 1)]
-        a, b = [xy_add(n_face, right, offset) for offset in (offset0, offset1)]
-        z = base + 2.92 + .42 * (1 - ((offset0 + offset1) / opening) ** 2)
-        vmf.beam(a, b, .16, z, z + .19, material("coping"))
+            off = abs((p[0] - south[0]) * right[0] + (p[1] - south[1]) * right[1])
+            return base + 6.01 - .30 * off
+        vmf.brush([ridge_a, edge_a, edge_b, ridge_b], roof, base + 5.25, material("roof_aged"),
+                  underside=material("wood"))
+    vmf.brush(rectangle(south, north, span + .19, .08), base + 5.34, base + 5.23,
+              material("wood"), underside=material("wood"))
+
+    # Projecting sill and dark frame of the south balcony.
+    balcony = xy_add(s_face, along, -.37)
+    face_stripe(balcony, -1.02, 1.02, 3.04, 3.18, .77, "coping")
+    rail = xy_add(s_face, along, -.71)
+    for level in (3.28, 4.07):
+        face_stripe(rail, -.99, .99, level, level + .049, .052, "dark")
+    for i in range(-6, 7):
+        vmf.column(xy_add(rail, right, i * .16), .045, base + 3.16, base + 4.10, material("dark"))
+    for hand in (-1, 1):
+        a, b = [xy_add(p, right, hand * .98) for p in (rail, s_face)]
+        vmf.beam(a, b, .050, base + 4.07, base + 4.12, material("dark"))
+    face_stripe(s_face, -.81, .81, 3.19, 4.95, .18, "wood")
+    front = xy_add(s_face, along, -.095)
+    for x0, x1 in ((-.72, -.045), (.045, .72)):
+        face_stripe(front, x0, x1, 3.30, 4.85, .048, "glass")
+    for level in (3.89, 4.44):
+        face_stripe(xy_add(front, along, -.023), -.73, .73, level, level + .044, .068, "wood")
+
+    # A continuous segmented relieving arch over the rectangular north opening.
+    for i in range(15):
+        a, b = [xy_add(n_face, right, (j / 15 - .5) * opening) for j in (i, i + 1)]
+        def arch_level(p):
+            distance = (p[0] - n_face[0]) * right[0] + (p[1] - n_face[1]) * right[1]
+            start = (a[0] - n_face[0]) * right[0] + (a[1] - n_face[1]) * right[1]
+            end = start + math.dist(a, b)
+            z0, z1 = [base + 2.88 + .39 * (1 - (2 * x / opening) ** 2) for x in (start, end)]
+            return z0 + (z1 - z0) * (distance - start) / math.dist(a, b)
+
+        vmf.brush(rectangle(a, b, .289), lambda p: arch_level(p) + .23, arch_level,
+                  material("arch_brick"))
+
+    # Narrow masonry stair against the adjoining house, leading to the
+    # existing raised door. Keep its projection on the east jamb side.
+    top = xy_add(xy_add(n_face, right, 2.14), along, .18)
+    landing = xy_add(top, along, .72)
+    mid_top = xy_add(landing, along, 1.42)
+    mid_bottom = xy_add(mid_top, along, .37)
+    foot = xy_add(mid_bottom, along, 1.64)
+    foot_z = survey.ground(foot) - .11
+    landing_z = base + 2.68
+    mid_z = (foot_z + landing_z) / 2
+    stair_width = .82
+    steps(vmf, foot, mid_bottom, stair_width, foot_z, mid_z, 8, (-1,))
+    steps(vmf, mid_top, landing, stair_width, mid_z, landing_z, 8, (-1,))
+    vmf.beam(mid_top, landing, stair_width, foot_z - .34, mid_z - .22, material("plaster_sand"))
+    vmf.beam(mid_top, mid_bottom, stair_width, foot_z - .34, mid_z, material("coping"))
+    vmf.beam(top, landing, stair_width, foot_z - .34, landing_z, material("coping"))
+    door_face = xy_add(n_face, along, .12)
+    face_stripe(door_face, 1.77, 2.55, 2.68, 4.49, .24, "historic_brick")
+    face_stripe(xy_add(door_face, along, .145), 1.84, 2.48, 2.73, 4.37, .095, "dark")
+    face_stripe(door_face, 1.74, 2.57, 4.40, 4.51, .28, "coping")
+
+    # The red heritage marker and the square bollard are both visible from Garraf.
+    marker = xy_add(xy_add(s_face, along, -.30), right, -1.91)
+    marker_z = survey.ground(marker)
+    vmf.column(marker, .22, marker_z - .18, marker_z + 1.39, material("asphalt_red"))
+    vmf.column(marker, .232, marker_z + 1.36, marker_z + 1.44, material("asphalt_red"))
+    bollard = xy_add(xy_add(s_face, along, -.56), right, .46)
+    bollard_z = survey.ground(bollard)
+    vmf.column(bollard, .14, bollard_z - .16, bollard_z + .67, material("metal"))
+    vmf.column(bollard, .158, bollard_z + .65, bollard_z + .72, material("coping"))
 
 
 def building_roof(vmf, poly, eave, tile, rise):
@@ -516,13 +588,20 @@ def build_buildings(vmf, survey, portal_mask):
             good_lidar = building.get("roof_lidar_points", 0) >= 5 and p50 >= max(2, expected_eave * .48)
             eave = ground + (max(2.4, p25) if good_lidar else expected_eave)
             rise = min(3.1, max(.3, p90 - p25)) if good_lidar else 1.8
+            distance_to_park = survey.perimeter.distance(footprint)
             plaster = material(rv.choice(palette))
             tile = material(rv.choice(("roof", "roof", "roof_aged")))
+            pitched = footprint.area >= 13 and rv.random() > .13
+            # Distant roofs keep their height and plan. Reserve the extra
+            # ridge and slope planes for silhouettes around the playable park.
+            if pitched and distance_to_park > 30:
+                eave += rise * .57
+                pitched = False
             for ring in faces(footprint):
                 vmf.brush(ring, eave, bottom, tile, plaster, 32)
-            if footprint.area >= 13 and rv.random() > .13:
+            if pitched:
                 building_roof(vmf, footprint, eave, tile, rise)
-            if survey.perimeter.distance(footprint) < 4.0 and footprint.area >= 18:
+            if distance_to_park < 4.0 and footprint.area >= 18:
                 levels_visible = min(levels, max(1, int((eave - ground + .59) / 2.75)))
                 facade(vmf, footprint, ground, levels_visible, rv)
             built += 1
@@ -533,28 +612,65 @@ def build_props(vmf, survey, occupied):
     features = load(ROOT / "park-props.json")["features"]
     models = {
         "tree": ["santa_oliva/arbre_parc", "santa_oliva/arbre_parc_alt"],
-        "bench": ["props_trainstation/benchoutdoor01a"],
-        "lamp": ["props_c17/lamppost03a_off"],
+        "bench": ["santa_oliva/banc_llistons"],
+        "lamp": ["santa_oliva/llum_difusor"],
+        "swing": ["santa_oliva/gronxadors"],
     }
     rng = random.Random(1837)
+    occupied_guard = occupied.buffer(.6)
     for item in features:
         kind = item.get("kind")
         if kind not in models or "center" not in item:
             continue
         p = survey.pixel(item["center"])
-        if occupied.buffer(.6).contains(Point(p)):
+        if occupied_guard.contains(Point(p)):
             continue
         yaw = item.get("heading", rng.randrange(360))
         model = rng.choice(models[kind])
         if kind == "tree" and "portal" in item["id"]:
             model = "santa_oliva/olivera"
-        vmf.entity("prop_static", (*p, survey.near(p) - .19),
-                   model="models/" + model + ".mdl", angles=f"0 {yaw} 0",
-                   solid="6" if kind != "tree" else "0", fademindist="-1", fademaxdist="0",
-                   screenspacefade="0", disableshadows="0")
-        if kind == "tree":
-            # Only the trunk blocks players.
-            vmf.column(p, .24, survey.near(p) - .35, survey.near(p) + 2.3, CLIP)
+        floor = survey.ground(p)
+        add_prop(vmf, model, p, floor - .035, yaw)
+        if kind in ("tree", "lamp"):
+            width, height = (.24, 2.3) if kind == "tree" else (.096, 2.7)
+            vmf.column(p, width, floor - .21, floor + height, CLIP)
+        if kind == "bench":
+            along = (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)))
+            a, b = [xy_add(p, along, distance) for distance in (-.87, .87)]
+            vmf.beam(a, b, .34, floor - .16, floor + .47, CLIP)
+    for key in ("vallado-juegos-norte", "vallado-juegos-sur"):
+        build_fence(vmf, survey.features[key], survey)
+
+
+def add_prop(vmf, model, p, z, yaw, pitch=0):
+    vmf.entity("prop_static", (*p, z), model=f"models/{model}.mdl",
+               angles=f"{pitch:.5f} {yaw:.5f} 0", solid="0", fademindist="-1",
+               fademaxdist="0", screenspacefade="0", disableshadows="0")
+
+
+def build_fence(vmf, points, survey):
+    for a, b in zip(points, points[1:]):
+        length = math.dist(a, b)
+        d = direction(a, b)
+        yaw = math.degrees(math.atan2(d[1], d[0]))
+        i = 0.0
+        while length - i >= .64:
+            module = 2 if length - i >= 1.94 else 1
+            end = min(i + module, length)
+            left, right = xy_add(a, d, i), xy_add(a, d, end)
+            p = xy_add(a, d, (i + end) / 2)
+            dz = survey.ground(right) - survey.ground(left)
+            pitch = -math.degrees(math.atan2(dz, math.dist(left, right)))
+            add_prop(vmf, f"santa_oliva/tanca_{module}m", p, survey.ground(p) - .018, yaw, pitch)
+            i = end
+        # A continuous low collision strip follows the visible fence.
+        z0, z1 = survey.ground(a), survey.ground(b)
+
+        def slope(p):
+            ratio = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / length
+            return z0 + ratio * (z1 - z0)
+
+        vmf.beam(a, b, .09, lambda p: slope(p) - .21, lambda p: slope(p) + .58, CLIP)
 
 
 def build_skybox(vmf, survey):

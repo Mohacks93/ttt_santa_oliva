@@ -1,0 +1,6 @@
+Gamemode: [L] Sandbox (sandbox)
+Map: ttt_santa_oliva_revision
+SANTA_PORTAL fraction=1.0000 startsolid=false
+SANTA_FENCE fraction=0.4846 startsolid=false
+SANTA_MATERIAL primary_errors 0
+SANTA_CAPTURE_DONE 5

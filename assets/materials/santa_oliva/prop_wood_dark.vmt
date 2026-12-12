@@ -1,0 +1,5 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/wood"
+ "$color2" "[.7 .69 .66]"
+}

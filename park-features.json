@@ -4,6 +4,10 @@
   "origin": "upper_left",
   "method": "Trazado visual de la captura sin perímetro, contrastado con las plantas municipales de 1996 y 2009 y las fotos del expediente de 2019. Los planos de obra se usan para acotar rasgos cubiertos por sombra, árboles y rótulos.",
   "features": [
+    {"id":"pavimento-del-porxo","kind":"portal_paving","geometry":"polygon","points":[[552,413],[577,415],[579,436],[585,449],[555,452],[554,439]],"source":"fotos Commons de las dos caras y PDF p. 164","notes":"Losas grises bajo las vigas. El borde se estima en planta."},
+    {"id":"banda-roja-garraf","kind":"brick_paving","geometry":"polygon","points":[[551,451],[585,447],[589,453],[550,458]],"source":"foto Commons cara exterior y Street View Garraf, junio 2024","notes":"Banda transversal de adoquín rojizo frente al portal."},
+    {"id":"vallado-juegos-norte","kind":"fence","geometry":"line","points":[[468,262],[483,244],[505,219],[518,229],[528,251],[539,280],[543,295]],"source":"foto panorámica municipal p. 24 y ortofoto ICGC","notes":"Trazado estimado del cierre bajo. El extremo este queda abierto por el paso peatonal."},
+    {"id":"vallado-juegos-sur","kind":"fence","geometry":"line","points":[[535,301],[516,305],[500,290],[484,275],[475,267]],"source":"foto panorámica municipal p. 24 y ortofoto ICGC","notes":"Cierre bajo con interrupción en la conexión al paseo."},
     {"id":"pista-circular","kind":"court","geometry":"circle","center":[390,450],"radius_px":29,"source":"captura 2 y PDF p. 164","notes":"Pista de pavimento claro con anillo ligeramente hundido y gradas curvas parciales."},
     {"id":"explanada-sur","kind":"gravel","geometry":"polygon","points":[[311,521],[312,496],[316,465],[321,433],[334,404],[351,387],[365,379],[398,387],[431,395],[454,401],[471,404],[483,437],[480,484],[448,503],[417,521]],"source":"captura 2 y PDF pp. 24 y 164","notes":"Explanada de arena alrededor de pista circular y árboles."},
     {"id":"parterre-sur","kind":"grass","geometry":"polygon","points":[[373,363],[388,344],[398,332],[415,320],[430,334],[448,346],[469,356],[477,369],[467,400],[448,398],[424,388],[400,381]],"source":"captura 2 y PDF p. 24"},

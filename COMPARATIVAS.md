@@ -1,6 +1,20 @@
 # Capturas y referencias
 
-Las capturas archivadas se tomaron dentro de Garry’s Mod antes de incorporar el arbolado propio y el ajuste final de luces. Sirven para comparar la planta y la posición de las piezas principales. Los encuadres son aproximados.
+## Revisión del portal y el parque
+
+Las cinco vistas se capturaron en Sandbox con la compilación final LDR/HDR. [Registro de carga y colisiones](capturas/revision-portal/prueba-motor.txt)
+
+| Vista en el mapa | Qué comprobar | Referencia real |
+|---|---|---|
+| [Cara sur del portal](capturas/revision-portal/01-porxo-sur.jpg) | Jambas, vigas, bolardo, placa, adoquín y balcón. La foto enmarca principalmente el paso y es anterior. | [Foto de Enfo, CC BY-SA 3.0](references/commons/portal-cara-exterior.jpg) |
+| [Cara norte del portal](capturas/revision-portal/02-porxo-norte.jpg) | Arco rebajado y escalera lateral con puerta elevada. Queda precisar la forja. | [Foto de Enfo, CC BY-SA 3.0](references/commons/portal-cara-posterior.jpg) |
+| [Valla y columpios](capturas/revision-portal/03-columpios.jpg) | Armazón de dos plazas, altura del cerramiento y relación con los caminos. | [Panorámica municipal, p. 24](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=24) |
+| [Pista y bancos](capturas/revision-portal/04-pista-y-bancos.jpg) | Anillo de gradas, forma de los listones y posición de la pareja de bancos. | [Detalle de planta, p. 164](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=164) |
+| [Parque desde la terraza](capturas/revision-portal/05-parque-desde-terraza.jpg) | Pendiente, parterres y continuidad hacia Carrer Vallès. | [Panorámica municipal, p. 24](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=24) |
+
+## Revisión anterior
+
+Estas capturas en Garry’s Mod son anteriores al arbolado propio y al ajuste de luces. Sirven para comparar la planta y la posición de las piezas principales. Los encuadres son aproximados.
 
 | Vista en el mapa | Qué comprobar | Referencia real |
 |---|---|---|

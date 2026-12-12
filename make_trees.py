@@ -31,10 +31,11 @@ def triangle(material, points, uv, target):
         target.append("0 " + " ".join(f"{n:.5f}" for n in (*p, *normal, u, v)))
 
 
-def branch(a, b, start, end, output):
+def branch(a, b, start, end, output, material="tree_bark"):
     a, b = np.asarray(a), np.asarray(b)
     axis = unit(b - a)
-    side = unit(np.cross(axis, (1, 0, 0)))
+    guide = (0, 1, 0) if abs(axis[0]) > .9 else (1, 0, 0)
+    side = unit(np.cross(axis, guide))
     forward = np.cross(axis, side)
     vertices = [side * math.cos(i * math.tau / 7) + forward * math.sin(i * math.tau / 7) for i in range(7)]
     for i, d in enumerate(vertices):
@@ -42,8 +43,8 @@ def branch(a, b, start, end, output):
         p, q, r, s = a + d * start, a + e * start, b + e * end, b + d * end
         u0, u1 = i / 7, (i + 1) / 7
         h = float(np.linalg.norm(b - a)) / 65
-        triangle("tree_bark", (p, q, r), ((u0, 0), (u1, 0), (u1, h)), output)
-        triangle("tree_bark", (p, r, s), ((u0, 0), (u1, h), (u0, h)), output)
+        triangle(material, (p, q, r), ((u0, 0), (u1, 0), (u1, h)), output)
+        triangle(material, (p, r, s), ((u0, 0), (u1, h), (u0, h)), output)
 
 
 def leaves(pos, width, height, rng, output):
@@ -83,12 +84,16 @@ def model(name, radius, height, mature, seed):
         r = radius * rng.uniform(.05, .55)
         p = (r * math.cos(phi), r * math.sin(phi), height * rng.uniform(.74, .94))
         leaves(p, rng.uniform(.23, .35) * radius, height * rng.uniform(.10, .145), rng, mesh)
+    write_prop(name, mesh, "wood")
+
+
+def write_prop(name, mesh, surface):
     smd = ('version 1\nnodes\n0 "root" -1\nend\nskeleton\ntime 0\n0 0 0 0 0 0 0\nend\n'
            'triangles\n' + '\n'.join(mesh) + '\nend\n')
     (SOURCE / f"{name}.smd").write_text(smd, encoding="ascii")
     (SOURCE / f"{name}.qc").write_text(
         f'$modelname "santa_oliva/{name}.mdl"\n$staticprop\n$body "body" "{name}.smd"\n'
-        f'$cdmaterials "santa_oliva/"\n$surfaceprop "wood"\n'
+        f'$cdmaterials "santa_oliva/"\n$surfaceprop "{surface}"\n'
         f'$sequence "idle" "{name}.smd" fps 1\n', encoding="ascii",
     )
 
@@ -136,16 +141,17 @@ def build():
     model("arbre_parc_alt", 71, 237, False, 291)
 
 
-def compile_models(gmod=None):
+def compile_models(gmod=None, *, names):
     game = find_gmod(gmod)
     compiler = find_tools(game) / "studiomdl.exe"
     with tempfile.TemporaryDirectory(prefix="santa_model_", dir=ROOT) as folder:
         stage = Path(folder)
         shutil.copyfile(game / "garrysmod/gameinfo.txt", stage / "gameinfo.txt")
-        for pattern in ("*.qc", "*.smd"):
-            for path in SOURCE.glob(pattern):
+        for name in names:
+            for suffix in (".qc", ".smd"):
+                path = SOURCE / (name + suffix)
                 shutil.copyfile(path, stage / path.name)
-        for qc in sorted(stage.glob("*.qc")):
+            qc = stage / f"{name}.qc"
             subprocess.run([compiler, "-game", stage, qc], cwd=stage, check=True)
             expected = stage / f"models/santa_oliva/{qc.stem}.mdl"
             if not expected.is_file():
@@ -158,7 +164,7 @@ def main():
     parser.add_argument("--gmod", type=Path)
     args = parser.parse_args()
     build()
-    compile_models(args.gmod)
+    compile_models(args.gmod, names=("arbre_parc", "arbre_parc_alt", "olivera"))
 
 
 if __name__ == "__main__":

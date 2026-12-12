@@ -22,6 +22,10 @@ PALETTES = {
     "coping": ((174, 167, 146), 12, "plaster"),
     "masonry": ((130, 106, 77), 19, "stone"),
     "brick": ((148, 105, 76), 17, "brick"),
+    "historic_brick": ((155, 118, 89), 24, "historic_brick"),
+    "arch_brick": ((165, 121, 86), 23, "historic_brick"),
+    "portal_pavers": ((139, 137, 128), 13, "tiles"),
+    "walk_brick": ((147, 106, 90), 13, "brick"),
     "plaster_sand": ((178, 153, 113), 12, "plaster"),
     "plaster_light": ((188, 175, 151), 10, "plaster"),
     "plaster_rose": ((167, 129, 111), 12, "plaster"),
@@ -80,14 +84,18 @@ def texture(name, palette, strength, pattern):
     variation = strength * (.37 * broad + .29 * detail + .22 * grain)
     if pattern == "stone":
         variation += stone(rng, x, y)
-    elif pattern in ("pavers", "tiles", "brick"):
-        width, height = {"pavers": (16, 16), "tiles": (64, 32), "brick": (32, 16)}[pattern]
+    elif pattern in ("pavers", "tiles", "brick", "historic_brick"):
+        width, height = {"pavers": (16, 16), "tiles": (64, 32), "brick": (32, 16),
+                         "historic_brick": (32, 8)}[pattern]
         row = y // height
         pos = x + (row % 2) * (width // 2)
         grid = rng.normal(0, 7, (SIZE // height, SIZE // width))
         variation += grid[row, (pos // width) % (SIZE // width)]
         mortar = (pos % width < 1.1) | (y % height < 1.2)
-        variation = np.where(mortar, -23 + detail * 3, variation)
+        joint = 10 if pattern == "historic_brick" else -23
+        variation = np.where(mortar, joint + detail * (4 if pattern == "historic_brick" else 3), variation)
+        if pattern == "historic_brick":
+            variation += np.maximum(0, broad + detail * .35) * 11
     elif pattern == "roof":
         row = y // 32
         pos = (x + (row % 2) * 4) % 16
