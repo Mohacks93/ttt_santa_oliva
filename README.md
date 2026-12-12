@@ -16,3 +16,34 @@ Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_sa
 - [Herramientas](TOOLS.md) y [criterios de edición](AGENTS.md)
 
 El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los materiales y las mallas del arbolado. Los datos originales de Catastro se recuperan localmente con el script de descarga. Las referencias redistribuibles conservan su atribución y su licencia.
+
+## Con qué se hizo
+
+| Herramienta o fuente | Uso en el proyecto |
+|---|---|
+| Codex y Python | Investigación y automatización. Los scripts generan el VMF, los materiales de Source y los modelos del arbolado. |
+| Shapely, NumPy, OpenCV, pyproj, tifffile y Pillow | Recorte y triangulación de polígonos, procesamiento de cotas, registro de imágenes, transformación de coordenadas, lectura de GeoTIFF y generación de texturas. |
+| VBSP, VVIS, VRAD, BSPZIP y StudioMDL | Herramientas nativas de Garry’s Mod para geometría y colisiones, visibilidad, luz LDR/HDR, empaquetado y compilación de modelos. |
+| ICGC, IGN, Catastro y OpenStreetMap | Ortofotos y LiDAR para el terreno y las alturas, relieve lejano del IGN, huellas catastrales y ejes de calles de OpenStreetMap. |
+| Google Maps, Street View, planos municipales y Wikimedia Commons | Referencias para situar y contrastar el parque, el portal, los pavimentos, la pérgola y las fachadas. |
+
+[Herramientas y versiones](TOOLS.md) · [Fuentes, créditos y licencias](SOURCES.md) · [Procedencia de la cartografía](geodatos/README.md)
+
+## Cómo se construyó
+
+1. Se alinearon las tres capturas del encargo con ortofotos del ICGC. El centro del trazo verde se convirtió en un perímetro georreferenciado.
+2. Se combinó el relieve LiDAR con el viario y las huellas de edificio. El mapa usa coordenadas locales en metros antes de convertirlas a unidades de Source, con 39,37008 unidades por metro.
+3. Se trazaron los elementos del parque y se construyeron el portal y la pérgola como geometría editable. El arbolado propio se generó en SMD, se compiló con StudioMDL y se empotró en el BSP junto con sus materiales.
+4. Se compiló con las herramientas del juego y se comprobó la carga en Sandbox. Las pruebas de colisión detalladas y las capturas archivadas corresponden a una revisión anterior. [Verificaciones y estado](PROGRESS.md)
+
+## Archivos principales
+
+| Ruta | Contenido |
+|---|---|
+| `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
+| `generate_map.py` y `park-*.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
+| `make_materials.py`, `make_trees.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales y el arbolado. |
+| `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
+| `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
+
+El límite de juego ocupa unos 4.374 m² y presenta 7,44 m de desnivel según el modelo LiDAR. Las fachadas, las cubiertas, los pavimentos finos y parte del mobiliario aún usan aproximaciones. El [plan de trabajo](TODO.md) recoge los tramos y elementos que necesitan más detalle.
