@@ -1,5 +1,19 @@
 # Capturas y referencias
 
+## Revisión de cotas
+
+[Registro de Sandbox](capturas/revision-cotas/prueba-motor.txt) · [Perfiles y comprobaciones](COTAS.md) · [Referencias municipales](SOURCES.md)
+
+| Vista | Qué se aprecia |
+|---|---|
+| [Muro del mirador](capturas/revision-cotas/01-mirador.jpg) | Alzado desde la explanada, escalonamiento de la albardilla y barandilla curva. Persisten pequeñas juntas oscuras en el suelo. |
+| [Escalera junto a la pérgola](capturas/revision-cotas/02-escalera.jpg) | Subida en dos tramos con rellano intermedio, entre los muros de piedra. |
+| [Vallès](capturas/revision-cotas/03-valles.jpg) | Curva de la calle al pie del muro. El talud de enfrente aún requiere vegetación. |
+| [Escalera suroeste](capturas/revision-cotas/04-suroeste.jpg) | Primeros peldaños anchos y segundo tramo entre el muro y Garraf. |
+| [Paseo alto](capturas/revision-cotas/05-paseo.jpg) | Cerramiento de fincas, parapeto y paso hacia la pérgola. Comparar con la primera foto de la página 24. |
+| [Panorámica](capturas/revision-cotas/06-panorama.jpg) | Desnivel del mirador y vista hacia los parterres y la pista. Comparar con la segunda foto de la página 24. |
+| [Garraf](capturas/revision-cotas/07-garraf.jpg) | La pendiente de la calle supera la rasante del parque. La placeta de la derecha sigue pendiente. |
+
 ## Revisión del portal y el parque
 
 Las cinco vistas se capturaron en Sandbox con la compilación final LDR/HDR. [Registro de carga y colisiones](capturas/revision-portal/prueba-motor.txt)

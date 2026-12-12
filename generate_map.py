@@ -212,7 +212,131 @@ class VMF:
             out.write('cameras { "activecamera" "-1" }\ncordons { "active" "0" }\n')
 
 
+def triangulate_region(border, holes, controls):
+    """Constrained Delaunay surface with optional interior height samples."""
+    levels = {p: z for ring in [border, *holes] for p, z in ring}
+    area = Polygon([p for p, z in border], [[p for p, z in h] for h in holes])
+    if not area.is_valid:
+        raise ValueError(f"Invalid grade boundary {area}")
+    cells = [tuple(coords(t)) for t in get_parts(constrained_delaunay_triangles(area))]
+    for p, z in controls:
+        if not area.contains(Point(p)) or area.boundary.distance(Point(p)) < .15:
+            continue
+        if min(math.dist(p, q) for q in levels) < .5:
+            continue
+        # Expand only through shared interior edges. Boundary segments remain fixed.
+        cavity = {next(i for i, t in enumerate(cells) if Polygon(t).covers(Point(p)))}
+        edges = {}
+        def include(i):
+            t = cells[i]
+            for a, b in zip(t, t[1:] + t[:1]):
+                if (b, a) in edges:
+                    del edges[b, a]
+                else:
+                    edges[a, b] = True
+        include(next(iter(cavity)))
+        while True:
+            for i, t in enumerate(cells):
+                if i in cavity or not any((b, a) in edges for a, b in zip(t, t[1:] + t[:1])):
+                    continue
+                (x, y), (u, v), (r, s) = [(a - p[0], b - p[1]) for a, b in t]
+                det = ((x*x + y*y) * (u*s - r*v) - (u*u + v*v) * (x*s - r*y)
+                       + (r*r + s*s) * (x*v - u*y))
+                if det > 1e-8:
+                    include(i)
+                    cavity.add(i)
+                    break
+            else:
+                break
+        cells = [t for i, t in enumerate(cells) if i not in cavity]
+        cells.extend((a, b, p) for a, b in edges)
+        levels[p] = z
+    assert abs(sum(Polygon(t).area for t in cells) - area.area) < .00001
+    for t in cells:
+        yield Polygon(t), terrain_plane(t, levels.__getitem__)
+
+
+class ParkSurface:
+    """Independent grades joined at masonry faces, with no interpolation across drops."""
+    bounds = (-49, -56, 31, 48)
+
+    def __init__(self, survey):
+        data = load(ROOT / "park-levels.json")
+        self.profiles = {k: [(survey.pixel(r), *r[2:]) for r in rows]
+                         for k, rows in data.items() if isinstance(rows, list) and isinstance(rows[0], list)}
+        self.flights = data["flights"]
+        def side(key, index=1):
+            return [(row[0], row[index]) for row in self.profiles[key]]
+        west, north, east = [side(k) for k in ("valles", "north", "terrace")]
+        sw, lip, garraf = [side(k) for k in ("sw_return", "sw_edge", "garraf")]
+        cheek, other = side("stair_west"), side("stair_east")
+        planter = side("planter")
+        inside = (west + north[1:] + east[1:2] + planter[1:] + east[7:] + cheek[1:]
+                  + other[-2:] + garraf[1:] + sw[:0:-1])
+        center = survey.pixel(survey.court["center"])
+        radius = survey.court["radius_px"] * math.hypot(survey.affine[0][0], survey.affine[1][0])
+        def circle(r, z):
+            return [(xy_add(center, (math.cos(i*math.pi/12), math.sin(i*math.pi/12)), r), z)
+                    for i in range(24)]
+        inner, outer = circle(radius, 2.96), circle(radius + 1.15, 3.28)
+        self.cells = list(triangulate_region(inside, [outer], side("park_points")))
+        self.cells += list(triangulate_region(outer, [inner], []))
+        self.cells.append((Polygon([p for p, z in inner]), lambda p: 2.96))
+        # The northern planting strip runs between two diverging stone walls.
+        bed = side("planter", 2) + [(p, z) for (p, _), (_, z) in
+                                     zip(east[5:1:-1], side("planter", 2)[-2:0:-1])]
+        self.cells += list(triangulate_region(bed, [], []))
+        self.cells += list(triangulate_region(sw[3:] + lip[:2:-1], [], []))
+        outline = (side("valles", 2) + side("north", 2)[1:] + side("terrace", 2)[1:]
+                   + side("stair_east", 2) + side("garraf", 2)[1:] + side("sw_edge", 2)[-2::-1])
+        x0, y0, x1, y1 = self.bounds
+        xs = [x for x in TERRAIN_X if x0 <= x <= x1]
+        ys = [y for y in TERRAIN_Y if y0 <= y <= y1]
+        frame = ([(x, y0) for x in xs] + [(x1, y) for y in ys[1:]]
+                 + [(x, y1) for x in xs[-2::-1]] + [(x0, y) for y in ys[-2:0:-1]])
+        self.frame = frame
+        outside = Polygon(frame, [[p for p, z in outline]])
+        extra = side("paving_points")
+        # Carry the surveyed grade across the carriageway, up to the hillside.
+        road = survey.features["eje-valles"]
+        for i in range(1, len(road)-1):
+            p = road[i]
+            dx, dy = direction(road[i-1], road[i+1])
+            extra.append((xy_add(p, (-dy, dx), 4.35), survey.near(p)+.07))
+        for x in xs[1:-1]:
+            for y in ys[1:-1]:
+                p = (x, y)
+                if outside.contains(Point(p)) and outside.boundary.distance(Point(p)) > 2.3:
+                    if min(math.dist(p, q) for q, z in extra) > 3.2:
+                        extra.append((p, survey.near(p)))
+        self.cells += list(triangulate_region([(p, survey.near(p)) for p in frame], [outline], extra))
+        self.stairs = []
+        for name, left, right in (("mirador", side("stair_west", 2)[::-1], other[3::-1]), ("suroeste", lip, sw)):
+            z0, z1 = left[0][1], left[3][1]
+            first, second = self.flights[name]
+            rise = (z1 - z0) / (first + second)
+            def cross(i, f):
+                return [xy_add(e[i][0], (e[i+1][0][0] - e[i][0][0], e[i+1][0][1] - e[i][0][1]), f)
+                        for e in (left, right)]
+            for segment, count, offset in ((0, first, 0), (1, 1, first-1), (2, second, first)):
+                # The last riser of each flight belongs to the landing.
+                spans = max(1, count - 1)
+                for i in range(spans):
+                    a, b = cross(segment, i / spans)
+                    d, c = cross(segment, (i + 1) / spans)
+                    z = z0 + (offset + i + 1) * rise
+                    self.stairs.append((Polygon([a, b, c, d]), lambda p, z=z: z))
+        all_cells = self.cells + self.stairs
+        self.tree = STRtree([g for g, plane in all_cells])
+        self.planes = [plane for g, plane in all_cells]
+        assert abs(sum(g.area for g, plane in all_cells) - box(*self.bounds).area) < 1e-5
+
+    def sample(self, p):
+        return max(self.planes[i](p) for i in self.tree.query(Point(p), predicate="intersects"))
+
+
 class Survey:
+
     def __init__(self, directory):
         self.directory = directory
         data = load(directory / "perimeter.geojson")["properties"]
@@ -225,10 +349,19 @@ class Survey:
             entry["id"]: [self.pixel(p) for p in entry.get("points", [])] for entry in self.park
         }
 
+        self.court = next(f for f in self.park if f["kind"] == "court")
+        self.surface = ParkSurface(self)
+
     def pixel(self, p):
         return local([a * p[0] + b * p[1] + c for a, b, c in self.affine])
 
     def ground(self, p):
+        if box(*self.surface.bounds).covers(Point(p)):
+            return self.surface.sample(p)
+        if hasattr(self, "outer_tree"):
+            found = self.outer_tree.query(Point(p), predicate="intersects")
+            if len(found):
+                return self.outer_planes[found[0]](p)
         i = min(len(TERRAIN_X) - 2, bisect_right(TERRAIN_X, p[0]) - 1)
         j = min(len(TERRAIN_Y) - 2, bisect_right(TERRAIN_Y, p[1]) - 1)
         triangles = terrain_triangles(TERRAIN_X[i], TERRAIN_Y[j], TERRAIN_X[i + 1], TERRAIN_Y[j + 1])
@@ -248,7 +381,7 @@ class Survey:
             if item["kind"] not in materials:
                 continue
             if item["geometry"] == "circle":
-                geom = Point(self.pixel(item["center"])).buffer(item["radius_px"] * metres_per_pixel, 10)
+                geom = Point(self.pixel(item["center"])).buffer(item["radius_px"] * metres_per_pixel, 6)
             else:
                 geom = Polygon(self.features[item["id"]])
             zones.append((geom, materials[item["kind"]]))
@@ -260,6 +393,8 @@ class Survey:
                 continue
             tags = road["tags"]
             highway = tags.get("highway")
+            if highway == "residential" and line.distance(Point(self.pixel((288, 478)))) < .6:
+                line = LineString(self.features["eje-valles"])
             paved = tags.get("surface") in ("paved", "paving_stones", "concrete", "asphalt")
             if highway in ("footway", "path", "steps", "track", "cycleway") and not paved:
                 key, width = "saulo", 1.7
@@ -279,42 +414,86 @@ def build_terrain(vmf, survey):
     zones = survey.zone_list()
     shapes = [shape for shape, _ in zones]
     spatial = STRtree(shapes)
-    height = survey.near
-    for y, yy in zip(TERRAIN_Y, TERRAIN_Y[1:]):
-        for x, xx in zip(TERRAIN_X, TERRAIN_X[1:]):
-            for triangle in terrain_triangles(x, y, xx, yy):
-                plane = terrain_plane(triangle, height)
-                remaining = Polygon(triangle)
-                base = "grass_dry" if y > 45 or x < -55 else "saulo"
-                candidates = sorted(spatial.query(remaining, predicate="intersects"))
-                for index in candidates:
-                    part = remaining.intersection(shapes[index])
-                    for ring in faces(part):
-                        vmf.brush(ring, plane, -16, material(zones[index][1]), NODRAW)
-                    remaining = remaining.difference(part)
-                    if remaining.is_empty:
-                        break
-                for ring in faces(remaining):
-                    vmf.brush(ring, plane, -16, material(base), NODRAW)
-    # A thin buried world brush under the entire local terrain is the fail-safe
-    # for narrow pieces discarded by Source's brush tolerances.
+    x0, y0, x1, y1 = survey.surface.bounds
+    tiles = list(survey.surface.cells)
+    # Connect a coarser outer ring to every surveyed vertex of the central frame.
+    # Retain all playable faces, including the street edges.
+    border = [(p, survey.near(p)) for p in survey.surface.frame]
+    distant = [(x, y) for x in (-113, -89, -65, -41, -17, 7, 31, 55, 79, 103, 127)
+               for y in range(-120, 121, 24) if not (x0 <= x <= x1 and y0 <= y <= y1)]
+    outer = [(p, survey.near(p)) for p in coords(box(*WORLD))]
+    for p in distant:
+        if p not in [q for q, z in outer] and box(*WORLD).boundary.contains(Point(p)):
+            outer.append((p, survey.near(p)))
+    outer.sort(key=lambda pair: math.atan2(pair[0][1], pair[0][0]))
+    controls = [(p, survey.near(p)) for p in distant if box(*WORLD).contains(Point(p))]
+    for p in survey.surface.frame:
+        x, y = p
+        q = (x + 11*((x == x1)-(x == x0)), y + 11*((y == y1)-(y == y0)))
+        if min(math.dist(q, a) for a, _ in controls) > 5:
+            controls.append((q, survey.near(q)))
+    outer_cells = list(triangulate_region(outer, [border], controls))
+    survey.outer_tree = STRtree([g for g, _ in outer_cells])
+    survey.outer_planes = [plane for _, plane in outer_cells]
+    tiles.extend(outer_cells)
+    for remaining, plane in tiles:
+        x, y = remaining.centroid.coords[0]
+        base = "grass_dry" if y > 45 or x < -55 else "saulo"
+        if y > -13 and x < .88*y-26:
+            base = "hill"
+        candidates = sorted(spatial.query(remaining, predicate="intersects"))
+        for index in candidates:
+            part = remaining.intersection(shapes[index])
+            if part.area < .012:
+                continue
+            if remaining.area - part.area < .012:
+                part = remaining
+            for ring in faces(part):
+                vmf.brush(ring, plane, -16, material(zones[index][1]), NODRAW)
+            remaining = remaining.difference(part)
+            if remaining.is_empty:
+                break
+        for ring in faces(remaining):
+            vmf.brush(ring, plane, -16, material(base), NODRAW)
+    for polygon, plane in survey.surface.stairs:
+        vmf.brush(coords(polygon), plane, -16, material("coping"), material("coping"))
     vmf.brush(coords(box(*WORLD)), -13, -17, NODRAW)
 
 
-def wall(vmf, line, height, bottom, offset, width=.42):
-    for a, b in zip(line, line[1:]):
-        if math.dist(a, b) < .20:
-            continue
-        along = direction(a, b)
-        top_a, top_b = height(a) + offset, height(b) + offset
-        slope = (top_b - top_a) / math.dist(a, b)
-
-        def top(p):
-            return top_a + ((p[0] - a[0]) * along[0] + (p[1] - a[1]) * along[1]) * slope
-
-        ring = rectangle(a, b, width, .03)
-        vmf.brush(ring, top, min(top_a, top_b, bottom(a), bottom(b)) - .25, material("masonry"))
-        vmf.brush(rectangle(a, b, width + .11, .04), lambda p: top(p) + .09, top, material("coping"))
+def profiled_wall(vmf, profile, width, rail=False):
+    """Mitred sections share end faces and continuous coping elevations."""
+    axes = [direction(a[0], b[0]) for a, b in zip(profile, profile[1:])]
+    normals = []
+    for u, v in zip([axes[0]] + axes, axes + [axes[-1]]):
+        k = 1 + u[0]*v[0] + u[1]*v[1]
+        normals.append((-(u[1]+v[1])/k, (u[0]+v[0])/k))
+    for i, ((a, za, zb, ta), (b, zc, zd, tb)) in enumerate(zip(profile, profile[1:])):
+        def section(w):
+            return [xy_add(p, normals[j], sign*w/2) for p, j, sign in
+                    ((a, i, 1), (a, i, -1), (b, i+1, -1), (b, i+1, 1))]
+        def level(ring, low, high, mat):
+            # Two planar triangles guarantee exact joints on a curved sloping wall.
+            if abs(ta-tb) < .001:
+                vmf.brush(ring, ta + high, ta + low, material(mat), underside=material(mat))
+                return
+            for idx in ((0, 1, 2), (0, 2, 3)):
+                tri = [ring[j] for j in idx]
+                line = terrain_plane(tri, dict(zip(ring, (ta, ta, tb, tb))).__getitem__)
+                bottom = min(ta, tb)+low if mat == "masonry" else lambda p: line(p) + low
+                vmf.brush(tri, lambda p: line(p)+high, bottom, material(mat), underside=material(mat))
+        if rail:
+            level(section(width), min(za,zb,zc,zd)-max(ta,tb)-.35, -.68, "masonry")
+            level(section(width+.045), -.68, -.615, "coping")
+            level(section(.09), -.075, 0, "metal")
+            level(section(.055), -.40, -.35, "metal")
+            n = math.ceil(math.dist(a, b)/1.32)
+            for k in range(n+1):
+                p = xy_add(a, axes[i], math.dist(a,b)*k/n)
+                top = ta+(tb-ta)*k/n
+                vmf.column(p, .074, top-.91, top, material("metal"))
+        else:
+            level(section(width), min(za, zb, zc, zd)-max(ta,tb)-.38, -.085, "masonry")
+            level(section(width+.085), -.085, 0, "coping")
 
 
 def steps(vmf, lower, upper, width, z0, z1, count, rail_sides=(-1, 1)):
@@ -343,22 +522,20 @@ def steps(vmf, lower, upper, width, z0, z1, count, rail_sides=(-1, 1)):
 def park_structures(vmf, survey):
     height = survey.ground
     f = survey.features
-    wall(vmf, f["murete-valles"], height, height, .55)
-    wall(vmf, f["murete-garraf"], height, height, .61)
-    curve = f["muro-curvo-mirador"]
-    wall(vmf, curve[:2], height, height, .65)
-    wall(vmf, curve[4:], height, height, .65)
-    for key, width, count in (("escalera-mirador", 1.95, 10), ("escalera-suroeste", 5.25, 5)):
-        shape = f[key]
-        if len(shape) == 4:
-            a = tuple((x + y) / 2 for x, y in zip(shape[0], shape[1]))
-            b = tuple((x + y) / 2 for x, y in zip(shape[2], shape[3]))
-        else:
-            a = tuple((x + y) / 2 for x, y in zip(shape[0], shape[-1]))
-            b = tuple((x + y) / 2 for x, y in zip(shape[3], shape[4]))
-        lower, upper = sorted((a, b), key=height)
-        z0, z1 = height(lower), height(upper)
-        steps(vmf, lower, upper, width, z0, max(z1 + .14, z0 + count * .12), count)
+    profiles = survey.surface.profiles
+    for name in ("valles", "garraf", "sw_return", "planter", "stair_west", "stair_east"):
+        profiled_wall(vmf, profiles[name], .39 if name in ("valles", "sw_return") else .43)
+    profiled_wall(vmf, profiles["property_line"], .33)
+    curve = profiles["terrace"]
+    profiled_wall(vmf, curve[:8], .46)
+    # Close the short north return where the upper walk meets the approach.
+    profiled_wall(vmf, [(survey.pixel((571, 114)), 3.72, 3.72, 4.07), curve[0]], .40)
+    profiled_wall(vmf, curve[7:], .46, rail=True)
+    # Visible retaining face at the edge of the top landing towards Garraf.
+    for a, b in zip(profiles["sw_edge"][3:], profiles["sw_edge"][4:]):
+        vmf.beam(a[0], b[0], .16, min(a[2], b[2])-.27, min(a[1],b[1]), material("masonry"))
+
+
     a, b, c, d = f["pergola-parque"]
     deck = max(height(p) for p in (a, b, c, d))
     for left, right in ((a, d), (b, c)):
@@ -366,19 +543,19 @@ def park_structures(vmf, survey):
         for t in (0, .5, 1):
             p = xy_add(left, (right[0] - left[0], right[1] - left[1]), t)
             vmf.column(p, .13, height(p) - .23, deck + 2.72, material("metal"))
-    for index in range(33):
-        t = index / 32
+    for index in range(49):
+        t = index / 48
         left = xy_add(a, (d[0] - a[0], d[1] - a[1]), t)
         right = xy_add(b, (c[0] - b[0], c[1] - b[1]), t)
         vmf.beam(left, right, .15, deck + 2.74, deck + 2.85, material("wood"), .16)
     # Low, open half-ring of coping at the edge of the circular dance floor.
-    center = survey.pixel((390, 450))
-    for radius, lift in ((5.24, .12), (5.54, .24)):
-        for index in range(15):
-            first, second = [math.radians(65 + i * 12) for i in (index, index + 1)]
-            a, b = [xy_add(center, (math.cos(rad), math.sin(rad)), radius) for rad in (first, second)]
-            z = max(height(a), height(b))
-            vmf.beam(a, b, .32, min(height(a), height(b)) - .20, z + lift, material("coping"), .016)
+    center = survey.pixel(survey.court["center"])
+    radius = survey.court["radius_px"] * math.hypot(survey.affine[0][0], survey.affine[1][0])
+    for offset, z in ((.245, 3.12), (.735, 3.28)):
+        for i in range(-4, 9):
+            a, b = [xy_add(center, (math.cos(j*math.pi/12), math.sin(j*math.pi/12)), radius+offset)
+                    for j in (i, i+1)]
+            vmf.beam(a, b, .49, 2.71, z, material("coping"), .07)
 
 
 def build_portal(vmf, survey):
@@ -627,7 +804,7 @@ def build_props(vmf, survey, occupied):
             continue
         yaw = item.get("heading", rng.randrange(360))
         model = rng.choice(models[kind])
-        if kind == "tree" and "portal" in item["id"]:
+        if kind == "tree" and ("portal" in item["id"] or item["id"] == "arbol-porxo"):
             model = "santa_oliva/olivera"
         floor = survey.ground(p)
         add_prop(vmf, model, p, floor - .035, yaw)
@@ -713,9 +890,9 @@ def build_skybox(vmf, survey):
             vmf.brush(ring, lambda p: za + gx * (p[0] - a[0]) + gy * (p[1] - a[1]),
                       -86, material(shade), NODRAW, 128)
 
-    for y in range(-350, 350, 70):
-        for x in range(-350, 350, 70):
-            tiles(x, y, x + 70, y + 70, central_height, False)
+    for y in range(-350, 350, 100):
+        for x in range(-350, 350, 100):
+            tiles(x, y, x + 100, y + 100, central_height, False)
     skyline = sorted((set(range(-7350, 7351, 1050)) | {-350, 350}) - {0})
     for y, yy in zip(skyline, skyline[1:]):
         for x, xx in zip(skyline, skyline[1:]):
@@ -749,7 +926,7 @@ def main():
     build_portal(vmf, survey)
     build_props(vmf, survey, occupied)
     spawn = survey.pixel((369, 465))
-    vmf.entity("info_player_start", (*spawn, survey.near(spawn) + .45), angles="0 35 0")
+    vmf.entity("info_player_start", (*spawn, survey.ground(spawn) + .45), angles="0 35 0")
     vmf.entity("light_environment", (0, -6, 25), angles="0 130 0", pitch="-57",
                _light="255 239 217 400", _ambient="169 192 221 112",
                _lightHDR="255 239 217 345", _ambientHDR="169 192 221 104",

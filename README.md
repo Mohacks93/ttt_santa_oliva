@@ -8,6 +8,7 @@ Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_sa
 
 ## Continuar el proyecto
 
+- [Cotas, muros y escaleras](COTAS.md)
 - [Estado y verificaciones](PROGRESS.md)
 - [Detalles pendientes](TODO.md)
 - [Instalación, edición y compilación](BUILD.md)

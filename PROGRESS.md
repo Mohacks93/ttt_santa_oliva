@@ -1,5 +1,14 @@
 # Estado de Santa Oliva
 
+## Revisión de muros y rasantes
+
+- El terreno del parque y la calle se calculan a ambos lados de los muros. Se han rehecho las dos escaleras y sus rellanos, la pista hundida, el paseo alto, la jardinera norte y los bordes de Vallès y Garraf. Se ha ajustado la pérgola y se ha regenerado la textura de piedra y mortero.
+- La diferencia absoluta media respecto al MDT se redujo de 21,5 a 7,3 cm en 3.239 muestras de suelo. [Medidas, fuentes y grado de certeza](COTAS.md)
+- Para reservar geometría junto al parque, se ha espaciado la triangulación exterior y el anillo interior del paisaje 3D. La prueba rápida pasó de 63.336 a 59.906 planos de un máximo de 65.536.
+- Las pruebas de volumen en Sandbox cubren las dos escaleras en ambos sentidos, la conexión entre pista y mirador, Vallès y el paseo alto. También se comprueban dos muros, la valla, el paso del portal y tres direcciones del perímetro. [Registro y capturas](COMPARATIVAS.md)
+- El BSP final incluye 99 archivos de recursos, luz LDR y HDR, 60 instancias y 59.906 planos. Compiló sin fugas. Se verificaron 36 materiales y la geometría de ocho modelos por lectura de sus triángulos. La diferencia máxima entre 13 lecturas de suelo en el motor y la malla es de 2 mm. VRAD avisó de subdivisiones de área nula y de la ausencia de lights.rad en el directorio de compilación. Se observan algunas juntas finas y zonas sobreexpuestas al sol.
+- La suma SHA-256 del BSP probado es `a903401475783f5b6abb717ebf4fc8658e77cdce4298289e74d42d8795cc4c14`.
+
 ## Revisión del portal y el parque
 
 - Se rehizo el paso del portal con jambas diferenciadas, vigas vistas, arco de descarga, escalera exterior y puerta alta. La fachada sur incorpora balcón, barandilla, marco del ventanal, placa roja, bolardo y dos tipos de pavimento en el acceso.

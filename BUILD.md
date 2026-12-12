@@ -41,4 +41,13 @@ El cruce de alturas LiDAR requiere las rejillas y los controles publicados en `g
 
 ## Verificación
 
+Para comprobar el perfil de las dos escaleras, la cobertura de la malla y la concordancia con las cotas guardadas en la última prueba de GMod, ejecuta el siguiente comando. Si se ha modificado la geometría, usa un registro nuevo o prescinde del argumento `--log` para comprobar solo la malla.
+
+```powershell
+& $santaPython check_levels.py --log capturas/revision-cotas/prueba-motor.txt
+```
+
+[Datos de partida y método de prueba](COTAS.md)
+
+
 Consulta [PROGRESS.md](PROGRESS.md) para las pruebas de esta compilación y [COMPARATIVAS.md](COMPARATIVAS.md) para las vistas en motor y sus referencias. El paquete de instalación solo requiere el BSP.

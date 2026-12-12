@@ -20,7 +20,7 @@ PALETTES = {
     "terrace": ((163, 145, 137), 11, "tiles"),
     "court": ((181, 176, 162), 8, "plaster"),
     "coping": ((174, 167, 146), 12, "plaster"),
-    "masonry": ((130, 106, 77), 19, "stone"),
+    "masonry": ((125, 102, 83), 24, "stone"),
     "brick": ((148, 105, 76), 17, "brick"),
     "historic_brick": ((155, 118, 89), 24, "historic_brick"),
     "arch_brick": ((165, 121, 86), 23, "historic_brick"),
@@ -56,7 +56,10 @@ def noise(rng, size):
 
 
 def stone(rng, x, y):
-    columns, rows = 8, 6
+    columns, rows = 8, 11
+    # Roughly coursed rubble with chipped edges and visible pale lime joints.
+    x = x + noise(rng, 22)*1.6 + noise(rng, 62)*.82
+    y = y + noise(rng, 18)*1.8 + noise(rng, 73)*.74
     first = np.full(x.shape, np.inf)
     second = first.copy()
     colour = np.zeros(x.shape)
@@ -66,12 +69,14 @@ def stone(rng, x, y):
             py = (cy + rng.uniform(.18, .82)) * SIZE / rows
             dx = (x - px + SIZE / 2) % SIZE - SIZE / 2
             dy = (y - py + SIZE / 2) % SIZE - SIZE / 2
-            distance = np.hypot(dx, dy * 1.24)
+            distance = (abs(dx)**2.7 + abs(dy * 1.55)**2.7)**(1/2.7)
             colour = np.where(distance < first, rng.normal(0, 19), colour)
             second = np.minimum(second, np.maximum(first, distance))
             first = np.minimum(first, distance)
     seam = second - first
-    return np.where(seam < 1.75, -24, colour + 11 * np.exp(-seam / 7))
+    mortar = 30 + 8*noise(rng, 85)
+    rock = colour + 9*noise(rng, 40) + 10*noise(rng, 126) - 30*np.exp(-abs(seam-3.)/2.3)
+    return np.where(seam < 2.45, mortar, rock)
 
 
 def texture(name, palette, strength, pattern):
