@@ -1,0 +1,40 @@
+# Fuentes de Santa Oliva
+
+## Alcance e inspección del lugar
+
+- Las tres capturas del encargo corresponden al Parc del Porxo de Santa Oliva, en Olesa de Montserrat. La primera aporta el trazo verde que delimita el área explorable. La segunda permite identificar los bordes de los parterres y los recorridos. La tercera orienta las calles exteriores y el paisaje. Las capturas son referencias visuales y quedan fuera de los materiales del mapa. [Localización en Google Maps](https://www.google.com/maps/search/?api=1&query=Parc+del+Porxo+de+Santa+Oliva+Olesa+de+Montserrat) · [Condiciones de uso de Google para Maps y Street View](https://about.google/brand-resource-center/products-and-services/geo-guidelines/)
+- Se consultaron directamente la vista satélite, el modo globo 3D y Street View. En Carrer Vallès, la imagen de marzo de 2025 muestra el murete bajo de mampostería marrón con remate claro, los bancos oscuros, las farolas y el terraplén con cañaveral al norte. En Carrer del Garraf, las vistas de junio de 2024 y julio de 2022 permiten estudiar la pérgola, la barandilla gris, la escalera y la silueta de la sierra. [Entorno del parque en Google Maps](https://www.google.com/maps/search/?api=1&query=Parc+del+Porxo+de+Santa+Oliva+Olesa+de+Montserrat)
+- La búsqueda pública de Mapillary no localizó una secuencia identificable para este tramo. La documentación municipal y las fotos de Commons amplían la referencia del parque y del portal. [Visor de Mapillary centrado en Santa Oliva](https://www.mapillary.com/app/?lat=41.5471&lng=1.8938&z=17)
+
+## Plantas, secciones y fotografías municipales
+
+El expediente de la modificación puntual 26 del PGOU contiene fotografías del parque urbanizado y dos series de planos históricos. La copia de consulta y los recortes de trabajo se conservan en `work/references`. El expediente mezcla documentación municipal e imágenes de distinta procedencia. Se consultó como referencia y se enlaza aquí para localizar las páginas originales.
+
+| Páginas del PDF | Fecha | Observaciones |
+|---|---|---|
+| 24–25 | Expediente de 2019 | La panorámica separa los prados con cercas de madera baja, los pasos diagonales claros, la explanada de arena y la pista circular. En el paseo alto se ven losas rosa grisáceo, muretes de piedra con remate claro y una cubierta plana de listones marrones sobre postes metálicos gris claro. El cruce de Creu Reial muestra bandas de adoquín oscuro y rojo, bancos, tres peldaños y una medianera con hiedra. [Fotos del expediente](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=24) |
+| 37 | Expediente de 2019 | Perspectiva de la placeta elevada junto al portal y Creu Reial. Se aprecian el frente de acero de tono óxido, la barandilla de metal, los bolardos y el pavimento escalonado. [Vista de la placeta](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=37) |
+| 153–155 | Septiembre de 1996 | Propuesta de ordenación a 1:500, planta a 1:200 y seis secciones a 1:200. Las secciones permiten distinguir terraplenes, plataformas y muros. Los planos de propuesta se contrastaron con el satélite y las fotos para reconocer los rasgos construidos. [Planta de ordenación](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=154) · [Secciones](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=155) |
+| 159–164 | Febrero de 2009 | Emplazamiento, topográfico y planta general de los alrededores. La ampliación muestra el conjunto de la pérgola y las escaleras junto al muro curvo, la pista y el ámbito de la placeta. Las cotas del plano se usan para desniveles relativos hasta contrastar el datum con el MDT. [Planta general de 2009](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=163) · [Ampliación](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=164) |
+
+## Arquitectura y contraste temporal
+
+- Los inventarios patrimoniales sitúan la capilla sobre el paso a nivel de calle. El paso está adintelado y tiene vigas negras a la vista. En la cara de ladrillo hay un arco de descarga cerrado sobre el dintel y una escalera exterior de piedra con barandilla de hierro. En la otra cara se distinguen el balcón de forja frente al ventanal, el revestimiento claro y las jambas de mampostería y ladrillo. [Ficha de la Diputació de Barcelona](https://patrimonicultural.diba.cat/index.php/element/portal-i-capella-de-santa-oliva) · [Inventario fotográfico de Pobles de Catalunya, 2006 y 2019](https://www.poblesdecatalunya.cat/element.php?e=527)
+- Las visitas de Turisme d'Olesa documentan el portal y Cal Puigjaner. La fachada de Cal Puigjaner se contrasta con referencias posteriores a su rehabilitación de 2021. El reportaje municipal de 2026 permite comprobar el estado reciente del portal y observar el parque, teniendo en cuenta las instalaciones temporales de las fiestas. [Visitas virtuales](https://www.turismeolesademontserrat.cat/ca/visitar/visites-virtuals) · [Fiestas de Santa Oliva de 2026](https://www.olesademontserrat.cat/article/olesa-festa-santa-oliva-2026)
+- Se consultaron el registro de los restos de la muralla y el inventario de las piedras de molino para distinguir el mobiliario y la obra histórica locales. [Muralla de Olesa](https://patrimonicultural.diba.cat/index.php/print/pdf/node/55586) · [Piedras de molino](https://patrimonicultural.diba.cat/index.php/print/pdf/node/55587)
+- Las fotografías de Pobles de Catalunya, las fotos de prensa y el vídeo municipal se usan como referencia visual. Pobles de Catalunya exige consentimiento expreso para reproducir sus imágenes. [Aviso al pie de la ficha del portal](https://www.poblesdecatalunya.cat/element.php?e=527)
+
+## Fotografías de Wikimedia Commons
+
+Cada enlace lleva a la ficha original. Las fotografías originales conservadas como referencia bajo `references/commons/` se distribuyen con la licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) y su autoría. Son fotografías de consulta, independientes de los materiales en el juego.
+
+| Archivo de referencia | Autor | Fecha | Ficha original |
+|---|---|---|---|
+| `portal-cara-exterior.jpg` | Enfo | 27 de enero de 2013 | [078 Portal de Santa Oliva](https://commons.wikimedia.org/wiki/File:078_Portal_de_Santa_Oliva_(Olesa).jpg) |
+| `portal-cara-posterior.jpg` | Enfo | 27 de enero de 2013 | [080 Portal de Santa Oliva, vista posterior](https://commons.wikimedia.org/wiki/File:080_Portal_de_Santa_Oliva_(Olesa),_vista_posterior.jpg) |
+| `fachadas-carrer-santa-oliva.jpg` | Enfo | 27 de enero de 2013 | [081 Cases al c. Santa Oliva, 57–67](https://commons.wikimedia.org/wiki/File:081_Cases_al_c._Santa_Oliva,_57-67_(Olesa).jpg) |
+| `cal-puigjaner-2013.jpg` | Enfo | 27 de enero de 2013 | [091 Cal Puigjaner, c. Creu Reial 18](https://commons.wikimedia.org/wiki/File:091_Cal_Puigjaner,_c._Creu_Reial_18_(Olesa).jpg) |
+
+## Datos geográficos
+
+Véase también la atribución y metadatos de los archivos geográficos del proyecto. [Descargas ICGC](https://visors.icgc.cat/appdownloads/) · [Atribución y licencia ODbL de OpenStreetMap](https://www.openstreetmap.org/copyright)

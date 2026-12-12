@@ -1,0 +1,53 @@
+{
+  "coordinate_system": "screenshot_2_pixels",
+  "image_size": [955, 785],
+  "origin": "upper_left",
+  "heading_convention": "Grados desde +X hacia -Y. En bancos, dirección del eje longitudinal.",
+  "sources": {
+    "icgc": "Ortofoto territorial ICGC de 2021, registrada a la captura 2",
+    "pgou": "Modificación puntual 26 del PGOU de Olesa, fotografías en pp. 24–25 y planta ampliada en p. 164",
+    "street": "Street View en Carrer Vallès, marzo de 2025, y Carrer del Garraf, junio de 2024",
+    "portal": "Inventario patrimonial de la Diputació de Barcelona, OSM, ortofoto ICGC y fotos de Enfo de ambas caras"
+  },
+  "method": "El arbolado representa centros aproximados de copas visibles con apoyo de sombras y planos. Los troncos junto a Vallès se ajustaron a la banda interior del murete para dejar libre el paso. La ubicación de bancos y farolas se estimó con el plano, la forma visible en planta o la referencia a pie de calle. La cota se obtiene del terreno modelado.",
+  "features": [
+    {"id":"arbol-valles-sur-1","kind":"tree","center":[316,489],"source":"icgc"},
+    {"id":"arbol-valles-sur-2","kind":"tree","center":[322,462],"source":"icgc"},
+    {"id":"arbol-valles-sur-3","kind":"tree","center":[335,422],"source":"icgc"},
+    {"id":"arbol-valles-medio-1","kind":"tree","center":[349,398],"source":"icgc"},
+    {"id":"arbol-valles-medio-2","kind":"tree","center":[359,380],"source":"icgc"},
+    {"id":"arbol-valles-medio-3","kind":"tree","center":[379,355],"source":"icgc"},
+    {"id":"arbol-valles-medio-4","kind":"tree","center":[412,301],"source":"icgc"},
+    {"id":"arbol-valles-medio-5","kind":"tree","center":[428,282],"source":"icgc"},
+    {"id":"arbol-valles-norte-1","kind":"tree","center":[455,251],"source":"icgc"},
+    {"id":"arbol-valles-norte-2","kind":"tree","center":[490,228],"source":"icgc"},
+    {"id":"arbol-valles-norte-3","kind":"tree","center":[501,198],"source":"icgc"},
+    {"id":"arbol-valles-norte-4","kind":"tree","center":[515,179],"source":"icgc"},
+    {"id":"arbol-valles-norte-5","kind":"tree","center":[546,140],"source":"icgc"},
+    {"id":"arbol-paseo-norte-1","kind":"tree","center":[582,122],"source":"icgc"},
+    {"id":"arbol-paseo-norte-2","kind":"tree","center":[575,156],"source":"icgc"},
+    {"id":"arbol-paseo-norte-3","kind":"tree","center":[563,202],"source":"icgc"},
+    {"id":"arbol-paseo-norte-4","kind":"tree","center":[560,236],"source":"icgc"},
+    {"id":"arbol-paseo-norte-5","kind":"tree","center":[555,259],"source":"icgc"},
+    {"id":"arbol-parterre-1","kind":"tree","center":[373,369],"source":"icgc"},
+    {"id":"arbol-parterre-2","kind":"tree","center":[445,289],"source":"icgc"},
+    {"id":"arbol-parterre-3","kind":"tree","center":[467,257],"source":"icgc"},
+    {"id":"arbol-pista-1","kind":"tree","center":[367,421],"source":"icgc"},
+    {"id":"arbol-pista-2","kind":"tree","center":[350,454],"source":"icgc"},
+    {"id":"arbol-pista-3","kind":"tree","center":[354,485],"source":"icgc"},
+    {"id":"arbol-pista-4","kind":"tree","center":[388,493],"source":"icgc"},
+    {"id":"arbol-pista-5","kind":"tree","center":[426,461],"source":"icgc"},
+    {"id":"arbol-porxo","kind":"tree","center":[546,441],"source":"icgc"},
+    {"id":"banco-parterre-norte-1","kind":"bench","center":[513,241],"heading":99,"source":"icgc"},
+    {"id":"banco-parterre-norte-2","kind":"bench","center":[523,275],"heading":97,"source":"icgc"},
+    {"id":"banco-porxo-1","kind":"bench","center":[573,383],"heading":85,"source":"pgou","notes":"Bajo el eje longitudinal de la terraza, al pie del muro exterior de las casas."},
+    {"id":"banco-porxo-2","kind":"bench","center":[572,401],"heading":87,"source":"pgou"},
+    {"id":"farola-explanada-1","kind":"lamp","center":[467,422],"source":"pgou","notes":"Al pie del paseo inclinado, en el borde oriental de la explanada."},
+    {"id":"farola-explanada-2","kind":"lamp","center":[413,486],"source":"pgou","notes":"Emplazamiento aproximado según la planta ampliada."},
+    {"id":"farola-valles-centro","kind":"lamp","center":[359,365],"source":"street","notes":"En la banda lateral entre la acera y el murete."}
+  ],
+  "historic_axes": [
+    {"id":"portal-santa-oliva-passage","kind":"covered_passage","points":[[565,418],[570,448]],"center":[567.5,433],"heading":279.5,"source":"portal","notes":"Eje de norte a sur, bajo la capilla. El dintel es recto y las vigas atraviesan el recorrido."},
+    {"id":"capilla-santa-oliva-facade","kind":"upper_facade","points":[[557,448],[581,447]],"center":[569,447.5],"heading":2.4,"source":"portal","notes":"Eje de la fachada sur de la capilla sobre el paso, desde el lado libre hacia la vivienda adosada. El tejado visible ocupa aproximadamente x 557–582 e y 416–448. El borde oeste de la vivienda catastral de tres plantas empieza en x 581.5."}
+  ]
+}

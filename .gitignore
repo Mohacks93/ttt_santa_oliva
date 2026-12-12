@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.compile.log
+*.prt
+*.lin
+source_*/
+santa_model_*/
+geodatos/catastro-parts.gml
+geodatos/catastro_features.json
+geodatos/catastro_lidar.json
