@@ -1,0 +1,7 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/heura"
+ "$alphatest" "1"
+ "$alphatestreference" "0.39"
+ "$nocull" "1"
+}

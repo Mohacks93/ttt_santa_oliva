@@ -1,5 +1,13 @@
 # Estado de Santa Oliva
 
+## R3 · Fachadas, casas y vegetación
+
+- Se identificaron 26 frentes sobre las huellas de Catastro y se añadieron tres frentes en Vallès y dos en Creu Reial con fondos estimados. Se reconstruyeron la placeta elevada, sus peldaños, el adoquinado y los caminos de losas. [Criterios y mediciones](FACHADAS.md)
+- La escena contiene 586 instancias de modelos, entre ellas 84 árboles, 248 grupos de hierba y 12 bancos. Se corrigieron varios troncos en la calzada, un cruce de tronco y banco, la posición de una farola sobre las losas y la separación entre la capilla y la casa contigua.
+- Se empotraron 254 archivos de recursos. El mapa ocupa 55.436 de 65.536 planos de Source (84,6 %). El indicador de ocupación alta aconseja usar mallas para nuevos detalles. Compilación LDR y HDR sin fugas. VRAD avisa de subdivisiones de área nula y de la ausencia de lights.rad en el directorio de compilación. Se sigue viendo alguna junta de pavimento y exceso de brillo con HDR.
+- En Sandbox se verificaron 61 materiales, las mallas de 37 modelos y 15 capturas. De esos modelos, 34 tienen instancias en la escena. El volumen de jugador recorrió diez trazados, incluido el acceso nuevo en ambos sentidos, y se comprobó el paso del portal y el bloqueo de seis barreras. La diferencia máxima en 13 cotas entre la malla y el BSP fue de 2 mm. Las cifras respecto al terreno real se tratan en [COTAS.md](COTAS.md).
+- SHA-256 del BSP de esta prueba `a19a275fa3b13280080602d4bbd7a28f33b59d074d747a62afc05d5a36e257ca`. [Imágenes y registro](COMPARATIVAS.md)
+
 ## Revisión de muros y rasantes
 
 - El terreno del parque y la calle se calculan a ambos lados de los muros. Se han rehecho las dos escaleras y sus rellanos, la pista hundida, el paseo alto, la jardinera norte y los bordes de Vallès y Garraf. Se ha ajustado la pérgola y se ha regenerado la textura de piedra y mortero.

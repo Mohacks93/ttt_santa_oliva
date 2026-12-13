@@ -10,7 +10,7 @@
 ## Flujo de trabajo
 
 - Consultar `PROGRESS.md`, `TODO.md`, `BUILD.md`, `SOURCES.md` y `geodatos/README.md` antes de cambiar geometría.
-- Mantener la geometría repetitiva en scripts y los rasgos del parque en `park-features.json` y `park-props.json`. Reflejar las correcciones manuales de Hammer en los insumos para que el generador las conserve.
+- Mantener la geometría repetitiva en scripts y los rasgos del parque en `park-features.json`, `park-levels.json` y `park-props.json`. Consultar `FACHADAS.md` antes de editar `vegetation.json` o `street-fronts.json`. Reflejar las correcciones manuales de Hammer en los insumos para que el generador las conserve.
 - Registrar la fuente y el grado de certeza al corregir cotas, fachadas, puertas, escaleras, mobiliario o vegetación. Conservar licencias y referencias con su procedencia.
 - Mantener las descargas originales de Catastro en la caché local. Las capturas Google y la fototeca municipal se usan para consulta visual. Los materiales distribuidos proceden del generador local.
 - Probar primero con la opción `--fast`, y validar sellado, colisiones, archivos empotrados y captura en juego antes de compilar con iluminación final.

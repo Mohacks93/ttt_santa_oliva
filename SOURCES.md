@@ -19,6 +19,10 @@ El expediente de la modificación puntual 26 del PGOU contiene fotografías del 
 
 La [ficha de rasantes y escaleras](COTAS.md) describe cómo se interpretan los trazos de la planta, cómo se reparten las alturas medidas en el MDT y qué detalles se han estimado a partir de las fotos.
 
+## Referencias por fachada
+
+La [ficha de fachadas y vegetación](FACHADAS.md) enlaza las vistas consultadas de Santa Oliva, Creu Reial, Garraf y Vallès, indica sus fechas y separa los detalles observados de los estimados. Los recursos de la R3 son mallas SMD y texturas generadas por los scripts del proyecto. Las fotos externas permanecen como referencias de consulta.
+
 ## Arquitectura y contraste temporal
 
 - Los inventarios patrimoniales sitúan la capilla sobre el paso a nivel de calle. El paso está adintelado y tiene vigas negras a la vista. En la cara de ladrillo hay un arco de descarga cerrado sobre el dintel y una escalera exterior de piedra con barandilla de hierro. En la otra cara se distinguen el balcón de forja frente al ventanal, el revestimiento claro y las jambas de mampostería y ladrillo. [Ficha de la Diputació de Barcelona](https://patrimonicultural.diba.cat/index.php/element/portal-i-capella-de-santa-oliva) · [Inventario fotográfico de Pobles de Catalunya, 2006 y 2019](https://www.poblesdecatalunya.cat/element.php?e=527)

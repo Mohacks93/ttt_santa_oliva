@@ -9,6 +9,14 @@ from PIL import Image
 
 SIZE = 256
 PALETTES = {
+    "gelosia": ((146, 78, 56), 14, "lattice"),
+    "llosa": ((170, 166, 149), 15, "slab"),
+    "tapia": ((152, 127, 105), 21, "render"),
+    "llamborda": ((87, 94, 103), 13, "brick"),
+    "franja": ((171, 166, 152), 10, "brick"),
+    "vorera": ((159, 100, 79), 12, "brick"),
+    "xapa": ((146, 150, 145), 15, "corrugated"),
+    "corten": ((126, 70, 42), 25, "plaster"),
     "asphalt": ((105, 103, 95), 14, "gravel"),
     "asphalt_red": ((145, 83, 72), 15, "gravel"),
     "saulo": ((164, 143, 111), 17, "gravel"),
@@ -87,6 +95,22 @@ def texture(name, palette, strength, pattern):
     detail = noise(rng, 32)
     grain = rng.normal(0, 1, (SIZE, SIZE))
     variation = strength * (.37 * broad + .29 * detail + .22 * grain)
+    if pattern == "slab":
+        # The joints of the concrete slabs are partly colonised by grass.
+        k = (x + .42*detail + .52*grain) % 128
+        variation += np.where(k<4.2, -97+12*grain, np.where(k<6, 12, 0))
+        variation += np.where(x<128, 3.5, -3.5)
+    if pattern == "render":
+        eroded = noise(rng,5)+noise(rng,18)*.39+grain*.19
+        variation += np.where(eroded>.48,stone(rng,x,y)*.84-26,3*grain)
+    if pattern == "corrugated":
+        variation += 21*np.sin(x*math.tau/8) - 12*(x%8 == 3)
+    if name == "corten":
+        variation += 8*detail + 6*np.cos(x*math.tau/11 + broad) + 10*noise(rng, 62)
+    if pattern == "lattice":
+        a,b = abs(x%16-8),abs(y%16-8)
+        hole = (a<7)&(b<7)&(abs(a-b)>1)
+        variation += np.where(hole, -72, 18)
     if pattern == "stone":
         variation += stone(rng, x, y)
     elif pattern in ("pavers", "tiles", "brick", "historic_brick"):
@@ -110,6 +134,8 @@ def texture(name, palette, strength, pattern):
         variation += 5 * np.sin(y * math.tau / 16 + broad * .5)
         variation += 3 * np.sin(y * math.tau / 4 + detail * .3)
     elif pattern == "grass":
+        if name == "grass":
+            variation += 10*noise(rng, 74) + 7*noise(rng, 118)
         variation += 9 * np.sign(grain) * np.minimum(1, np.abs(grain))
     rgb = np.asarray(palette)[None, None, :] + variation[:, :, None]
     return Image.fromarray(np.uint8(rgb.clip(0, 255)))

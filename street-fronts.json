@@ -1,0 +1,41 @@
+{
+  "coordinates": "captura 2, en píxeles. La posición de cada hueco se expresa como fracción del frente recorrido de izquierda a derecha desde la calle. Las alturas son metros sobre la rasante.",
+  "sources": {"garraf":"Street View, junio de 2024, esquina del portal y Creu Reial", "valles":"Street View, marzo de 2025, y ortofoto ICGC", "pgou":"Fotos municipales pp. 24, 25 y 37", "context":"Estimación de tipología y color por proximidad, ortofoto y fotos de Enfo. Huecos individuales sin verificar."},
+  "fronts": [
+    ["garraf",[582,440],[608,440],"plaster_light",[[0.64,0,"porta_blanca"],[0.64,3.05,"balco"],[0.64,6.83,"persiana"]]],
+    ["garraf",[608,440],[637,439],"plaster_sand",[[0.18,0,"porta"],[0.65,0,"garatge"],[0.23,4,"finestra"],[0.74,4,"persiana"],[0.25,6.91,"finestra_alta"],[0.76,6.8,"persiana"]]],
+    ["garraf",[637,439],[661,439],"plaster_rose",[[0.32,0,"porta"],[0.73,1,"reixa"],[0.47,3.05,"balco_obert"],[0.47,6.6,"finestra"]]],
+    ["garraf",[661,439],[686,438],"plaster_ochre",[[0.35,0,"garatge"],[0.82,0,"porta"],[0.5,3.16,"balco_doble"],[0.25,6.7,"persiana"],[0.73,6.7,"finestra"]]],
+    ["context",[686,438],[709,438],"plaster_light",[[0.28,0,"porta"],[0.73,1,"reixa"],[0.34,3.05,"balco"],[0.34,6.6,"persiana"]]],
+    ["context",[709,438],[734,437],"plaster_sand",[[0.64,0,"porta"],[0.45,2.77,"balco"],[0.45,5.75,"finestra"]]],
+    ["context",[734,437],[756,437],"plaster_light",[[0.48,0,"garatge"],[0.5,3.15,"balco_doble"],[0.24,6.6,"persiana"],[0.74,6.6,"persiana"]]],
+    ["pgou",[582,366],[582,440],"plaster_light",[[0.15,1,"reixa"],[0.34,0,"porta"],[0.49,1,"reixa"],[0.14,4.05,"finestra"],[0.41,4.05,"reixa"],[0.16,7.2,"finestra_alta"],[0.43,7.2,"finestra_alta"],[0.7,7.2,"finestra_alta"]]],
+    ["pgou",[585,339],[582,366],"plaster_sand",[[0.43,0,"porta"],[0.46,3.82,"reixa"]]],
+    ["garraf",[666,458],[599,469],"plaster_sand",[[0.32,0,"porta"],[0.53,0,"porta"],[0.65,1.58,"finestra_alta"],[0.37,3.2,"balco"],[0.54,4.48,"fanal_paret"]]],
+    ["garraf",[599,469],[609,493],"plaster_light",[[0.24,1,"reixa"],[0.59,1,"reixa"],[0.58,3.02,"balco_obert"],[0.58,6.53,"portic"]]],
+    ["garraf",[609,493],[617,516],"brick",[[0.35,0.93,"reixa"],[0.79,0,"porta"],[0.31,4.13,"persiana"],[0.76,4.13,"finestra"],[0.32,6.91,"finestra"],[0.76,6.91,"finestra"],[0.14,3.78,"fanal_paret"]]],
+    ["garraf",[617,516],[624,535],"plaster_sand",[[0.27,0,"porta"],[0.72,1.12,"reixa"],[0.63,3.14,"balco"],[0.52,6.6,"finestra"]]],
+    ["pgou",[602,546],[592,524],"plaster_sand",[[0.31,1,"reixa"],[0.73,0,"porta"],[0.68,3.1,"balco"],[0.65,6.45,"persiana"]]],
+    ["pgou",[611,566],[602,546],"plaster_light",[[0.5,0,"garatge"],[0.42,3.08,"balco"],[0.5,6.68,"persiana"]]],
+    ["pgou",[626,602],[611,566],"plaster_gray",[[0.3,0,"porta"],[0.76,1,"reixa"],[0.33,3,"balco_doble"],[0.75,4,"finestra"],[0.32,6.7,"finestra_alta"],[0.75,6.7,"finestra_alta"]]],
+    ["valles",[236,531],[238,489],"brick",[[0.21,0,"porta"],[0.42,1.25,"persiana"],[0.74,1.25,"persiana"],[0.37,4.52,"persiana"],[0.75,4.52,"persiana"]]],
+    ["valles",[239,555],[240,531],"plaster_rose",[[0.52,1.06,"persiana"],[0.51,3.69,"balco_doble"]]],
+    ["context",[221,555],[239,555],"plaster_rose",[[0.46,1.18,"finestra"],[0.46,4.44,"persiana"]]],
+    ["valles",[197,456],[198,430],"plaster_light",[[0.5,3.61,"balco_doble"]]],
+    ["valles",[213,456],[214,430],"plaster_light",[[0.21,1.24,"persiana"],[0.72,1.24,"persiana"]]],
+    ["context",[205,397],[213,348],"plaster_sand",[[0.18,1,"finestra"],[0.52,1,"finestra"],[0.82,1,"finestra"]]],
+    ["context",[236,622],[177,612],"plaster_light",[[0.15,0,"porta"],[0.39,1,"finestra"],[0.62,1,"persiana"],[0.83,1,"finestra"],[0.25,3.5,"persiana"],[0.59,3.45,"balco_doble"]]],
+    ["context",[229,663],[236,622],"plaster_light",[[0.36,1,"persiana"],[0.72,1,"finestra"],[0.37,3.66,"finestra"],[0.75,3.66,"persiana"]]],
+    ["context",[267,318],[270,298],"plaster_light",[[0.49,1,"persiana"]]],
+    ["context",[604,196],[594,276],"plaster_sand",[[0.12,1,"reixa"],[0.34,1,"finestra"],[0.67,1,"finestra"],[0.9,1,"reixa"]]]
+  ],
+  "extensions": [
+    [[624,535],[633,557],"plaster_light",[[0.42,0,"garatge"],[0.65,3.08,"balco"],[0.61,6.58,"persiana"]]],
+    [[633,557],[641,581],"plaster_sand",[[0.26,0,"porta"],[0.7,1,"reixa"],[0.44,3.18,"balco_doble"],[0.4,6.76,"finestra"]]]
+  ],
+  "frontage_west": [
+    [[261,417],[273,390],"plaster_light",7.83,[[0.29,1.67,"porta"]]],
+    [[273,390],[296,354],"plaster_sand",8.13,[[0.17,3.52,"finestra"],[0.5,3.52,"finestra"],[0.83,3.52,"finestra"]]],
+    [[296,354],[335,307],"plaster_light",8.58,[[0.16,3.24,"arc_valles"],[0.5,3.24,"arc_valles"],[0.84,3.24,"arc_valles"],[0.5,0,"garatge_clar"]]]
+  ]
+}

@@ -53,7 +53,11 @@ def compare(survey):
 def check_engine(survey, log):
     lines = log.read_text(encoding="utf-8-sig").splitlines()
     routes = [line for line in lines if line.startswith("SANTA_ROUTE")]
-    assert len(routes) == 8 and all(" OK " in line for line in routes)
+    expected = {"mirador_up", "mirador_down", "sw_up", "sw_down", "plaza", "access", "valles", "terrace"}
+    if any("SANTA_ROUTE placeta_" in line for line in routes) or "ttt_santa_oliva_casas" in log.read_text(encoding="utf-8-sig"):
+        expected.update(("placeta_up", "placeta_down"))
+    assert {line.split()[1] for line in routes} == expected and len(routes) == len(expected)
+    assert all(" OK " in line for line in routes), routes
     readings = []
     for line in lines:
         if line.startswith("SANTA_LEVEL"):

@@ -2,6 +2,12 @@
 
 Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El BSP actual se puede recorrer en Sandbox. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
 
+## Fachadas y vegetación
+
+![Santa Oliva en Sandbox](capturas/revision-casas/03-porxo.jpg)
+
+La [revisión de las casas y el arbolado](FACHADAS.md) incluye las primeras viviendas de Santa Oliva, Creu Reial y Vallès, la placeta escalonada y la vegetación del parque. [Quince vistas de la versión actual](COMPARATIVAS.md)
+
 ## Probar el mapa
 
 Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
@@ -42,8 +48,8 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 | Ruta | Contenido |
 |---|---|
 | `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
-| `generate_map.py` y `park-*.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
-| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
+| `generate_map.py` y `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
+| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
 | `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
 | `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
 

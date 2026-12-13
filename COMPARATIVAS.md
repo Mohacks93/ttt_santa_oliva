@@ -1,5 +1,19 @@
 # Capturas y referencias
 
+## R3 · Casas, placeta y vegetación
+
+[Registro de Sandbox](capturas/revision-casas/prueba-motor.txt) · [Vistas reales y criterios por calle](FACHADAS.md) · [Planos y fotografías municipales](SOURCES.md)
+
+| Vista en el motor | Referencia y diferencias pendientes |
+|---|---|
+| [Santa Oliva](capturas/revision-casas/01-santa-oliva.jpg) · [Portal](capturas/revision-casas/03-porxo.jpg) | Vista de junio de 2024 y [foto exterior de Enfo](references/commons/portal-cara-exterior.jpg). Comprobar la secuencia de carpinterías, el ventanal y el balcón. La forja de la capilla todavía está simplificada. |
+| [Creu Reial](capturas/revision-casas/02-creu-reial.jpg) · [Balcones y placa](capturas/revision-casas/13-balcons.jpg) | Contraventanas, rejas, fachada de ladrillo, farol y cables. Falta confirmar el ancho de cada ventana. |
+| [Placeta](capturas/revision-casas/11-placeta.jpg) · [Escalones](capturas/revision-casas/12-esglaons.jpg) | Comparar con las páginas 25 y 37 del expediente. Revisar la entrega del frente de acero con la calle y la forma de las señales. |
+| [Arcos](capturas/revision-casas/04-arcades.jpg) · [Cancelas](capturas/revision-casas/05-valles.jpg) | Curva de Vallès en marzo de 2025. Los fondos de las fincas y la iluminación tras los arcos se han interpretado. |
+| [Panorámica](capturas/revision-casas/06-panorama.jpg) · [Paseo alto](capturas/revision-casas/09-terrassa.jpg) | Página 24 del expediente. La altura de la vegetación y el ángulo de visión difieren entre tomas. |
+| [Garraf](capturas/revision-casas/07-garraf.jpg) · [Cañaveral](capturas/revision-casas/08-canyes.jpg) | Contraste de las copas anchas con los árboles estrechos del talud. El aparcamiento se ha simplificado. |
+| [Pista](capturas/revision-casas/10-pista.jpg) · [Prado](capturas/revision-casas/14-prat.jpg) · [Banco](capturas/revision-casas/15-banc.jpg) | Comparar la alineación del banco, los árboles y las losas con la panorámica de la página 24. |
+
 ## Revisión de cotas
 
 [Registro de Sandbox](capturas/revision-cotas/prueba-motor.txt) · [Perfiles y comprobaciones](COTAS.md) · [Referencias municipales](SOURCES.md)

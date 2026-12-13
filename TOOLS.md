@@ -28,3 +28,9 @@ La compilación usa la instalación existente de Garry’s Mod. En el área de t
 Se usaron tres subagentes para cartografía, referencias visuales y verificación del conjunto Source. El agente principal integró los datos, escribió la geometría y los materiales y dirigió la compilación y las pruebas. La sesión permitió delegar y los agentes lanzados heredaron el modelo de la sesión. La configuración de Codex admite seleccionar un modelo y esfuerzo por agente donde la cuenta los ofrezca. La disponibilidad y coste deben comprobarse en la cuenta antes de elegir una variante para otra sesión. [Documentación de subagentes de Codex](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 Las regeneraciones usan datos intermedios guardados, texturas deterministas y compilación rápida para iterar. La inspección gráfica se reservó para la referencia de Google Maps y el resultado en el motor.
+
+## Recursos creados para la R3
+
+El generador `make_streets.py` compone carpintería, forja, señales, ramas y hojas con coordenadas locales en metros. Las mallas pasan a SMD y QC y se compilan con StudioMDL. Pillow y NumPy producen texturas VTF con niveles de detalle y máscaras de recorte. Para la placa se usa la fuente integrada en Pillow. El proyecto conserva tanto las mallas como los modelos compilados.
+
+`check_canopies.py` toma muestras del modelo de alturas. `check_streets.py` analiza la escena y el paquete de recursos. `tests/test_casas.ps1` ejecuta las capturas y las pruebas de Sandbox en PowerShell 7. [Procedimiento](BUILD.md)
