@@ -1,0 +1,5 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/humitat"
+ "$translucent" "1"
+}

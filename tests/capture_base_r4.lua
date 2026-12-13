@@ -1,0 +1,165 @@
+if game.GetMap() ~= "ttt_santa_oliva_casas" or not game.SinglePlayer() then return end
+
+local function coords(px, py)
+    return (0.1871771312326383 * px - 0.0032420223386694967 * py - 89.5069934989) / .0254,
+        (-0.0032420223386694967 * px - 0.1871771312326383 * py + 66.196445696) / .0254
+end
+
+local function position(px, py, z)
+    local x, y = coords(px, py)
+    return Vector(x, y, z)
+end
+
+local function ground(px, py)
+    return util.TraceLine({
+        start = position(px, py, 1400), endpos = position(px, py, -360),
+        mask = MASK_SOLID_BRUSHONLY,
+    }).HitPos
+end
+
+if SERVER then
+    hook.Add("Initialize", "SantaRevisionPortal", function()
+        timer.Simple(3, function()
+            local mins, maxs = Vector(-16,-16,0), Vector(16,16,72)
+            local function trace(a,b)
+                return util.TraceHull({start=a,endpos=b,mins=mins,maxs=maxs,
+                    mask=MASK_PLAYERSOLID,filter=player.GetAll()})
+            end
+            local function walk(label,x,y,xx,yy)
+                local a,b = position(x,y,0),position(xx,yy,0)
+                local first = trace(a+Vector(0,0,395),a-Vector(0,0,20)).HitPos
+                local prev = first
+                local n = math.ceil(a:Distance(b)/3)
+                local maxrise = 0
+                for i=1,n do
+                    local dest = LerpVector(i/n,a,b)
+                    dest.z = prev.z+17.9
+                    local horiz = trace(prev+Vector(0,0,17.9),dest)
+                    local down = trace(dest,dest-Vector(0,0,36))
+                    if horiz.Hit or horiz.StartSolid or down.StartSolid or not down.Hit then
+                        print(string.format("SANTA_ROUTE %s BLOCKED %d/%d z=%.2f",label,i,n,prev.z*.0254))
+                        return
+                    end
+                    maxrise = math.max(maxrise,math.abs(down.HitPos.z-prev.z))
+                    prev = down.HitPos
+                end
+                print(string.format("SANTA_ROUTE %s OK samples=%d from=%.3f to=%.3f maxstep=%.3f",
+                      label,n,first.z*.0254,prev.z*.0254,maxrise*.0254))
+            end
+            walk("mirador_up",508,445,510,395)
+            walk("mirador_down",510,395,508,445)
+            walk("sw_up",305,533,362,533)
+            walk("sw_down",362,533,305,533)
+            walk("placeta_up",553,495,570,519)
+            walk("placeta_down",570,519,553,495)
+            walk("plaza",374,445,484,445)
+            walk("access",484,445,508,445)
+            walk("valles",280,523,288,418)
+            walk("terrace",581,264,571,323)
+            for _,data in ipairs({{"mirador",481,378,531,378,4.0},{"valles",291,447,329,447,1.8},{"limit_w",281,520,201,520,12},{"limit_n",564,141,564,35,12},{"limit_s",372,568,372,662,12}}) do
+                local test=trace(position(data[2],data[3],data[6]/.0254),position(data[4],data[5],data[6]/.0254))
+                print(string.format("SANTA_BARRIER %s fraction=%.4f startsolid=%s",data[1],test.Fraction,tostring(test.StartSolid)))
+            end
+            for _,pt in ipairs({{488,380},{530,380},{508,419},{308,533},{323,533},{360,533},{299,464},{324,464},{385,451},{552,294},{576,294},{449,480},{449,509}}) do
+                local base=position(pt[1],pt[2],0)
+                local tr=util.TraceLine({start=base+Vector(0,0,339),endpos=base-Vector(0,0,360),mask=MASK_SOLID_BRUSHONLY})
+                print(string.format("SANTA_LEVEL %d %d %.3f",pt[1],pt[2],120+tr.HitPos.z*.0254))
+            end
+            local passage = util.TraceHull({
+                start = position(568, 454, 306), endpos = position(559, 406, 306),
+                mins = Vector(-16,-16,0), maxs = Vector(16,16,72),
+                mask = MASK_PLAYERSOLID, filter = player.GetAll(),
+            })
+            print(string.format("SANTA_PORTAL fraction=%.4f startsolid=%s",
+                passage.Fraction, tostring(passage.StartSolid)))
+            local a, b = ground(510, 267), ground(553, 267)
+            local fence = util.TraceHull({
+                start = a + Vector(0,0,9), endpos = b + Vector(0,0,9),
+                mins = Vector(-16,-16,0), maxs = Vector(16,16,72),
+                mask = MASK_PLAYERSOLID, filter = player.GetAll(),
+            })
+            print(string.format("SANTA_FENCE fraction=%.4f startsolid=%s",
+                fence.Fraction, tostring(fence.StartSolid)))
+        end)
+    end)
+    return
+end
+
+local shots = {
+    {"01-garraf", 573, 467, 99, 3, 1.65, 64},
+    {"02-portal", 574, 485, 96, -11, 1.65, 65},
+    {"03-nord", 558, 379, 282, -10, 1.65, 63},
+    {"04-escala", 555, 389, 307, -7, 1.65, 76},
+    {"05-pas", 570, 454, 98, 0, 1.62, 70},
+    {"06-mirador", 524, 366, 166, 13, 1.65},
+    {"07-pati", 567, 370, 273, -12, 1.65},
+    {"08-pergola", 550, 427, 266+180, -10, 1.65},
+    {"09-terrassa", 591, 219, 262, -2, 1.65},
+    {"10-jocs", 524, 310, 123, 6, 1.65},
+    {"11-placeta", 568, 468, 285, -8, 1.65},
+    {"12-esglaons", 541, 475, 290, -5, 1.65},
+    {"13-balco", 559, 474, 72, -27, 1.65, 52},
+    {"14-pista", 395, 440, 230, -5, 1.65},
+    {"15-banc", 457, 424, 145, 7, 1.65},
+}
+local index = 0
+local view
+local nextCapture
+
+local function nextView()
+    index = index + 1
+    local selected = shots[index]
+    if not selected then
+        hook.Remove("CalcView", "SantaRevisionCapture")
+        hook.Remove("PostRender", "SantaRevisionCapture")
+        hook.Remove("HUDShouldDraw", "SantaRevisionCapture")
+        hook.Remove("PreDrawViewModel", "SantaRevisionCapture")
+        print("SANTA_CAPTURE_DONE " .. #shots)
+        return
+    end
+    local floor = ground(selected[2], selected[3])
+    view = {origin = floor + Vector(0,0,selected[6] / .0254),
+        angles = Angle(selected[5], selected[4], 0), fov = selected[7] or 78, drawviewer = false}
+    nextCapture = RealTime() + 1.15
+end
+
+hook.Add("InitPostEntity", "SantaRevisionCapture", function()
+    for _, name in ipairs({"Annoy1", "Annoy2", "OpeningMenu"}) do
+        timer.Remove("HintSystem_" .. name)
+    end
+    file.CreateDir("santa_oliva_casas")
+    timer.Simple(6, function()
+        local missing = 0
+        local materials = {"arch_brick", "asphalt", "asphalt_red", "blanc", "brick", "buit", "canya", "canyes", "capcada", "coping", "corten", "court", "dark", "escorca", "franja", "fusta", "gelosia", "glass", "grass", "grass_dry", "herba", "heura", "hill", "historic_brick", "llamborda", "llosa", "marc", "masonry", "metal", "ombra", "persiana_fosca", "placa_carrer", "plaster_gray", "plaster_light", "plaster_ochre", "plaster_rose", "plaster_sand", "plata", "portal_pavers", "prop_diffuser", "prop_galvanized", "prop_iron", "prop_seat", "prop_wood_dark", "rajola", "rock_hill", "roof", "roof_aged", "saulo", "shutter", "tapia", "terrace", "tree_bark", "tree_leaves", "vi", "vidre", "vorera", "walk", "walk_brick", "wood", "xapa"}
+        local models = {"models/santa_oliva/alzina.mdl", "models/santa_oliva/alzina_h491.mdl", "models/santa_oliva/arbre_jove.mdl", "models/santa_oliva/arbre_jove_h445.mdl", "models/santa_oliva/arbre_parc.mdl", "models/santa_oliva/arbre_parc_alt.mdl", "models/santa_oliva/arc_valles.mdl", "models/santa_oliva/balco.mdl", "models/santa_oliva/balco_doble.mdl", "models/santa_oliva/balco_obert.mdl", "models/santa_oliva/banc_llistons.mdl", "models/santa_oliva/canyissar.mdl", "models/santa_oliva/escala_pati.mdl", "models/santa_oliva/fanal_paret.mdl", "models/santa_oliva/finestra.mdl", "models/santa_oliva/finestra_alta.mdl", "models/santa_oliva/garatge.mdl", "models/santa_oliva/garatge_clar.mdl", "models/santa_oliva/gronxadors.mdl", "models/santa_oliva/herba_baixa.mdl", "models/santa_oliva/heura_paret.mdl", "models/santa_oliva/lledoner.mdl", "models/santa_oliva/lledoner_h723.mdl", "models/santa_oliva/lledoner_h735.mdl", "models/santa_oliva/lledoner_h793.mdl", "models/santa_oliva/lledoner_h851.mdl", "models/santa_oliva/llum_difusor.mdl", "models/santa_oliva/matoll.mdl", "models/santa_oliva/olivera.mdl", "models/santa_oliva/olivera_placa.mdl", "models/santa_oliva/ombra_garraf.mdl", "models/santa_oliva/ombra_garraf_h723.mdl", "models/santa_oliva/ombra_garraf_h770.mdl", "models/santa_oliva/paperera.mdl", "models/santa_oliva/persiana.mdl", "models/santa_oliva/placa_creu.mdl", "models/santa_oliva/platan.mdl", "models/santa_oliva/platan_h480.mdl", "models/santa_oliva/platan_h503.mdl", "models/santa_oliva/platan_h526.mdl", "models/santa_oliva/pollancre.mdl", "models/santa_oliva/pollancre_h1281.mdl", "models/santa_oliva/pollancre_h1292.mdl", "models/santa_oliva/pollancre_h1397.mdl", "models/santa_oliva/porta.mdl", "models/santa_oliva/porta_blanca.mdl", "models/santa_oliva/portic.mdl", "models/santa_oliva/reixa.mdl", "models/santa_oliva/senyal_placa.mdl", "models/santa_oliva/tanca_1m.mdl", "models/santa_oliva/tanca_2m.mdl"}
+        for _, name in ipairs(materials) do
+            if Material("santa_oliva/" .. name):IsError() then missing = missing + 1 end
+        end
+        print("SANTA_MATERIAL checked=" .. #materials .. " errors=" .. missing)
+        missing = 0
+        for _, name in ipairs(models) do
+            local meshes = util.GetModelMeshes(name, 0)
+            local triangles = 0
+            for _, mesh in ipairs(meshes or {}) do
+                if string.find(mesh.material or "", "santa_oliva/", 1, true) then
+                    triangles = triangles + #(mesh.triangles or {}) / 3
+                end
+            end
+            print(string.format("SANTA_MESH %s triangles=%d",name,triangles))
+            if triangles < 1 then missing = missing + 1 end
+        end
+        print("SANTA_MODELS checked=" .. #models .. " errors=" .. missing)
+        hook.Add("CalcView", "SantaRevisionCapture", function() return view end)
+        hook.Add("HUDShouldDraw", "SantaRevisionCapture", function() return false end)
+        hook.Add("PreDrawViewModel", "SantaRevisionCapture", function() return true end)
+        nextView()
+        hook.Add("PostRender", "SantaRevisionCapture", function()
+            if RealTime() < nextCapture then return end
+            local bytes = render.Capture({format = "jpeg", quality = 95,
+                x = 0, y = 0, w = ScrW(), h = ScrH(), alpha = false})
+            if not bytes then return end
+            file.Write("santa_oliva_casas/" .. shots[index][1] .. ".jpg", bytes)
+            nextView()
+        end)
+    end)
+end)

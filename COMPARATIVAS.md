@@ -1,10 +1,24 @@
 # Capturas y referencias
 
+## R5 · Las dos caras del portal
+
+[Comparar quince cámaras](Comparar.html) · [R4](capturas/base-r4/prueba-motor.txt) · [R5](capturas/revision-porxo/prueba-motor.txt) · [Criterios y medidas](PORXO.md)
+
+Las dos series usan las mismas coordenadas, orientación y campo de visión por toma. El ojo está a 1,65 m de la superficie detectada, salvo en el pasaje, donde está a 1,62 m. La óptica del juego varía entre 52° y 78°. Las fotos reales sirven para contrastar proporciones y rasgos, con perspectiva y fecha distintas.
+
+| Vistas de Sandbox | Qué comprobar |
+|---|---|
+| [Entrada](capturas/revision-porxo/01-garraf.jpg) · [Conjunto](capturas/revision-porxo/02-portal.jpg) · [Forja](capturas/revision-porxo/13-balco.jpg) | Pilar, impostas, carpintería y cornisa. |
+| [Desde la terraza](capturas/revision-porxo/03-nord.jpg) · [Escalera](capturas/revision-porxo/04-escala.jpg) · [Patio](capturas/revision-porxo/07-pati.jpg) | Arco de descarga, puerta elevada, alineación de los tramos y banco desplazado. |
+| [Paso cubierto](capturas/revision-porxo/05-pas.jpg) | Vigas, acabado de las paredes, jardineras y cambios de pavimento. |
+| [Cruce](capturas/revision-porxo/11-placeta.jpg) · [Escalones](capturas/revision-porxo/12-esglaons.jpg) | Escala del árbol, cable aéreo, señales y drenaje. |
+| [Mirador](capturas/revision-porxo/06-mirador.jpg) · [Pérgola](capturas/revision-porxo/08-pergola.jpg) · [Paseo](capturas/revision-porxo/09-terrassa.jpg) · [Juegos](capturas/revision-porxo/10-jocs.jpg) · [Pista](capturas/revision-porxo/14-pista.jpg) · [Banco](capturas/revision-porxo/15-banc.jpg) | Vistas de control de las zonas que conservan la distribución de la R4. |
+
 ## R4 · Casas, placeta y vegetación
 
-[Comparador interactivo](Comparar.html) · [Registro de las cámaras en R2](capturas/base-r2/prueba-motor.txt)
+[Comparador interactivo](CompararR4.html) · [Registro de las cámaras en R2](capturas/base-r2/prueba-motor.txt)
 
-Abre `Comparar.html` desde la carpeta local del proyecto y mueve el separador. Las quince vistas de la izquierda corresponden a una nueva captura de la R2 de muros y cotas. A la derecha está la R4, que incorpora las fachadas de la R3 y los ajustes de arbolado y exposición. En ambas partidas se utilizó el mismo guion de cámaras, con el punto de vista a 1,65 m de la superficie detectada y campo de visión de 78°. En los puntos donde la superficie cambia también puede variar la altura de la cámara.
+Abre `CompararR4.html` desde la carpeta local del proyecto y mueve el separador. Las quince vistas de la izquierda corresponden a una nueva captura de la R2 de muros y cotas. A la derecha está la R4, que incorpora las fachadas de la R3 y los ajustes de arbolado y exposición. En ambas partidas se utilizó el mismo guion de cámaras, con el punto de vista a 1,65 m de la superficie detectada y campo de visión de 78°. En los puntos donde la superficie cambia también puede variar la altura de la cámara.
 
 [Registro de Sandbox](capturas/revision-casas/prueba-motor.txt) · [Vistas reales y criterios por calle](FACHADAS.md) · [Planos y fotografías municipales](SOURCES.md)
 

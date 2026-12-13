@@ -27,7 +27,7 @@ def check_scene():
         yaw = math.radians(float(data["angles"].split()[1]))
         props.append((model.stem, pos[:2], yaw))
     counts = Counter(name for name, p, yaw in props)
-    species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa".split()
+    species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa arbrat_placeta".split()
     trees = [p for name, p, yaw in props if name.split("_h")[0] in species]
     distances = [math.dist(a,b) for a,b in itertools.combinations(trees,2)]
     assert min(distances) > 1, min(distances)
@@ -44,6 +44,10 @@ def check_scene():
             if survey.perimeter.contains(Point(p)):
                 assert floor not in ("llosa", "asphalt"), (name,p,floor)
     assert min(clearance) > .42, min(clearance)
+    for name in ("finestral_porxo","barana_escala","arc_descarrega","porta_capella",
+                 "armari_escala","fita_porxo","fanal_placeta","arbrat_placeta"):
+        assert counts[name] == 1, name
+    assert counts["test_porxo"] == 2 and counts["registre"] == 3
     assert counts["arc_valles"] == 3
     assert sum(counts[model] for model in counts if re.search(r"_h[0-9]+$", model)) == 14
     print(f"{len(props)} instancias, {len(counts)} modelos en la escena, {len(trees)} árboles")
@@ -58,6 +62,8 @@ def check_build(log):
     version = verify_bsp(ROOT / "ttt_santa_oliva.bsp", files)
     data = log.read_text(encoding="utf-8-sig")
     assert "[ERROR]" not in data and "SANTA_PORTAL fraction=1.0000 startsolid=false" in data
+    for label in ("porxo_up", "porxo_down"):
+        assert f"SANTA_ROUTE {label} OK " in data
     for target in ("FENCE", "BARRIER mirador", "BARRIER valles", "BARRIER limit_w",
                    "BARRIER limit_n", "BARRIER limit_s"):
         hit = re.search("SANTA_" + target + r" fraction=([\d.]+) startsolid=false", data)

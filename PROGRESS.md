@@ -1,8 +1,19 @@
 # Estado de Santa Oliva
 
+## R5 · El Porxo y la placeta
+
+[Comparar R4 y R5](Comparar.html) · [Fotos y medidas estimadas](PORXO.md) · [Prueba de Sandbox](capturas/revision-porxo/prueba-motor.txt)
+
+- Se reconstruyeron el ventanal arqueado de tres paños, el antepecho, el remate de ladrillo, las jambas y el arco de descarga posterior. El paso lleva vigas, luminaria, jardineras, registros y pavimento nuevo.
+- La escalera se alineó con la pared. El primer ensayo mostró una interferencia entre la ruta bajo el portal y la jardinera izquierda. Se acercaron los tiestos a los muros y se comprobó el paso otra vez. También se retiró un banco de la trayectoria de los escalones.
+- En la placeta se ajustaron la hiedra, el arbolado joven, las señales, el poste, el cable y los encuentros del bordillo con los sumideros.
+- El BSP v20 pesa 40.090.400 bytes e incorpora iluminación LDR y HDR, 395 recursos, 605 instancias y 56.396 de 65.536 planos de Source. Quedan 9.140 planos. Se mantiene la advertencia sobre lights.rad y las subdivisiones de área nula en VRAD. La compilación terminó sin fugas. Se regeneró un VMF idéntico desde los datos locales.
+- Garry’s Mod cargó los 65 modelos y los 76 materiales sin errores. Pasaron los 12 trazados con volumen de jugador, el paso cubierto y las seis barreras. Se comprobaron 13 cotas con una diferencia máxima de 2 mm frente a la malla digital. Se verificaron 15 pares de capturas a 1280 × 720. La R5 está instalada localmente como `ttt_santa_oliva_r5.bsp`.
+- SHA-256 del BSP de la R5, `211a5bd882b3257d20f152af29eb862bf8a1ba332721e2753e9a962a5b7c89cd`. El archivo de distribución se llama `ttt_santa_oliva.bsp`.
+
 ## R4 · Copas ajustadas y exposición HDR
 
-- [Comparar 15 vistas de la R2 y la R4](Comparar.html) · [Registro final](capturas/revision-casas/prueba-motor.txt) · [Referencias y método](FACHADAS.md)
+- [Comparar 15 vistas de la R2 y la R4](CompararR4.html) · [Registro final](capturas/revision-casas/prueba-motor.txt) · [Referencias y método](FACHADAS.md)
 - La R4 incorpora 14 mallas de árbol específicas para muestras de altura del ICGC en Vallès, Garraf, la pista y el paseo. En los otros 70 árboles se mantienen modelos por clases de tamaño. Se ha comprobado el máximo vertical de cada malla nueva frente al valor del ráster en la muestra correspondiente.
 - El controlador de exposición limita la adaptación HDR al intervalo 0,64–1,53 y reduce el resplandor a 0,18. En los JPG de Sandbox la proporción de píxeles con brillo de al menos 250 sobre 255 bajó del 14,07 % al 0,46 % en la fachada de los arcos y del 17,61 % al 0,34 % en la pista entre la R3 y la R4. Son dos capturas de prueba con la misma cámara en este equipo. Quedan un punto de luz fuerte en la pista y sombras profundas en Garraf.
 - El BSP v20 pesa 34.043.400 bytes y contiene luz LDR y HDR, 310 archivos de recursos, 586 instancias y 55.436 planos de 65.536. Compilación sin fugas, con avisos de subdivisiones de área nula y ausencia de lights.rad en el directorio temporal. Se comprobaron los 61 materiales y los 51 modelos empotrados, de los que 48 se usan en la escena.

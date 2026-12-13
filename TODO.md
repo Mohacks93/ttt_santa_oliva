@@ -1,5 +1,11 @@
 # Trabajo pendiente
 
+## Observaciones de la R5
+
+- En la [vista del cruce](capturas/revision-porxo/11-placeta.jpg) el extremo del bordillo entra en el adoquín rojo y el fondo de Creu Reial queda simplificado. Ajustar el encuentro y contrastar el tramo de calle posterior a la última fachada medida.
+- Comparar el contraste de la puerta y la malla junto a la [escalera](capturas/revision-porxo/04-escala.jpg) en otras condiciones de luz. La cara posterior en sombra pierde detalle.
+- Medir la altura de la cornisa y el perfil real de la cubierta detrás del remate. El reflejo de la ventana es fijo y la placa es una interpretación propia.
+
 ## Réplica física y visual
 
 - Confirmar mediante medición independiente la altura de los parapetos, los anchos y el recuento interpretado de las contrahuellas. Revisar la entrega del muro en el extremo norte, los accesos laterales desde Garraf y el anillo inclinado de la pista.
@@ -8,7 +14,7 @@
 - Confirmar sobre el terreno la altura, las entradas y el recorrido del vallado bajo, el emplazamiento de los columpios y los modelos de banco y farola. Completar jardineras, papeleras, bolardos y señales visibles.
 - Ajustar la continuidad de las calles al salir del recorte, la densidad del cañaveral, la silueta de las copas del paseo y los detalles del aparcamiento y del paisaje desde Garraf.
 - Corregir las juntas oscuras visibles en el terreno del prado y comprobar la nueva exposición HDR en otros equipos, especialmente las sombras de Garraf.
-- Repetir capturas a altura y orientación equivalentes en las dos caras del portal, la terraza, el parque bajo y los tres accesos.
+- Calibrar perspectiva y punto de vista de las fotos reales del portal. Las quince cámaras de R5 son reproducibles entre versiones. Falta medir la posición de las cámaras originales.
 
 ## Validación antes de cerrar esta fase
 

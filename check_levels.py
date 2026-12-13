@@ -56,6 +56,8 @@ def check_engine(survey, log):
     expected = {"mirador_up", "mirador_down", "sw_up", "sw_down", "plaza", "access", "valles", "terrace"}
     if any("SANTA_ROUTE placeta_" in line for line in routes) or "ttt_santa_oliva_casas" in log.read_text(encoding="utf-8-sig"):
         expected.update(("placeta_up", "placeta_down"))
+    if any("SANTA_ROUTE porxo_" in line for line in routes) or log.parent.name=="revision-porxo":
+        expected.update(("porxo_up", "porxo_down"))
     assert {line.split()[1] for line in routes} == expected and len(routes) == len(expected)
     assert all(" OK " in line for line in routes), routes
     readings = []

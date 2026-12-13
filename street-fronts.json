@@ -1,6 +1,6 @@
 {
   "coordinates": "captura 2, en píxeles. La posición de cada hueco se expresa como fracción del frente recorrido de izquierda a derecha desde la calle. Las alturas son metros sobre la rasante.",
-  "sources": {"garraf":"Street View, junio de 2024, esquina del portal y Creu Reial", "valles":"Street View, marzo de 2025, y ortofoto ICGC", "pgou":"Fotos municipales pp. 24, 25 y 37", "context":"Estimación de tipología y color por proximidad, ortofoto y fotos de Enfo. Huecos individuales sin verificar."},
+  "sources": {"garraf":"Street View, junio de 2024, esquina del portal y Creu Reial", "valles":"Street View, marzo de 2025, y ortofoto ICGC", "pgou":"Fotos municipales pp. 24, 25 y 37", "porxo":"Enfo, vista posterior del portal en Wikimedia Commons, enero de 2013. Posición de las rejas estimada.","context":"Estimación de tipología y color por proximidad, ortofoto y fotos de Enfo. Huecos individuales sin verificar."},
   "fronts": [
     ["garraf",[582,440],[608,440],"plaster_light",[[0.64,0,"porta_blanca"],[0.64,3.05,"balco"],[0.64,6.83,"persiana"]]],
     ["garraf",[608,440],[637,439],"plaster_sand",[[0.18,0,"porta"],[0.65,0,"garatge"],[0.23,4,"finestra"],[0.74,4,"persiana"],[0.25,6.91,"finestra_alta"],[0.76,6.8,"persiana"]]],
@@ -9,7 +9,7 @@
     ["context",[686,438],[709,438],"plaster_light",[[0.28,0,"porta"],[0.73,1,"reixa"],[0.34,3.05,"balco"],[0.34,6.6,"persiana"]]],
     ["context",[709,438],[734,437],"plaster_sand",[[0.64,0,"porta"],[0.45,2.77,"balco"],[0.45,5.75,"finestra"]]],
     ["context",[734,437],[756,437],"plaster_light",[[0.48,0,"garatge"],[0.5,3.15,"balco_doble"],[0.24,6.6,"persiana"],[0.74,6.6,"persiana"]]],
-    ["pgou",[582,366],[582,440],"plaster_light",[[0.15,1,"reixa"],[0.34,0,"porta"],[0.49,1,"reixa"],[0.14,4.05,"finestra"],[0.41,4.05,"reixa"],[0.16,7.2,"finestra_alta"],[0.43,7.2,"finestra_alta"],[0.7,7.2,"finestra_alta"]]],
+    ["porxo",[582,366],[582,440],"arrebossat",[[0.085,1,"malla_finestra"],[0.205,1,"malla_finestra"],[0.341,1.34,"malla_finestra"],[0.14,4.05,"persiana"],[0.4,4.05,"malla_finestra"],[0.576,4.05,"malla_finestra"],[0.16,7.2,"finestra_alta"],[0.43,7.2,"finestra_alta"],[0.7,7.2,"finestra_alta"]]],
     ["pgou",[585,339],[582,366],"plaster_sand",[[0.43,0,"porta"],[0.46,3.82,"reixa"]]],
     ["garraf",[666,458],[599,469],"plaster_sand",[[0.32,0,"porta"],[0.53,0,"porta"],[0.65,1.58,"finestra_alta"],[0.37,3.2,"balco"],[0.54,4.48,"fanal_paret"]]],
     ["garraf",[599,469],[609,493],"plaster_light",[[0.24,1,"reixa"],[0.59,1,"reixa"],[0.58,3.02,"balco_obert"],[0.58,6.53,"portic"]]],

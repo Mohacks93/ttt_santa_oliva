@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Oliva · Antes y después</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e9;color:#202e24;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1190px,94%);margin:24px auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:#5a674f}
+h1{font:normal clamp(1.9rem,4vw,3rem)/1.15 Georgia,serif;letter-spacing:-.03em;margin:4px 0}
+nav{margin:18px 0 12px;justify-content:flex-start;gap:8px}
+button,select{background:#fffdf9;border:1px solid #d5d4cb;border-radius:6px;padding:.54em .85em;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#386849}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b46530}
+a{color:#2e6044;text-underline-offset:.2em}
+figure{margin:0;position:relative;overflow:hidden;border-radius:8px;background:#1f2822;aspect-ratio:16/9;--pos:40%}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #af602c}
+figure span{position:absolute;top:14px;padding:.28rem .7rem;border-radius:4px;background:#102419eb;color:#fff;font-size:.84rem;pointer-events:none}
+#left{left:14px}#right{right:14px}
+#divider{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#fff;pointer-events:none;box-shadow:0 0 5px #0007}
+#divider:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:41px;line-height:41px;text-align:center;background:white;font-size:23px}
+footer{padding-top:12px;font-size:.95rem}
+#caption{font-size:1.04rem;max-width:79ch}
+#count{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:640px){select{order:4;width:100%}figure span{font-size:.7rem;top:5px}main{margin:12px auto}}
+</style>
+<main>
+<header><div><small>Olesa de Montserrat · Garry’s Mod</small><h1>Parc del Porxo de Santa Oliva</h1></div>
+<a id="reference" target="_blank" rel="noopener">Ver referencia del lugar ↗</a></header>
+<nav aria-label="Vistas">
+<button id="prev" aria-label="Vista anterior">←</button>
+<select id="view" aria-label="Elegir vista"></select>
+<button id="next" aria-label="Vista siguiente">→</button><span id="count"></span>
+</nav>
+<figure id="frame">
+<img id="current" alt="Vista actual en Sandbox">
+<img id="old" alt="Vista anterior de la segunda revisión">
+<span id="left">R2 · Antes</span><span id="right">R4 · Ahora</span>
+<div id="divider"></div>
+<input id="split" type="range" min="0" max="100" value="40" aria-label="Porcentaje visible de la vista anterior">
+</figure>
+<footer><span>Arrastra la línea para comparar las dos partidas desde la misma cámara.</span><a id="open" target="_blank">Abrir captura actual ↗</a></footer>
+<p id="caption" aria-live="polite"></p>
+</main>
+<script>
+const pgou='https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=';
+const pano=(point,angle)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point+'&heading='+angle+'&pitch=8&fov=100';
+const corner='41.54704581,1.8940277';
+const scenes=[
+['01-santa-oliva','Carrer Santa Oliva','Puertas, cornisas, persianas y balcones a partir del portal. Las viviendas del fondo tienen una distribución estimada.',pano(corner,45)],
+['02-creu-reial','Creu Reial','La primera casa tiene dos ventanas enrejadas y contraventanas color vino. A continuación se ve el frente de ladrillo.',pano(corner,145)],
+['03-porxo','Portal de Santa Oliva','El porxo y las primeras casas desde Garraf. La foto de Enfo de 2013 se conserva como referencia histórica.','references/commons/portal-cara-exterior.jpg'],
+['04-arcades','Los tres arcos de Vallès','Arcos rebajados, celosías de cerámica y portón acanalado. Las medidas de las carpinterías son aproximadas.',pano('41.54723135,1.8935081',302)],
+['05-valles','Las cancelas de Vallès','El retranqueo de la casa clara, los portones y la escalera exterior del patio.',pano('41.5470664,1.8934106',282)],
+['06-panorama','Vista desde la terraza','Losas, plantaciones y perfil de Vallès. La panorámica municipal permite comparar la disposición de los prados.',pgou+24],
+['07-garraf','Sombra en Garraf','Las copas anchas forman una franja delante de la valla de madera. La zona de aparcamiento sigue simplificada.',pano('41.546897,1.8936587',126)],
+['08-canyes','Talud de Vallès','Cañaveral al pie del talud y troncos en la acera junto al parque.',pano('41.54723135,1.8935081',47)],
+['09-terrassa','Paseo alto','El muro con hiedra y revoco desgastado acompaña el paseo hacia la pérgola.',pgou+24],
+['10-pista','Pista circular','Árboles de sombra y bancos en el borde de la pista hundida.',pgou+24],
+['11-placeta','Placeta de Creu Reial','Adoquinado, bancos, hiedra y escalones en abanico. La anchura de las franjas se estimó con las fotos municipales.',pgou+25],
+['12-esglaons','Escalones de la placeta','Frente de acero oxidado, alcorque y barandilla. Queda por precisar la transición con el bordillo.',pgou+37],
+['13-balcons','La esquina del balcón','Placa, bajante, cableado y rejas. El trazado de los cables se ha simplificado.',pano(corner,145)],
+['14-prat','Camino de losas','La farola queda fuera del paso. El arbolado de Vallès se contrastó con alturas LiDAR del ICGC.',pgou+24],
+['15-banc','Banco del prado','Separación de los troncos, el asiento y las losas junto a la pista.',pgou+24]
+];
+const el=id=>document.getElementById(id);
+scenes.forEach((s,i)=>el('view').add(new Option(s[1],i)));
+function show(index){
+ const i=(index+scenes.length)%scenes.length;
+ const [slug,label,caption,reference]=scenes[i];
+ el('view').selectedIndex=i;
+ el('current').src='capturas/revision-casas/'+slug+'.jpg';
+ el('old').src='capturas/base-r2/'+slug+'.jpg';
+ el('open').href=el('current').src;
+ el('reference').href=reference;
+ el('count').textContent=(i+1)+' / '+scenes.length;
+ el('caption').textContent=caption;
+}
+el('split').oninput=e=>el('frame').style.setProperty('--pos',e.target.value+'%');
+el('next').onclick=()=>show(el('view').selectedIndex+1);
+el('prev').onclick=()=>show(el('view').selectedIndex-1);
+el('view').onchange=e=>show(e.target.selectedIndex);
+show(2);
+</script>
+</html>

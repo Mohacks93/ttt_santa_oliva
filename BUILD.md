@@ -34,6 +34,7 @@ $santaPython = '.venv/Scripts/python.exe'
 & $santaPython make_trees.py
 & $santaPython make_park_props.py
 & $santaPython make_streets.py
+& $santaPython make_porxo.py
 & $santaPython generate_map.py --catastro geodatos/catastro_lidar.json
 & $santaPython compile_map.py ttt_santa_oliva.vmf --pack assets
 ```
@@ -42,7 +43,7 @@ El cruce de alturas LiDAR requiere las rejillas y los controles publicados en `g
 
 ## Verificación
 
-Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-casas` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
+Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-porxo` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
 
 ```powershell
 ./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod'
@@ -52,8 +53,9 @@ Para comprobar el perfil de las dos escaleras del parque, la cobertura de la mal
 
 ```powershell
 & $santaPython check_canopies.py
-& $santaPython check_levels.py --log capturas/revision-casas/prueba-motor.txt
-& $santaPython check_streets.py --log capturas/revision-casas/prueba-motor.txt
+& $santaPython check_levels.py --log capturas/revision-porxo/prueba-motor.txt
+& $santaPython check_streets.py --log capturas/revision-porxo/prueba-motor.txt
+& $santaPython tests/check_gallery.py
 ```
 
 Sin argumento, `check_streets.py` analiza el VMF, las posiciones y los archivos de los modelos. Con el registro también lee el BSP y contrasta los materiales y las mallas con las pruebas del motor. El script de diagnóstico `tests/capture_casas.lua` solo se activa en una partida local para un jugador con la copia temporal `ttt_santa_oliva_casas.bsp`. Se instala en `garrysmod/lua/autorun` durante la prueba y se retira al terminar. Las imágenes se escriben en `garrysmod/data/santa_oliva_casas`. El BSP normal funciona por sí solo.
@@ -62,3 +64,11 @@ Sin argumento, `check_streets.py` analiza el VMF, las posiciones y los archivos 
 
 
 Consulta [PROGRESS.md](PROGRESS.md) para las pruebas de esta compilación y [COMPARATIVAS.md](COMPARATIVAS.md) para las vistas en motor y sus referencias. El paquete de instalación solo requiere el BSP.
+
+### Serie de control de la R4
+
+La opción `-BaseR4` selecciona el inventario de la R4 y las mismas cámaras que la R5. Especifica el archivo histórico con `-Bsp`. Las capturas se guardan en `capturas/base-r4`. La prueba habitual usa la R5 y añade dos trazados de jugador entre el pie y el rellano de la capilla.
+
+```powershell
+./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR4 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r4.bsp'
+```

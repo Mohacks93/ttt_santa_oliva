@@ -171,7 +171,8 @@ class VMF:
         output = [f'solid\n{{\n "id" "{uid}"\n']
         for plane, mat, u, v in sides:
             scale = {"franja": .25, "llamborda": .25, "vorera": .255, "masonry": .29, "historic_brick": .37, "grass_dry": .57,
-                     "hill": .72, "rock_hill": .85, "portal_pavers": .31}
+                     "hill": .72, "rock_hill": .85, "portal_pavers": .31, "maons": .355,
+                     "paredat": .367, "espiga": .30, "llambordi": .376}
             axis_scale = scale.get(mat.rsplit("/", 1)[-1], .38)
             if mat in (material("franja"),material("llamborda"),material("vorera")) and u==(1,0,0):
                 # Lay pavers parallel to the street, including the continuous pale strips.
@@ -396,8 +397,8 @@ class Survey:
         zones = []
         metres_per_pixel = math.hypot(self.affine[0][0], self.affine[1][0])
         materials = {"court": "court", "grass": "grass", "gravel": "saulo",
-                     "terrace": "terrace", "footpath": "walk", "portal_paving": "portal_pavers",
-                     "brick_paving": "walk_brick"}
+                     "terrace": "terrace", "footpath": "walk", "portal_paving": "llambordi",
+                     "brick_paving": "espiga"}
         priorities = {"court": 0, "portal_paving": 0, "brick_paving": 0, "footpath": 1,
                       "terrace": 2, "grass": 3, "gravel": 4}
         for item in sorted(self.park, key=lambda p: priorities.get(p["kind"], 5)):
@@ -546,29 +547,6 @@ def profiled_wall(vmf, profile, width, rail=False):
             level(section(width+.085), -.085, 0, "coping")
 
 
-def steps(vmf, lower, upper, width, z0, z1, count, rail_sides=(-1, 1)):
-    vec = upper[0] - lower[0], upper[1] - lower[1]
-    for i in range(count):
-        a = xy_add(lower, vec, i / count)
-        b = xy_add(lower, vec, (i + 1) / count)
-        z = z0 + (z1 - z0) * (i + 1) / count
-        vmf.beam(a, b, width, z0 - .30, z, material("coping"))
-    along = direction(lower, upper)
-    normal = -along[1], along[0]
-    for sign in rail_sides:
-        a, b = [xy_add(p, normal, sign * width * .44) for p in (lower, upper)]
-        for i in (0, 1, 2, 3):
-            p = xy_add(a, (b[0] - a[0], b[1] - a[1]), i / 3)
-            z = z0 + i / 3 * (z1 - z0)
-            vmf.column(p, .075, z - .12, z + .93, material("metal"))
-
-        def handrail(p):
-            distance = (p[0] - a[0]) * along[0] + (p[1] - a[1]) * along[1]
-            return z0 + .96 + distance * (z1 - z0) / math.dist(a, b)
-
-        vmf.beam(a, b, .077, lambda p: handrail(p) - .055, handrail, material("metal"))
-
-
 def park_structures(vmf, survey):
     height = survey.ground
     f = survey.features
@@ -609,118 +587,108 @@ def park_structures(vmf, survey):
 
 
 def build_portal(vmf, survey):
-    north = survey.pixel((565, 418))
-    south = survey.pixel((570, 448))
-    along = direction(south, north)
+    north, south = survey.pixel((565,418)), survey.pixel((570,448))
+    along = direction(south,north)
     right = along[1], -along[0]
+    left = -right[0], -right[1]
     base = max(survey.near(north), survey.near(south))
-    span = 4.12
-    opening = 3.10
-    n_face = xy_add(north, along, .057)
-    s_face = xy_add(south, along, -.057)
-    for lo, hi, outside in ((-span / 2, -opening / 2, "masonry"), (opening / 2, span / 2, "historic_brick")):
-        center = (lo + hi) / 2
-        a, b = [xy_add(p, right, center) for p in (south, north)]
-        vmf.beam(a, b, hi - lo, base - 1.65, base + 2.80, material("plaster_sand"))
-        for p in (s_face, n_face):
-            pier = xy_add(p, right, center)
-            vmf.beam(xy_add(pier, right, -(hi - lo) / 2), xy_add(pier, right, (hi - lo) / 2),
-                     .23, base - 1.54, base + 2.80, material(outside))
-            vmf.beam(xy_add(pier, right, -(hi - lo) / 2 - .025),
-                     xy_add(pier, right, (hi - lo) / 2 + .025), .25,
-                     base + 2.63, base + 2.82, material("coping"))
-    vmf.brush(rectangle(south, north, span), base + 5.28, base + 2.82,
-              material("plaster_light"), material("plaster_light"), underside=material("plaster_sand"))
+    n_face = xy_add(north,along,.057)
+    s_face = xy_add(south,along,-.057)
+    west, east = -2.37,2.06
+    # Ground floor. Clear span retained from the survey, wider freestanding pier.
+    for lo,hi,mat in ((west,-1.55,"paredat"),(1.55,east,"maons")):
+        center = (lo+hi)/2
+        a,b = [xy_add(p,right,center) for p in (south,north)]
+        vmf.beam(a,b,hi-lo,base-1.6,base+2.84,material("arrebossat"))
+        if lo < 0:
+            vmf.beam(xy_add(south,right,west+.09),xy_add(north,right,west+.09),
+                     .22,base-1.54,base+6.32,material("paredat"))
+        for p in (s_face,n_face):
+            def stripe(x0,x1,z0,z1,width,finish):
+                vmf.beam(xy_add(p,right,x0),xy_add(p,right,x1),
+                         width,base+z0,base+z1,material(finish))
+            stripe(lo,hi,-1.54,6.20 if lo<0 else 2.84,.22,mat)
+            edge = -1.55 if lo<0 else 1.55
+            stripe(edge-.096,edge+.096,-.52,2.63,.24,"maons")
+            for i in range(3):
+                w = .152+.023*i
+                stripe(edge-w,edge+w,2.63+i*.068,2.698+i*.068,.27+.033*i,"maons")
+    axis = [xy_add(p,right,(west+east)/2) for p in (south,north)]
+    vmf.brush(rectangle(*axis,east-west),base+6.26,base+2.82,
+              material("cal"),material("cal"),underside=material("cal"))
+    for p,sign in ((s_face,-1),(n_face,1)):
+        def band(x0,x1,z0,z1,width,mat):
+            vmf.beam(xy_add(p,right,x0),xy_add(p,right,x1),width,
+                     base+z0,base+z1,material(mat))
+        if sign>0:
+            band(-1.88,east,2.81,6.25,.236,"maons")
+        else:
+            band(1.93,2.07,2.75,6.26,.084,"cal")
+        for i in range(2):
+            band(-1.54,1.54,2.63+i*.097,2.729+i*.097,.217-i*.013,"dark")
+        for i in range(3):
+            band(west-.021,east+.02,6.04+i*.082,6.124+i*.082,.22+i*.056,"maons")
+        cornice = xy_add(xy_add(p,right,(west+east)/2),along,sign*.08)
+        street_prop(vmf,"cornisa_porxo",cornice,base+6.286,right if sign<0 else left)
+    for i in range(7):
+        p = xy_add(south,along,(.5+i)*math.dist(south,north)/7)
+        vmf.beam(xy_add(p,right,-1.55),xy_add(p,right,1.55),.157,
+                 base+2.656,base+2.846,material("dark"))
+    vmf.brush(rectangle(*axis,east-west+.12,.19),base+6.36,base+6.25,
+              material("roof_aged"),material("maons"),underside=material("maons"))
+    # Align to the edge of the plaster, with the ironwork just outside the glass.
+    street_prop(vmf,"finestral_porxo",xy_add(s_face,right,.285),base+3.095,right)
+    street_prop(vmf,"arc_descarrega",xy_add(n_face,along,.122),base+2.906,left)
+    joint = [survey.pixel(p) for p in ((574,417.3),(582.1,417.3),(582.1,439.8),(579,445.4))]
+    vmf.brush(joint,base+6.33,base-1.6,material("roof_aged"),material("maons"))
 
-    def face_stripe(p, x0, x1, z0, z1, width, mat):
-        vmf.beam(xy_add(p, right, x0), xy_add(p, right, x1), width, base + z0, base + z1, material(mat))
-
-    face_stripe(n_face, -span / 2, span / 2, 2.80, 5.31, .155, "historic_brick")
-    for p in (n_face, s_face):
-        face_stripe(p, -opening / 2 - .075, opening / 2 + .075, 2.61, 2.83, .20, "dark")
-        for level, projection in ((5.14, .20), (5.24, .30)):
-            face_stripe(p, -span / 2 - .04, span / 2 + .04, level, level + .075, projection, "historic_brick")
-    for i in range(9):
-        p = xy_add(south, along, (.5 + i) * math.dist(south, north) / 9)
-        vmf.brush(rectangle(xy_add(p, right, -opening / 2), xy_add(p, right, opening / 2), .16),
-                  base + 2.87, base + 2.64, material("dark"), underside=material("dark"))
-    for i in (-1, 1):
-        ridge_a, ridge_b = xy_add(south, along, -.21), xy_add(north, along, .21)
-        edge_a = xy_add(ridge_a, right, i * (span + .45) / 2)
-        edge_b = xy_add(ridge_b, right, i * (span + .45) / 2)
-        def roof(p):
-            off = abs((p[0] - south[0]) * right[0] + (p[1] - south[1]) * right[1])
-            return base + 6.01 - .30 * off
-        vmf.brush([ridge_a, edge_a, edge_b, ridge_b], roof, base + 5.25, material("roof_aged"),
-                  underside=material("wood"))
-    vmf.brush(rectangle(south, north, span + .19, .08), base + 5.34, base + 5.23,
-              material("wood"), underside=material("wood"))
-
-    # Close the tapering party wall. The two measured street lines are not parallel.
-    joint = [survey.pixel(p) for p in ((575.2,417.3),(582.1,417.3),(582.1,439.8),(579.0,445.4))]
-    vmf.brush(joint,base+5.23,base-1.6,material("roof_aged"),material("plaster_light"))
-
-    # Projecting sill and dark frame of the south balcony.
-    balcony = xy_add(s_face, along, -.37)
-    face_stripe(balcony, -1.02, 1.02, 3.04, 3.18, .77, "coping")
-    rail = xy_add(s_face, along, -.71)
-    for level in (3.28, 4.07):
-        face_stripe(rail, -.99, .99, level, level + .049, .052, "dark")
-    for i in range(-6, 7):
-        vmf.column(xy_add(rail, right, i * .16), .045, base + 3.16, base + 4.10, material("dark"))
-    for hand in (-1, 1):
-        a, b = [xy_add(p, right, hand * .98) for p in (rail, s_face)]
-        vmf.beam(a, b, .050, base + 4.07, base + 4.12, material("dark"))
-    face_stripe(s_face, -.81, .81, 3.19, 4.95, .18, "wood")
-    front = xy_add(s_face, along, -.095)
-    for x0, x1 in ((-.72, -.045), (.045, .72)):
-        face_stripe(front, x0, x1, 3.30, 4.85, .048, "glass")
-    for level in (3.89, 4.44):
-        face_stripe(xy_add(front, along, -.023), -.73, .73, level, level + .044, .068, "wood")
-
-    # A continuous segmented relieving arch over the rectangular north opening.
-    for i in range(15):
-        a, b = [xy_add(n_face, right, (j / 15 - .5) * opening) for j in (i, i + 1)]
-        def arch_level(p):
-            distance = (p[0] - n_face[0]) * right[0] + (p[1] - n_face[1]) * right[1]
-            start = (a[0] - n_face[0]) * right[0] + (a[1] - n_face[1]) * right[1]
-            end = start + math.dist(a, b)
-            z0, z1 = [base + 2.88 + .39 * (1 - (2 * x / opening) ** 2) for x in (start, end)]
-            return z0 + (z1 - z0) * (distance - start) / math.dist(a, b)
-
-        vmf.brush(rectangle(a, b, .289), lambda p: arch_level(p) + .23, arch_level,
-                  material("arch_brick"))
-
-    # Narrow masonry stair against the adjoining house, leading to the
-    # existing raised door. Keep its projection on the east jamb side.
-    top = xy_add(xy_add(n_face, right, 2.14), along, .18)
-    landing = xy_add(top, along, .72)
-    mid_top = xy_add(landing, along, 1.42)
-    mid_bottom = xy_add(mid_top, along, .37)
-    foot = xy_add(mid_bottom, along, 1.64)
-    foot_z = survey.ground(foot) - .11
-    landing_z = base + 2.68
-    mid_z = (foot_z + landing_z) / 2
-    stair_width = .82
-    steps(vmf, foot, mid_bottom, stair_width, foot_z, mid_z, 8, (-1,))
-    steps(vmf, mid_top, landing, stair_width, mid_z, landing_z, 8, (-1,))
-    vmf.beam(mid_top, landing, stair_width, foot_z - .34, mid_z - .22, material("plaster_sand"))
-    vmf.beam(mid_top, mid_bottom, stair_width, foot_z - .34, mid_z, material("coping"))
-    vmf.beam(top, landing, stair_width, foot_z - .34, landing_z, material("coping"))
-    door_face = xy_add(n_face, along, .12)
-    face_stripe(door_face, 1.77, 2.55, 2.68, 4.49, .24, "historic_brick")
-    face_stripe(xy_add(door_face, along, .145), 1.84, 2.48, 2.73, 4.37, .095, "dark")
-    face_stripe(door_face, 1.74, 2.57, 4.40, 4.51, .28, "coping")
-
-    # The red heritage marker and the square bollard are both visible from Garraf.
-    marker = xy_add(xy_add(s_face, along, -.30), right, -1.91)
+    # Two flights parallel to the adjoining house, including the closed spandrel.
+    top = survey.pixel((578.35,417.08))
+    foot = survey.pixel((578.35,389.94))
+    up = direction(foot,top)
+    out = up[1],-up[0]
+    z = survey.ground(foot)-.031
+    def step_pos(x,offset=0):
+        return xy_add(xy_add(foot,up,x),out,offset)
+    for start,end,low,high,count in ((0,1.92,0,1.44,8),(1.92,2.44,1.44,1.44,1),
+                                    (2.44,4.36,1.44,2.88,8),(4.36,5.08,2.88,2.88,1)):
+        for i in range(count):
+            a,b = [step_pos(start+(end-start)*k/count) for k in (i,i+1)]
+            tread = z+low+(high-low)*(i+1)/count
+            vmf.beam(a,b,1.15,z-.41,tread-.102,material("cal"))
+            vmf.beam(a,b,1.212,tread-.112,tread,material("grao"),.014)
+        def rail(p):
+            x = (p[0]-foot[0])*up[0]+(p[1]-foot[1])*up[1]
+            return z+.963+low+(x-start)*(high-low)/(end-start)
+        vmf.beam(step_pos(start,.566),step_pos(end,.566),.053,lambda p:rail(p)-.87,rail,CLIP)
+    street_prop(vmf,"barana_escala",step_pos(0,.567),z,up)
+    street_prop(vmf,"armari_escala",step_pos(4.14,.582),z+.526,up)
+    street_prop(vmf,"porta_capella",step_pos(5.045),z+2.88,out)
+    for i in range(3):
+        street_prop(vmf,"peu_paret",step_pos(-3.64+3.3*i,-.508),z-.045,up)
+    lamp = xy_add(xy_add(south,along,1.05),right,-1.538)
+    street_prop(vmf,"aplic_porxo",lamp,base+2.42,along)
+    for x,y in ((-.85,1.26),(.14,4.12)):
+        center = xy_add(xy_add(south,along,y),right,x)
+        vmf.entity("light",(*center,base+2.12),_light="255 236 210 14",
+                   _fifty_percent_distance="68",_zero_percent_distance="156")
+    for side in (-1,1):
+        p = xy_add(xy_add(south,along,2.18+side*.64),right,1.304*side)
+        floor = survey.ground(p)
+        street_prop(vmf,"test_porxo",p,floor-.026,right)
+        vmf.column(p,.322,floor-.12,floor+.49,CLIP)
+    for x,y in ((-.714,.82),(.17,.95),(-.343,4.08)):
+        p = xy_add(xy_add(south,right,x),along,y)
+        street_prop(vmf,"registre",p,survey.ground(p)+.009,right)
+    marker = xy_add(xy_add(s_face,along,-.32),right,-1.932)
     marker_z = survey.ground(marker)
-    vmf.column(marker, .22, marker_z - .18, marker_z + 1.39, material("asphalt_red"))
-    vmf.column(marker, .232, marker_z + 1.36, marker_z + 1.44, material("asphalt_red"))
-    bollard = xy_add(xy_add(s_face, along, -.56), right, .46)
-    bollard_z = survey.ground(bollard)
-    vmf.column(bollard, .14, bollard_z - .16, bollard_z + .67, material("metal"))
-    vmf.column(bollard, .158, bollard_z + .65, bollard_z + .72, material("coping"))
+    street_prop(vmf,"fita_porxo",marker,marker_z,right)
+    vmf.column(marker,.191,marker_z-.13,marker_z+1.757,CLIP)
+    bollard = xy_add(xy_add(s_face,along,-.56),right,.46)
+    bz = survey.ground(bollard)
+    vmf.column(bollard,.161,bz-.15,bz+.713,material("metal"))
+    vmf.brush(rectangle(xy_add(bollard,right,-.082),xy_add(bollard,right,.082),.165),
+              lambda p:bz+.766+.35*(p[1]-bollard[1]),bz+.703,material("metal"))
 
 
 def building_roof(vmf, poly, eave, tile, rise, street=None):
@@ -866,8 +834,8 @@ def street_details(vmf, survey, definitions):
     for d in (1.84,5.18,8.52,11.86):
         vmf.beam(front(d-1.67,.20),front(d+1.67,.20),.10,z+5.90,z+5.98,material("metal"))
     for i in range(4):
-        for level in (1.16,3.75):
-            street_prop(vmf,"heura_paret",front(2.1+i*2.83,.21),z+level,axis)
+        for level in (1.42,2.81):
+            street_prop(vmf,"heura_paret",front(2.1+i*2.89,.12),z+level,axis)
     for d in (1.10,7.90):
         vmf.column(front(d,1.52),.098,5.1,z+2.98,material("metal"))
     vmf.beam(front(1.05,1.52),front(7.95,1.52),.099,z+2.89,z+3.01,material("metal"))
@@ -881,10 +849,21 @@ def street_details(vmf, survey, definitions):
         q0,q1=tread(i+1)
         vmf.brush([p0,p1,q1,q0],z-(i+1)*.144,5.85,material("saulo"),material("corten"))
     # Street furniture visible in the two photographs on pages 25 and 37.
-    for d,off,rot in ((.21,4.74,(-axis[0],-axis[1])),(4.87,7.43,axis)):
+    for d,off,rot in ((.21,4.74,(-axis[0],-axis[1])),(4.87,7.43,(-axis[0],-axis[1]))):
         pos=front(d,off)
         street_prop(vmf,"senyal_placa",pos,survey.ground(pos),rot)
         vmf.column(pos,.083,survey.ground(pos)-.15,survey.ground(pos)+2.15,CLIP)
+    pole = front(4.97,7.58)
+    street_prop(vmf,"fanal_placeta",pole,survey.ground(pole),axis)
+    # A shallow sag in the service run between the brick house and the end wall.
+    wire0,wire1 = px((609,495)),front(.29,.83)
+    def wirepoint(i):
+        return xy_add(wire0,direction(wire0,wire1),math.dist(wire0,wire1)*i/6)
+    def wireheight(p):
+        t = math.dist(p,wire0)/math.dist(wire0,wire1)
+        return z+4.12-.19*4*t*(1-t)
+    for j in range(6):
+        vmf.beam(wirepoint(j),wirepoint(j+1),.027,wireheight,lambda p:wireheight(p)+.027,material("dark"))
     street_prop(vmf,"paperera",front(.42,1.36),z,axis)
     for d in (1.66,3.54,5.42,8.77):
         street_prop(vmf,"banc_llistons",front(d,.72),z,axis)
@@ -907,16 +886,28 @@ def street_details(vmf, survey, definitions):
     for off in (2.63,3.85):
         vmf.beam(front(6.49,off),front(7.71,off),.09,z-.04,z+.05,material("corten"))
     vmf.column(front(7.1,3.24),.2,z-.1,z+2.34,CLIP)
-    street_prop(vmf,"arbre_jove",front(7.1,3.24),z,axis)
+    street_prop(vmf,"arbrat_placeta",front(7.1,3.24),z,axis)
     # Open sight line from Garraf to the rear of the two triangular streets.
     for left,right in (((574,481),(578,490)),((558,490),(565,487))):
         x,y = px(left),px(right)
         along = direction(x,y)
         n = along[1],-along[0]
+        # Follow the road grade instead of burying the downhill ends of the slats.
         for j in range(12):
             q=xy_add(x,along,(j+.5)*math.dist(x,y)/12)
-            h=survey.ground(q)
-            vmf.beam(xy_add(q,n,-.14),xy_add(q,n,.14),.071,h-.14,h+.009,material("dark"))
+            def grade(p):
+                return survey.ground(p)+.022
+            vmf.beam(xy_add(q,n,-.14),xy_add(q,n,.14),.075,survey.ground(q)-.18,grade,material("dark"))
+        for side in (-1,1):
+            for j in range(3):
+                l,r=[xy_add(xy_add(x,along,k*math.dist(x,y)/3),n,side*.161) for k in (j,j+1)]
+                vmf.beam(l,r,.045,min(survey.ground(l),survey.ground(r))-.18,grade,material("metal"))
+    for i,j in (((583,490),(578,497)),((578,497),(558,505)),((558,505),(535,484))):
+        x,y=px(i),px(j)
+        for k in range(6):
+            l,r=[xy_add(x,direction(x,y),math.dist(x,y)*t/6) for t in (k,k+1)]
+            vmf.beam(l,r,.21,min(survey.ground(l),survey.ground(r))-.17,
+                     lambda p:survey.ground(p)+.036,material("coping"),.026)
     # Ivy along the property wall on the upper promenade.
     for a,b in zip(survey.surface.profiles["property_line"][1:4],survey.surface.profiles["property_line"][2:5]):
         axis=direction(a[0],b[0])
@@ -1097,7 +1088,8 @@ def add_prop(vmf, model, p, z, yaw, pitch=0):
     vmf.entity("prop_static", (*p, z), model=f"models/{model}.mdl",
                angles=f"{pitch:.5f} {yaw:.5f} 0", solid="0", fademindist="470" if grass else "-1",
                fademaxdist="840" if grass else "0", screenspacefade="0",
-               disableshadows="1" if model.endswith(("heura_paret","herba_baixa","matoll")) else "0")
+               disableshadows="1" if model.endswith(("heura_paret","herba_baixa","matoll","peu_paret",
+                                                     "finestral_porxo","porta_capella","armari_escala")) else "0")
 
 
 def build_fence(vmf, points, survey):

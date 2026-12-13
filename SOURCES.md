@@ -44,3 +44,9 @@ Cada enlace lleva a la ficha original. Las fotografías originales conservadas c
 ## Datos geográficos
 
 Véase también la atribución y metadatos de los archivos geográficos del proyecto. [Descargas ICGC](https://visors.icgc.cat/appdownloads/) · [Atribución y licencia ODbL de OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+## Contraste visual del Porxo en la R5
+
+Las dos fotografías de Enfo documentan los pilares, el paso, la fábrica posterior y la escalera. Para la parte alta del frente de Garraf se consultó la galería de [Pobles de Catalunya](https://www.poblesdecatalunya.cat/element.php?e=527). La vista 3 de la página 25 del PDF municipal guía la placeta, incluida la orientación de las señales. Las fechas y los ángulos de las fuentes difieren. [Criterios de reconstrucción](PORXO.md)
+
+El vidrio, la placa, el ladrillo, el revoco, la piedra y el desgaste se generan con código local en `make_porxo.py`. No se han extraído texturas de las fotografías.
