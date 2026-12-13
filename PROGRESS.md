@@ -1,12 +1,21 @@
 # Estado de Santa Oliva
 
+## R4 · Copas ajustadas y exposición HDR
+
+- [Comparar 15 vistas de la R2 y la R4](Comparar.html) · [Registro final](capturas/revision-casas/prueba-motor.txt) · [Referencias y método](FACHADAS.md)
+- La R4 incorpora 14 mallas de árbol específicas para muestras de altura del ICGC en Vallès, Garraf, la pista y el paseo. En los otros 70 árboles se mantienen modelos por clases de tamaño. Se ha comprobado el máximo vertical de cada malla nueva frente al valor del ráster en la muestra correspondiente.
+- El controlador de exposición limita la adaptación HDR al intervalo 0,64–1,53 y reduce el resplandor a 0,18. En los JPG de Sandbox la proporción de píxeles con brillo de al menos 250 sobre 255 bajó del 14,07 % al 0,46 % en la fachada de los arcos y del 17,61 % al 0,34 % en la pista entre la R3 y la R4. Son dos capturas de prueba con la misma cámara en este equipo. Quedan un punto de luz fuerte en la pista y sombras profundas en Garraf.
+- El BSP v20 pesa 34.043.400 bytes y contiene luz LDR y HDR, 310 archivos de recursos, 586 instancias y 55.436 planos de 65.536. Compilación sin fugas, con avisos de subdivisiones de área nula y ausencia de lights.rad en el directorio temporal. Se comprobaron los 61 materiales y los 51 modelos empotrados, de los que 48 se usan en la escena.
+- Las pruebas en Sandbox cubrieron diez recorridos, el paso del portal, seis barreras y trece cotas. La diferencia máxima entre el BSP y la malla fue de 2 mm. Las pruebas del motor solo comprueban la representación del modelo. El error medio absoluto del terreno modelado respecto al MDT es de 7,3 cm en los 3.239 puntos comprobados, fuera de las zonas de muro y escalera.
+- SHA-256 de la R4 comprobada en el juego e instalada localmente como `ttt_santa_oliva_r4.bsp` en la carpeta de mapas de GMod, `a1839ef03117ab475f6a5e697e29b46c784cb5c200006a432a8f7b1e18ea95f0`. La descarga del repositorio conserva el nombre `ttt_santa_oliva.bsp`.
+
 ## R3 · Fachadas, casas y vegetación
 
 - Se identificaron 26 frentes sobre las huellas de Catastro y se añadieron tres frentes en Vallès y dos en Creu Reial con fondos estimados. Se reconstruyeron la placeta elevada, sus peldaños, el adoquinado y los caminos de losas. [Criterios y mediciones](FACHADAS.md)
 - La escena contiene 586 instancias de modelos, entre ellas 84 árboles, 248 grupos de hierba y 12 bancos. Se corrigieron varios troncos en la calzada, un cruce de tronco y banco, la posición de una farola sobre las losas y la separación entre la capilla y la casa contigua.
 - Se empotraron 254 archivos de recursos. El mapa ocupa 55.436 de 65.536 planos de Source (84,6 %). El indicador de ocupación alta aconseja usar mallas para nuevos detalles. Compilación LDR y HDR sin fugas. VRAD avisa de subdivisiones de área nula y de la ausencia de lights.rad en el directorio de compilación. Se sigue viendo alguna junta de pavimento y exceso de brillo con HDR.
 - En Sandbox se verificaron 61 materiales, las mallas de 37 modelos y 15 capturas. De esos modelos, 34 tienen instancias en la escena. El volumen de jugador recorrió diez trazados, incluido el acceso nuevo en ambos sentidos, y se comprobó el paso del portal y el bloqueo de seis barreras. La diferencia máxima en 13 cotas entre la malla y el BSP fue de 2 mm. Las cifras respecto al terreno real se tratan en [COTAS.md](COTAS.md).
-- SHA-256 del BSP de esta prueba `a19a275fa3b13280080602d4bbd7a28f33b59d074d747a62afc05d5a36e257ca`. [Imágenes y registro](COMPARATIVAS.md)
+- SHA-256 del BSP de esta prueba `a19a275fa3b13280080602d4bbd7a28f33b59d074d747a62afc05d5a36e257ca`. [Imágenes y registro de la R3](https://github.com/Mohacks93/ttt_santa_oliva/tree/8bf42fd4d013b1ba506faa91de870e12fadc85c7/capturas/revision-casas)
 
 ## Revisión de muros y rasantes
 

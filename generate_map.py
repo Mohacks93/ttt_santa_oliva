@@ -127,11 +127,16 @@ class VMF:
     def vector(p):
         return " ".join(f"{n:.5f}" for n in p)
 
-    def entity(self, classname, origin=None, **keys):
+    def entity(self, classname, origin=None, *, on_spawn=(), **keys):
         data = dict(id=self.id(), classname=classname, **keys)
         if origin is not None:
             data["origin"] = self.vector(self.transform(origin))
         fields = "".join(f' "{key}" "{value}"\n' for key, value in data.items())
+        if on_spawn:
+            fields += "connections\n{\n"
+            for target, action, value in on_spawn:
+                fields += f' "OnMapSpawn" "{target},{action},{value},0,-1"\n'
+            fields += "}\n"
         self.entities.append("entity\n{\n" + fields + "}\n")
 
     def brush(self, ring, top, bottom, top_material, side_material=None, light=16, underside=None):
@@ -1010,6 +1015,10 @@ def build_buildings(vmf, survey, portal_mask):
     return built, unary_union(occupied)
 
 
+def crown_name(model, height):
+    return f"{model}_h{round(height*100)}"
+
+
 def build_props(vmf, survey, occupied):
     features = load(ROOT / "park-props.json")["features"]
     models = {
@@ -1018,6 +1027,16 @@ def build_props(vmf, survey, occupied):
         "lamp": ["santa_oliva/llum_difusor"],
         "swing": ["santa_oliva/gronxadors"],
     }
+    vegetation = load(ROOT / "vegetation.json")
+    crowns = {tuple(pos):(name, height) for pos, ref, name, height in vegetation["crowns"]}
+
+    def plant_model(pos, name, sink):
+        if tuple(pos) in crowns:
+            expected,height = crowns.pop(tuple(pos))
+            assert expected == name
+            return "santa_oliva/"+crown_name(name,height), 0
+        return "santa_oliva/"+name, sink
+
     rng = random.Random(1837)
     occupied_guard = occupied.buffer(.6)
     for item in features:
@@ -1031,10 +1050,11 @@ def build_props(vmf, survey, occupied):
             continue
         yaw = item.get("heading", rng.randrange(360))
         model = rng.choice(models[kind])
+        sink = .035
         if kind == "tree":
-            model = "santa_oliva/"+item.get("model","arbre_jove")
+            model,sink = plant_model(item["center"],item.get("model","arbre_jove"),sink)
         floor = survey.ground(p)
-        add_prop(vmf, model, p, floor - .035, yaw)
+        add_prop(vmf, model, p, floor - sink, yaw)
         if kind in ("tree", "lamp"):
             width, height = (.24, 2.3) if kind == "tree" else (.096, 2.7)
             vmf.column(p, width, floor - .21, floor + height, CLIP)
@@ -1042,7 +1062,7 @@ def build_props(vmf, survey, occupied):
             along = (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)))
             a, b = [xy_add(p, along, distance) for distance in (-.87, .87)]
             vmf.beam(a, b, .34, floor - .16, floor + .47, CLIP)
-    for row in load(ROOT/"vegetation.json")["groups"]:
+    for row in vegetation["groups"]:
         for pt in row["positions"]:
             p = survey.pixel(pt)
             if row["zone"]=="valles":
@@ -1053,9 +1073,11 @@ def build_props(vmf, survey, occupied):
                     p=xy_add(q,direction(q,p),5.9)
             if occupied_guard.covers(Point(p)):
                 continue
-            add_prop(vmf,"santa_oliva/"+row["model"],p,survey.ground(p)-.08,rng.randrange(360))
+            model,sink = plant_model(pt,row["model"],.08)
+            add_prop(vmf,model,p,survey.ground(p)-sink,rng.randrange(360))
             if row["model"] not in ("matoll","canyissar") and survey.perimeter.contains(Point(p)):
                 vmf.column(p,.29,survey.ground(p)-.22,survey.ground(p)+2.35,CLIP)
+    assert not crowns, crowns
     # Break up the lawn edges, with no collision or overdraw on the paths.
     paths = unary_union([Polygon(points) for key,points in survey.features.items()
                          if key.startswith("paseo-diagonal-")]).buffer(.69)
@@ -1187,6 +1209,13 @@ def main():
     vmf.entity("env_fog_controller", (0, -5, 25), fogcolor="176 189 200",
                fogcolor2="183 198 220", fogstart="4400", fogend="10000",
                fogmaxdensity=".33", fogenable="1", use_angles="0")
+    # Restrict HDR adaptation to this map. Keep the same baked sunlight.
+    vmf.entity("env_tonemap_controller", (1, -6, 25), targetname="llum_oliva", spawnflags="1")
+    vmf.entity("logic_auto", (2, -6, 25), on_spawn=(
+        ("llum_oliva", "SetAutoExposureMin", ".64"),
+        ("llum_oliva", "SetAutoExposureMax", "1.53"),
+        ("llum_oliva", "SetBloomScale", ".18"),
+    ))
     build_skybox(vmf, survey)
     vmf.write(args.output)
     print(f"{args.output} | {built} partes catastrales | {len(vmf.detail)} brushes de detalle")

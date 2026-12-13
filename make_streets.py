@@ -5,6 +5,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from generate_map import ROOT, crown_name, load
 from make_materials import vtf
 from make_park_props import write_aligned_prop, cuboid
 from make_trees import ASSETS, SOURCE, compile_models, triangle, branch
@@ -238,7 +239,7 @@ def cards(mesh, pos, w, h, mat, rng, n=3):
         triangle(mat, (q[0],q[2],q[3]), ((0,0),(1,1),(0,1)), mesh)
 
 
-def plant(name, height, radius, colour):
+def plant(name, height, radius, colour, *, target=None):
     rng = random.Random(name)
     mesh = []
     slim = radius/height < .19
@@ -266,6 +267,16 @@ def plant(name, height, radius, colour):
     for i in range(10):
         cards(mesh,xyz(rng.uniform(-.3,.3)*radius,rng.uniform(-.3,.3)*radius,
                        height*rng.uniform(.60,.90)),radius*.45,height*.13,colour,rng)
+    if target is not None:
+        # Rescale about the foot and transform normals by the inverse transpose.
+        vertices = [i for i,line in enumerate(mesh) if line.startswith("0 ")]
+        factor = target*SU/max(float(mesh[i].split()[3]) for i in vertices)
+        for i in vertices:
+            x,y,z,nx,ny,nz,u,v = map(float,mesh[i].split()[1:])
+            normal = np.array((nx,ny,nz/factor))
+            normal /= np.linalg.norm(normal)
+            mesh[i] = "0 " + " ".join(f"{n:.5f}" for n in (x,y,z*factor,*normal,u,v))
+        name = crown_name(name,target)
     save(name, mesh, "wood")
 
 
@@ -275,6 +286,9 @@ def planting():
                  ("arbre_jove",4.55,1.49,"capcada"),("alzina",5.2,2.55,"ombra"),
                  ("olivera_placa",5.85,2.72,"plata")):
         plant(*args)
+        for pos, ref, name, height in load(ROOT / "vegetation.json")["crowns"]:
+            if args[0] == name:
+                plant(*args,target=height)
     rng = random.Random(1356)
     # Short blades with bending tips. Keep the terrain visible between clumps.
     mesh = []

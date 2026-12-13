@@ -4,11 +4,15 @@ Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Mon
 
 ## Fachadas y vegetación
 
+[Comparar las versiones R2 y R4](Comparar.html) · Abre el archivo HTML desde una copia local del repositorio. La galería funciona sin conexión y los enlaces a las referencias externas requieren Internet.
+
 ![Santa Oliva en Sandbox](capturas/revision-casas/03-porxo.jpg)
 
 La [revisión de las casas y el arbolado](FACHADAS.md) incluye las primeras viviendas de Santa Oliva, Creu Reial y Vallès, la placeta escalonada y la vegetación del parque. [Quince vistas de la versión actual](COMPARATIVAS.md)
 
 ## Probar el mapa
+
+La versión del repositorio corresponde a la **R4**. En el equipo de desarrollo se ha instalado con el nombre `ttt_santa_oliva_r4.bsp` para conservar los mapas anteriores. En ese equipo usa `map ttt_santa_oliva_r4`.
 
 Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 

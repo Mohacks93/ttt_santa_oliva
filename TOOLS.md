@@ -29,7 +29,7 @@ Se usaron tres subagentes para cartografía, referencias visuales y verificació
 
 Las regeneraciones usan datos intermedios guardados, texturas deterministas y compilación rápida para iterar. La inspección gráfica se reservó para la referencia de Google Maps y el resultado en el motor.
 
-## Recursos creados para la R3
+## Recursos creados para las revisiones R3 y R4
 
 El generador `make_streets.py` compone carpintería, forja, señales, ramas y hojas con coordenadas locales en metros. Las mallas pasan a SMD y QC y se compilan con StudioMDL. Pillow y NumPy producen texturas VTF con niveles de detalle y máscaras de recorte. Para la placa se usa la fuente integrada en Pillow. El proyecto conserva tanto las mallas como los modelos compilados.
 

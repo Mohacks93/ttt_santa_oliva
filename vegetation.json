@@ -1,6 +1,23 @@
 {
-  "coordinates": "captura 2, centros aproximados en píxeles. La altura procede de la clase de modelo elegida por zona.",
+  "coordinates": "captura 2, centros aproximados en píxeles. Las alturas proceden de las muestras de copa o de la clase de modelo elegida por zona.",
   "sources": "Ortofoto ICGC de 2021, modelo de alturas LiDAR del ICGC 2021-2023, Street View Garraf (junio 2024) y Vallès (marzo 2025). Las cañas y los arbustos representan masas de vegetación.",
+  "crown_method": "Cada fila contiene centro de colocación antes de ajustar al bordillo, píxel de la muestra ICGC, modelo y altura de referencia en metros. Se toma la muestra central para limitar la influencia de copas vecinas. El máximo de la malla de hojas se ajusta a esa cota. Ver check_canopies.py.",
+  "crowns": [
+    [[296,486],[292,485],"pollancre",12.81],
+    [[394,287],[394,287],"pollancre",12.92],
+    [[436,242],[437,241],"pollancre",13.97],
+    [[450,552],[448,550],"lledoner",7.93],
+    [[482,532],[482,532],"lledoner",7.23],
+    [[414,579],[414,576],"lledoner",8.51],
+    [[394,591],[398,592],"ombra_garraf",7.70],
+    [[501,518],[506,517],"ombra_garraf",7.23],
+    [[342,431],[342,431],"platan",5.26],
+    [[346,452],[346,452],"platan",4.80],
+    [[426,461],[426,461],"alzina",4.91],
+    [[575,156],[575,156],"lledoner",7.35],
+    [[560,236],[560,236],"platan",5.03],
+    [[555,259],[555,259],"arbre_jove",4.45]
+  ],
   "groups": [
     {"zone":"garraf","model":"lledoner","positions":[[377,606],[414,579],[450,552],[482,532]]},
     {"zone":"garraf","model":"ombra_garraf","positions":[[394,591],[433,567],[467,543],[501,518],[519,513]]},

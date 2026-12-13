@@ -1,6 +1,10 @@
 # Capturas y referencias
 
-## R3 · Casas, placeta y vegetación
+## R4 · Casas, placeta y vegetación
+
+[Comparador interactivo](Comparar.html) · [Registro de las cámaras en R2](capturas/base-r2/prueba-motor.txt)
+
+Abre `Comparar.html` desde la carpeta local del proyecto y mueve el separador. Las quince vistas de la izquierda corresponden a una nueva captura de la R2 de muros y cotas. A la derecha está la R4, que incorpora las fachadas de la R3 y los ajustes de arbolado y exposición. En ambas partidas se utilizó el mismo guion de cámaras, con el punto de vista a 1,65 m de la superficie detectada y campo de visión de 78°. En los puntos donde la superficie cambia también puede variar la altura de la cámara.
 
 [Registro de Sandbox](capturas/revision-casas/prueba-motor.txt) · [Vistas reales y criterios por calle](FACHADAS.md) · [Planos y fotografías municipales](SOURCES.md)
 

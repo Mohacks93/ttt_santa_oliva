@@ -32,7 +32,9 @@ SANTA_PORTAL fraction=1.0000 startsolid=false
 SANTA_FENCE fraction=0.4846 startsolid=false
 SANTA_MATERIAL checked=61 errors=0
 SANTA_MESH models/santa_oliva/alzina.mdl triangles=828
+SANTA_MESH models/santa_oliva/alzina_h491.mdl triangles=828
 SANTA_MESH models/santa_oliva/arbre_jove.mdl triangles=828
+SANTA_MESH models/santa_oliva/arbre_jove_h445.mdl triangles=828
 SANTA_MESH models/santa_oliva/arbre_parc.mdl triangles=456
 SANTA_MESH models/santa_oliva/arbre_parc_alt.mdl triangles=456
 SANTA_MESH models/santa_oliva/arc_valles.mdl triangles=304
@@ -51,16 +53,28 @@ SANTA_MESH models/santa_oliva/gronxadors.mdl triangles=150
 SANTA_MESH models/santa_oliva/herba_baixa.mdl triangles=84
 SANTA_MESH models/santa_oliva/heura_paret.mdl triangles=96
 SANTA_MESH models/santa_oliva/lledoner.mdl triangles=828
+SANTA_MESH models/santa_oliva/lledoner_h723.mdl triangles=828
+SANTA_MESH models/santa_oliva/lledoner_h735.mdl triangles=828
+SANTA_MESH models/santa_oliva/lledoner_h793.mdl triangles=828
+SANTA_MESH models/santa_oliva/lledoner_h851.mdl triangles=828
 SANTA_MESH models/santa_oliva/llum_difusor.mdl triangles=182
 SANTA_MESH models/santa_oliva/matoll.mdl triangles=96
 SANTA_MESH models/santa_oliva/olivera.mdl triangles=550
 SANTA_MESH models/santa_oliva/olivera_placa.mdl triangles=828
 SANTA_MESH models/santa_oliva/ombra_garraf.mdl triangles=828
+SANTA_MESH models/santa_oliva/ombra_garraf_h723.mdl triangles=828
+SANTA_MESH models/santa_oliva/ombra_garraf_h770.mdl triangles=828
 SANTA_MESH models/santa_oliva/paperera.mdl triangles=876
 SANTA_MESH models/santa_oliva/persiana.mdl triangles=384
 SANTA_MESH models/santa_oliva/placa_creu.mdl triangles=14
 SANTA_MESH models/santa_oliva/platan.mdl triangles=828
+SANTA_MESH models/santa_oliva/platan_h480.mdl triangles=828
+SANTA_MESH models/santa_oliva/platan_h503.mdl triangles=828
+SANTA_MESH models/santa_oliva/platan_h526.mdl triangles=828
 SANTA_MESH models/santa_oliva/pollancre.mdl triangles=828
+SANTA_MESH models/santa_oliva/pollancre_h1281.mdl triangles=828
+SANTA_MESH models/santa_oliva/pollancre_h1292.mdl triangles=828
+SANTA_MESH models/santa_oliva/pollancre_h1397.mdl triangles=828
 SANTA_MESH models/santa_oliva/porta.mdl triangles=156
 SANTA_MESH models/santa_oliva/porta_blanca.mdl triangles=156
 SANTA_MESH models/santa_oliva/portic.mdl triangles=216
@@ -68,5 +82,5 @@ SANTA_MESH models/santa_oliva/reixa.mdl triangles=276
 SANTA_MESH models/santa_oliva/senyal_placa.mdl triangles=114
 SANTA_MESH models/santa_oliva/tanca_1m.mdl triangles=132
 SANTA_MESH models/santa_oliva/tanca_2m.mdl triangles=228
-SANTA_MODELS checked=37 errors=0
+SANTA_MODELS checked=51 errors=0
 SANTA_CAPTURE_DONE 15

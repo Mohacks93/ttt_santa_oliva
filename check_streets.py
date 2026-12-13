@@ -28,7 +28,7 @@ def check_scene():
         props.append((model.stem, pos[:2], yaw))
     counts = Counter(name for name, p, yaw in props)
     species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa".split()
-    trees = [p for name, p, yaw in props if name in species]
+    trees = [p for name, p, yaw in props if name.split("_h")[0] in species]
     distances = [math.dist(a,b) for a,b in itertools.combinations(trees,2)]
     assert min(distances) > 1, min(distances)
     clearance = []
@@ -37,7 +37,7 @@ def check_scene():
             along = (math.cos(yaw), math.sin(yaw))
             axis = LineString([xy_add(p,along,k) for k in (-.87,.87)])
             clearance.append(min(axis.distance(Point(t)) for t in trees))
-        if name in species or name in ("herba_baixa", "llum_difusor"):
+        if name.split("_h")[0] in species or name in ("herba_baixa", "llum_difusor"):
             floor = next((mat for poly,mat in zones if poly.covers(Point(p))), None)
             if name == "herba_baixa":
                 assert floor == "grass", (name,p,floor)
@@ -45,6 +45,7 @@ def check_scene():
                 assert floor not in ("llosa", "asphalt"), (name,p,floor)
     assert min(clearance) > .42, min(clearance)
     assert counts["arc_valles"] == 3
+    assert sum(counts[model] for model in counts if re.search(r"_h[0-9]+$", model)) == 14
     print(f"{len(props)} instancias, {len(counts)} modelos en la escena, {len(trees)} árboles")
     print(f"{len(clearance)} bancos, distancia mínima de su eje al tronco {min(clearance):.2f} m")
     print(f"{counts['herba_baixa']} matas de hierba sobre césped")

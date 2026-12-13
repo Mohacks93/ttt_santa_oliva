@@ -1,4 +1,4 @@
-# Fachadas, casas y vegetación · R3
+# Fachadas, casas y vegetación · R4
 
 El mapa mantiene la escala de 39,37008 unidades de Source por metro. El registro de la captura 2 sobre la ortofoto de 2021 tiene un error cuadrático de 39 cm. Un píxel en esa captura representa unos 18,7 cm. Las medidas de carpintería, forja y jardinería pequeña se interpretaron a partir de las fotos. No se dispone de alzados acotados de cada vivienda.
 
@@ -26,11 +26,13 @@ Los centros de copa se tomaron de las ortofotos y se contrastaron con el modelo 
 
 | Zona | Referencia aproximada sobre rasante | Reconstrucción |
 |---|---|---|
-| Vallès | 12,81–13,97 m en el centro de tres copas estrechas. Máximos locales de 12,92–15,36 m | Modelo de porte columnar de 12,3 m nominales. Troncos proyectados sobre la franja peatonal entre el muro y la calzada. Cañaveral y matorral en el talud. |
-| [Garraf](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.546897,1.8936587&heading=126&pitch=9&fov=100) | 7,23–8,51 m en cinco muestras. Máximos locales de 7,70–8,86 m | Copas anchas de 7,5 y 8,2 m nominales con vallado de madera y fondo de arbustos. |
+| Vallès | 12,81–13,97 m en el centro de tres copas estrechas. Máximos locales de 12,92–15,36 m | Tres copas individuales de 12,81, 12,92 y 13,97 m. El cuarto árbol estrecho conserva la altura nominal de 12,3 m. Troncos proyectados sobre la franja peatonal entre el muro y la calzada. Cañaveral y matorral en el talud. |
+| [Garraf](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.546897,1.8936587&heading=126&pitch=9&fov=100) | 7,23–8,51 m en cinco muestras. Máximos locales de 7,70–8,86 m | Cinco copas anchas ajustadas a la altura central y otras de 7,5 y 8,2 m nominales con vallado de madera y fondo de arbustos. |
 | Pista y paseo alto | 4,45–7,35 m en seis muestras. Máximos locales de 4,91–7,93 m | Varias alturas y diámetros, hiedra en el muro y grupos de hierba baja sobre el prado. |
 
 El script [check_canopies.py](check_canopies.py) repite las 14 lecturas a partir de las coordenadas de la segunda captura. Devuelve la muestra central y el máximo de las 25 celdas del entorno de 5 × 5 m.
+
+La R4 usa 14 variantes de árbol, una por cada punto contrastado. Para cada posición se asocia la muestra de la copa más cercana antes de proyectar los troncos de Vallès sobre la acera. Las parejas están en `vegetation.json`. La distancia entre el centro original y la muestra no supera un metro. El generador ajusta la altura máxima de los vértices del follaje y conserva el ancho de copa. El control de altura comprueba el archivo SMD contra el ráster. La altura visible depende también de la transparencia de las hojas y de la proyección del tronco al suelo. Los otros 70 árboles se representan por clases de tamaño.
 
 Se eligió follaje de verano para mantener una estación coherente. Las especies, la poda, los troncos ocultos y el contorno exacto de cada copa siguen siendo aproximaciones. [park-props.json](park-props.json) recoge los elementos individuales. [vegetation.json](vegetation.json) agrupa plantaciones por zona. [make_streets.py](make_streets.py) construye las mallas y los materiales. Los grupos de hierba aparecen solo cerca del jugador.
 
