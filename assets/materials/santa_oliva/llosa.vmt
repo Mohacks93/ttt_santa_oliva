@@ -2,4 +2,5 @@ LightmappedGeneric
 {
  "$basetexture" "santa_oliva/llosa"
  "$surfaceprop" "concrete"
+ "$bumpmap" "santa_oliva/ciment_n"
 }

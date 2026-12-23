@@ -1,15 +1,18 @@
 {
   "coordinate_system": "screenshot_2_pixels",
-  "image_size": [955, 785],
+  "image_size": [
+    955,
+    785
+  ],
   "origin": "upper_left",
-  "heading_convention": "Grados desde +X hacia -Y. En bancos, dirección del eje longitudinal.",
+  "heading_convention": "Yaw de Source, desde el este hacia el norte. En bancos, axis fija la alineación en píxeles y faces un punto en el lado al que mira el asiento. El respaldo queda en +Y local.",
   "sources": {
     "icgc": "Ortofoto territorial ICGC de 2021, registrada a la captura 2",
     "pgou": "Modificación puntual 26 del PGOU de Olesa, fotografías en pp. 24–25 y planta ampliada en p. 164",
     "street": "Street View en Carrer Vallès, marzo de 2025, y Carrer del Garraf, junio de 2024",
     "portal": "Inventario patrimonial de la Diputació de Barcelona, OSM, ortofoto ICGC y fotos de Enfo de ambas caras"
   },
-  "method": "Centros de copa y alineaciones de la ortofoto, contraste con alturas sobre suelo del ICGC y fotos de Vallès y Garraf. Los troncos exteriores se sitúan en la franja entre murete y calzada. Los nombres de los modelos describen su porte y color aproximados.",
+  "method": "Centros de copa y alineaciones de la ortofoto, contraste con alturas sobre suelo del ICGC y fotos de Vallès y Garraf. Los troncos exteriores se sitúan en la franja entre murete y calzada. Los nombres de los modelos describen su porte y color aproximados. R6. El equipo infantil y los bancos dobles se interpretan con las vistas desde Vallès. Las posiciones exactas y los tamaños se estiman.",
   "features": [
     {"id":"arbol-valles-sur-1","kind":"tree","center":[296,486],"source":"icgc","model":"pollancre"},
     {"id":"arbol-valles-sur-2","kind":"tree","center":[305,456],"source":"icgc","model":"arbre_jove"},
@@ -37,22 +40,41 @@
     {"id":"arbol-pista-5","kind":"tree","center":[426,461],"source":"icgc","model":"alzina"},
     {"id":"arbol-prado-central","kind":"tree","center":[465,308],"source":"pgou","model":"platan","notes":"Copa frente a la valla de los juegos en la panorámica de la página 24. Posición aproximada."},
     {"id":"farola-prado","kind":"lamp","center":[453,325],"source":"pgou","notes":"Junto al paso de losas en la panorámica municipal."},
-    {"id":"banco-diagonal","kind":"bench","center":[419,398],"heading":345,"source":"pgou","notes":"Banco paralelo al camino de losas entre la pista y el prado."},
     {"id":"arbol-porxo","kind":"tree","center":[546,441],"source":"icgc","model":"olivera_placa"},
-    {"id":"banco-parterre-norte-1","kind":"bench","center":[513,241],"heading":99,"source":"icgc"},
-    {"id":"banco-parterre-norte-2","kind":"bench","center":[523,275],"heading":97,"source":"icgc"},
-    {"id":"banco-porxo-1","kind":"bench","center":[574,365],"heading":85,"source":"pgou","notes":"Alineado con la terraza, más al norte para dejar el acceso a la escalera. Ubicación estimada."},
-    {"id":"banco-porxo-2","kind":"bench","center":[574,380],"heading":87,"source":"pgou","notes":"Reubicado después de comprobar en Sandbox la interferencia de la R4 con la escalera de la capilla."},
-    {"id":"banco-pista-sur-1","kind":"bench","center":[366,481],"heading":96,"source":"pgou","notes":"Pareja de bancos junto al arco de árboles, posición estimada del plano ampliado."},
-    {"id":"banco-pista-sur-2","kind":"bench","center":[367,492],"heading":96,"source":"pgou"},
-    {"id":"banco-pista-lateral","kind":"bench","center":[439,488],"heading":33,"source":"pgou"},
     {"id":"farola-explanada-1","kind":"lamp","center":[467,422],"source":"pgou","notes":"Al pie del paseo inclinado, en el borde oriental de la explanada."},
     {"id":"farola-explanada-2","kind":"lamp","center":[413,486],"source":"pgou","notes":"Emplazamiento aproximado según la planta ampliada."},
-    {"id":"farola-valles-centro","kind":"lamp","center":[359,365],"source":"street","notes":"En la banda lateral entre la acera y el murete."},
-    {"id":"columpios-prado-norte","kind":"swing","center":[503,265],"heading":68,"source":"pgou","notes":"Armazón de dos plazas de la foto panorámica. Se aproxima el emplazamiento exacto dentro del prado cercado."}
+    {"id":"banco-diagonal-1","kind":"bench","center":[395,378],"source":"street","axis":[385,373,430,390],"faces":[385,451]},
+    {"id":"banco-diagonal-2","kind":"bench","center":[407,382],"source":"street","axis":[385,373,430,390],"faces":[385,451]},
+    {"id":"banco-porxo-1","kind":"bench","center":[574,365],"source":"pgou","axis":[582,366,582,440],"faces":[540,375]},
+    {"id":"banco-porxo-2","kind":"bench","center":[574,380],"source":"pgou","axis":[582,366,582,440],"faces":[540,375]},
+    {"id":"banco-pista-sur-1","kind":"bench","center":[365,483],"source":"pgou","axis":[365,483,376,488],"faces":[385,451]},
+    {"id":"banco-pista-sur-2","kind":"bench","center":[376,488],"source":"pgou","axis":[365,483,376,488],"faces":[385,451]},
+    {"id":"banco-pista-lateral","kind":"bench","center":[439,488],"source":"pgou","axis":[421,508,473,477],"faces":[385,451]},
+    {"id":"banco-norte-1","kind":"bench","center":[506,184],"source":"street","axis":[487,196,531,148],"faces":[552,214]},
+    {"id":"banco-norte-2","kind":"bench","center":[515,174],"source":"street","axis":[487,196,531,148],"faces":[552,214]},
+    {"id":"banco-juegos-1","kind":"bench","center":[513,236],"source":"street","axis":[511,225,537,283],"faces":[489,261]},
+    {"id":"banco-juegos-2","kind":"bench","center":[519,249],"source":"street","axis":[511,225,537,283],"faces":[489,261]},
+    {"id":"farola-valles-1","kind":"lamp","center":[356,343],"heading":224,"source":"street"},
+    {"id":"farola-valles-2","kind":"lamp","center":[385,310],"heading":224,"source":"street"},
+    {"id":"farola-valles-3","kind":"lamp","center":[421,273],"heading":224,"source":"street"},
+    {"id":"farola-valles-4","kind":"lamp","center":[462,227],"heading":224,"source":"street"},
+    {"id":"farola-valles-5","kind":"lamp","center":[498,187],"heading":224,"source":"street"},
+    {"id":"farola-valles-6","kind":"lamp","center":[541,140],"heading":224,"source":"street"},
+    {"id":"farola-interior-1","kind":"lamp","center":[375,359],"heading":48,"source":"street"},
+    {"id":"farola-interior-2","kind":"lamp","center":[424,295],"heading":48,"source":"street"},
+    {"id":"farola-interior-3","kind":"lamp","center":[478,228],"heading":48,"source":"street"},
+    {"id":"farola-interior-4","kind":"lamp","center":[530,198],"heading":48,"source":"street"},
+    {"id":"farola-interior-5","kind":"lamp","center":[491,322],"heading":220,"source":"street"},
+    {"id":"farola-interior-6","kind":"lamp","center":[449,468],"heading":220,"source":"street"},
+    {"id":"farola-interior-7","kind":"lamp","center":[486,452],"heading":220,"source":"street"},
+    {"id":"columpios-prado-norte","kind":"swing","center":[510,281],"heading":48,"source":"street"},
+    {"id":"caseta_escalada","kind":"fixture","center":[493,261],"heading":-43,"source":"street","model":"caseta_escalada","clip":[2.88,0.97,1.27]},
+    {"id":"molla_roja","kind":"fixture","center":[474,307],"heading":48,"source":"street","model":"molla_roja","clip":[0.88,0.36,0.66]},
+    {"id":"molla_blava","kind":"fixture","center":[439,307],"heading":48,"source":"street","model":"molla_blava","clip":[0.88,0.36,0.66]},
+    {"id":"xarxa_jocs","kind":"fixture","center":[447,294],"heading":-43,"source":"street","model":"xarxa_jocs","clip":[2.15,0.33,1.85]},
+    {"id":"pont_jocs","kind":"fixture","center":[492,244],"heading":47,"source":"street","model":"pont_jocs","clip":[1.27,0.68,1.08]},
+    {"id":"cartell_parc","kind":"fixture","center":[381,522],"heading":28,"source":"street","model":"cartell_parc","clip":[1.58,0.11,1.96]},
+    {"id":"mirall_garraf","kind":"fixture","center":[555,451],"heading":12,"source":"street","model":"mirall_garraf","clip":[0.073,0.073,2.6]}
   ],
-  "historic_axes": [
-    {"id":"portal-santa-oliva-passage","kind":"covered_passage","points":[[565,418],[570,448]],"center":[567.5,433],"heading":279.5,"source":"portal","notes":"Eje de norte a sur, bajo la capilla. El dintel es recto y las vigas atraviesan el recorrido."},
-    {"id":"capilla-santa-oliva-facade","kind":"upper_facade","points":[[557,448],[581,447]],"center":[569,447.5],"heading":2.4,"source":"portal","notes":"Eje de la fachada sur de la capilla sobre el paso, desde el lado libre hacia la vivienda adosada. El tejado visible ocupa aproximadamente x 557–582 e y 416–448. El borde oeste de la vivienda catastral de tres plantas empieza en x 581.5."}
-  ]
+  "historic_axes": [{"id": "portal-santa-oliva-passage", "kind": "covered_passage", "points": [[565, 418], [570, 448]], "center": [567.5, 433], "heading": 279.5, "source": "portal", "notes": "Eje de norte a sur, bajo la capilla. El dintel es recto y las vigas atraviesan el recorrido."}, {"id": "capilla-santa-oliva-facade", "kind": "upper_facade", "points": [[557, 448], [581, 447]], "center": [569, 447.5], "heading": 2.4, "source": "portal", "notes": "Eje de la fachada sur de la capilla sobre el paso, desde el lado libre hacia la vivienda adosada. El tejado visible ocupa aproximadamente x 557–582 e y 416–448. El borde oeste de la vivienda catastral de tres plantas empieza en x 581.5."}]
 }

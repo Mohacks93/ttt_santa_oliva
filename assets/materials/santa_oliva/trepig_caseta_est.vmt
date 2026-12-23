@@ -1,0 +1,9 @@
+LightmappedGeneric
+{
+ "$basetexture" "santa_oliva/trepig_caseta_est"
+ "$surfaceprop" "grass"
+ "$bumpmap" "santa_oliva/gespa_n"
+ "$detail" "santa_oliva/relleu"
+ "$detailscale" "1.713"
+ "$detailblendfactor" ".58"
+}

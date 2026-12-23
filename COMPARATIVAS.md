@@ -1,8 +1,23 @@
 # Capturas y referencias
 
+## R6 · El parque desde dentro y desde la calle
+
+[Comparador de R5 y R6](Comparar.html) · [Control R5](capturas/base-r5/prueba-motor.txt) · [Control R6](capturas/revision-parc/prueba-motor.txt) · [Panorámicas, fechas y limitaciones](PARC.md)
+
+En el [plano del comparador](Comparar.html#07-prat) los triángulos pequeños marcan hacia dónde miran los bancos. El sector azul representa el sentido de la cámara y su apertura nominal. Pulsa **Solo R6** para ocultar el deslizador.
+
+Se volvió a capturar la R5 con las quince cámaras de la R6. Los dos recorridos comparten coordenadas, orientación y campo de visión de 75° a 90° según la toma. La altura del ojo se calcula sobre el suelo de cada versión y oscila entre 1,56 y 2,52 m. Las panorámicas vinculadas son vistas próximas tomadas desde la calle. La comparación deslizante muestra exclusivamente capturas de GMod.
+
+| Vistas | Qué revisar |
+|---|---|
+| 01–05 | Zona infantil, trepa, columpios, juegos de muelle y vallas. |
+| 06–09 | Distribución de los parterres, dirección de los bancos, muro de Vallès y terraza. |
+| 10–13 | Entrada este, tablero de Garraf, bancos de la pista y señal del cruce. |
+| 14–15 | Copas, troncos, arena y encuentro del césped con las losas. |
+
 ## R5 · Las dos caras del portal
 
-[Comparar quince cámaras](Comparar.html) · [R4](capturas/base-r4/prueba-motor.txt) · [R5](capturas/revision-porxo/prueba-motor.txt) · [Criterios y medidas](PORXO.md)
+[Comparar quince cámaras](CompararR5.html) · [R4](capturas/base-r4/prueba-motor.txt) · [R5](capturas/revision-porxo/prueba-motor.txt) · [Criterios y medidas](PORXO.md)
 
 Las dos series usan las mismas coordenadas, orientación y campo de visión por toma. El ojo está a 1,65 m de la superficie detectada, salvo en el pasaje, donde está a 1,62 m. La óptica del juego varía entre 52° y 78°. Las fotos reales sirven para contrastar proporciones y rasgos, con perspectiva y fecha distintas.
 

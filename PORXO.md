@@ -1,6 +1,6 @@
 # El Porxo desde Garraf y el parque
 
-[Comparador R4 y R5](Comparar.html) · [Fotos y permisos](SOURCES.md) · [Capturas](COMPARATIVAS.md) · [Estado del mapa](PROGRESS.md)
+[Comparador R4 y R5](CompararR5.html) · [Fotos y permisos](SOURCES.md) · [Capturas](COMPARATIVAS.md) · [Estado del mapa](PROGRESS.md)
 
 La R5 se centra en la capilla, el paso cubierto y la placeta de Creu Reial. El mapa usa 39,37 unidades de Source por metro. El alzado se ha reconstruido por proporciones sobre la planta existente. Un píxel en la captura de situación abarca unos 18,7 cm y el ajuste sobre la ortofoto tiene un error cuadrático medio de 39 cm. Un registro así permite situar el conjunto y deja incertidumbre en los detalles pequeños.
 

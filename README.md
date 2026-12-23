@@ -2,9 +2,17 @@
 
 Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El BSP actual se puede recorrer en Sandbox. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
 
+## R6 · Los dos recintos infantiles y el paisaje del parque
+
+[Comparar quince vistas de R5 y R6](Comparar.html) · [Qué se ve en Maps y qué se estimó](PARC.md) · [Pruebas en Sandbox](capturas/revision-parc/prueba-motor.txt)
+
+![Caseta, puente y columpios en GMod](capturas/revision-parc/01-jocs.jpg)
+
+Se corrigieron la alineación y el sentido de los bancos. El césped combina dos escaneos y matas modeladas. Los árboles incorporan troncos, ramas y brotes con volumen. El [plano de los bancos](Comparar.html#07-prat) muestra la dirección de cada asiento y de la cámara. Abre el comparador desde una copia local para consultar las panorámicas en Google Maps. Las más recientes que encontramos junto al parque corresponden a marzo de 2025 en Vallès y junio de 2024 en Garraf.
+
 ## R5 · El Porxo desde Garraf y el parque
 
-[Comparar las 15 vistas de R4 y R5](Comparar.html) · [Fotos, dimensiones y diferencias](PORXO.md) · [Pruebas en Sandbox](capturas/revision-porxo/prueba-motor.txt)
+[Comparar las 15 vistas de R4 y R5](CompararR5.html) · [Fotos, dimensiones y diferencias](PORXO.md) · [Pruebas en Sandbox](capturas/revision-porxo/prueba-motor.txt)
 
 ![Acceso a la capilla en Sandbox](capturas/revision-porxo/03-nord.jpg)
 
@@ -12,7 +20,7 @@ Abre el comparador desde una copia local del proyecto. Las fotografías de Enfo 
 
 ## Probar el mapa
 
-La versión del repositorio corresponde a la **R5**. En el equipo de desarrollo se ha instalado con el nombre `ttt_santa_oliva_r5.bsp` para conservar los mapas anteriores. En ese equipo usa `map ttt_santa_oliva_r5`.
+La versión del repositorio corresponde a la **R6**. En el equipo de desarrollo se ha instalado con el nombre `ttt_santa_oliva_r6.bsp` para conservar los mapas anteriores. En ese equipo usa `map ttt_santa_oliva_r6`.
 
 Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 
@@ -53,7 +61,7 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 |---|---|
 | `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
 | `generate_map.py` y `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
-| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `make_porxo.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
+| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `make_porxo.py`, `make_scans.py`, `make_canopies.py`, `make_playground.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
 | `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
 | `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
 

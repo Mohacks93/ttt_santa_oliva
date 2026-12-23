@@ -1,8 +1,14 @@
 # Trabajo pendiente
 
+## Observaciones de la R6
+
+- Revisar las dos zonas infantiles con fotos tomadas desde dentro del parque en 2026. Confirmar la forma de los juegos, el dibujo de las placas, la posición de las puertas y la altura de los bancos. La entrada norte se ha ampliado para el jugador.
+- Contrastar las manchas de desgaste bajo los juegos. Las dos huellas del columpio se han estimado. Afinar el cambio entre tierra, césped y el paso de losas, así como la forma de cada copa en particular.
+- Medir el rendimiento de las ramas y del follaje desde la terraza en equipos distintos. Comprobar la sombra de los troncos y el brillo de la pista.
+
 ## Observaciones de la R5
 
-- En la [vista del cruce](capturas/revision-porxo/11-placeta.jpg) el extremo del bordillo entra en el adoquín rojo y el fondo de Creu Reial queda simplificado. Ajustar el encuentro y contrastar el tramo de calle posterior a la última fachada medida.
+- En la [vista del cruce](capturas/revision-porxo/11-placeta.jpg) se corrigió en R6 el extremo del bordillo que entraba en el adoquín rojo. Falta contrastar el tramo de calle posterior a la última fachada medida.
 - Comparar el contraste de la puerta y la malla junto a la [escalera](capturas/revision-porxo/04-escala.jpg) en otras condiciones de luz. La cara posterior en sombra pierde detalle.
 - Medir la altura de la cornisa y el perfil real de la cubierta detrás del remate. El reflejo de la ventana es fijo y la placa es una interpretación propia.
 

@@ -58,6 +58,8 @@ def check_engine(survey, log):
         expected.update(("placeta_up", "placeta_down"))
     if any("SANTA_ROUTE porxo_" in line for line in routes) or log.parent.name=="revision-porxo":
         expected.update(("porxo_up", "porxo_down"))
+    if any("SANTA_ROUTE jocs_" in line for line in routes) or log.parent.name=="revision-parc":
+        expected.update(("jocs_nord", "jocs_centre", "jocs_est"))
     assert {line.split()[1] for line in routes} == expected and len(routes) == len(expected)
     assert all(" OK " in line for line in routes), routes
     readings = []

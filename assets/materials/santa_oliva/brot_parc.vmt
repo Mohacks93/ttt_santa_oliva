@@ -1,0 +1,9 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/brot_parc"
+ "$surfaceprop" "grass"
+ "$alphatest" "1"
+ "$alphatestreference" ".49"
+ "$nocull" "1"
+ "$halflambert" "1"
+}

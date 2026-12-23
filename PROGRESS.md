@@ -1,8 +1,20 @@
 # Estado de Santa Oliva
 
+## R6 · Recintos infantiles, bancos y vegetación
+
+[Ver los cambios con quince cámaras](Comparar.html) · [Plano de los bancos](Comparar.html#07-prat) · [Fuentes y límites de la reconstrucción](PARC.md) · [Registro de Sandbox](capturas/revision-parc/prueba-motor.txt)
+
+- Las referencias más recientes localizadas a pie de calle son de marzo de 2025 en Vallès y junio de 2024 en Garraf. El material municipal de 2026 permite contrastar el entorno durante las fiestas. Sigue pendiente verificar la posición exacta del equipamiento desde dentro del parque.
+- Se reconstruyeron los dos recintos con once tramos de valla ajustados al terreno, tres entradas, columpios, caseta con presas de escalada, red, puente y dos balancines. Se corrigió el choque de la caseta con el recorrido de entrada y se separaron las huellas de uso bajo los asientos. Los juegos son estáticos.
+- Se orientaron los once bancos del parque a partir de sus ejes y del lado hacia el que mira cada asiento. Se revisó la separación entre los quince bancos, incluidos cuatro de la placeta, y se midieron sus sesenta puntos de apoyo en el BSP. El rango respecto al suelo compilado es de -12,76 a 3,16 mm. La separación mínima de los ejes respecto a un tronco es de 1,78 m.
+- Las pruebas visuales condujeron a rehacer la franja de tierra de trece árboles de Vallès, la continuidad del revoco con el remate de la terraza, los tallos de hiedra y la madera de las vallas y bancos. Los materiales incorporan nueve escaneos CC0 de Poly Haven. Se verificaron 31 texturas VTF, sus niveles de detalle y la cobertura de las hojas a distancia.
+- El BSP v20 con iluminación LDR y HDR ocupa 95.540.372 bytes y contiene 518 recursos. El mapa usa 603 instancias y 57.826 de 65.536 planos de Source. La compilación terminó sin fugas. Se mantienen los avisos de configuración de la carpeta temporal, de ausencia de `lights.rad` y de subdivisiones de área nula. Quedan 7.710 planos para futuras revisiones.
+- En GMod se cargaron 84 modelos y 96 materiales sin errores de recurso. Se comprobaron 15 recorridos con volumen de jugador, el paso del portal, seis barreras y trece cotas frente a la malla. La diferencia máxima de las cotas fue de 2 mm. Las 30 capturas de las dos versiones comparten cámara y resolución de 1280 × 720.
+- Se conservan las versiones anteriores. El archivo instalado en el equipo de desarrollo es `ttt_santa_oliva_r6.bsp`. SHA-256 `18ccb5fad7b08e4b49c5071908952fbe7904f487ddb57adf79419ea55a5f2bd7`.
+
 ## R5 · El Porxo y la placeta
 
-[Comparar R4 y R5](Comparar.html) · [Fotos y medidas estimadas](PORXO.md) · [Prueba de Sandbox](capturas/revision-porxo/prueba-motor.txt)
+[Comparar R4 y R5](CompararR5.html) · [Fotos y medidas estimadas](PORXO.md) · [Prueba de Sandbox](capturas/revision-porxo/prueba-motor.txt)
 
 - Se reconstruyeron el ventanal arqueado de tres paños, el antepecho, el remate de ladrillo, las jambas y el arco de descarga posterior. El paso lleva vigas, luminaria, jardineras, registros y pavimento nuevo.
 - La escalera se alineó con la pared. El primer ensayo mostró una interferencia entre la ruta bajo el portal y la jardinera izquierda. Se acercaron los tiestos a los muros y se comprobó el paso otra vez. También se retiró un banco de la trayectoria de los escalones.

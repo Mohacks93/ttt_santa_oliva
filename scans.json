@@ -1,0 +1,132 @@
+{
+  "grass_ground_Diffuse_2k.jpg": {
+    "author": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_diff_2k.jpg",
+    "sha256": "4272bddc71a7fa659d1deeb13a9df8c42e68a5ac8cde7523187e4a081e028258"
+  },
+  "grass_ground_nor_dx_1k.jpg": {
+    "author": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_dx_1k.jpg",
+    "sha256": "70dccebfcaf144b08a92d352cf4367a68a4c23cdb13c9d59aa4cc8d201227f28"
+  },
+  "grass_ground_AO_1k.jpg": {
+    "author": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_ao_1k.jpg",
+    "sha256": "5f6c3623404f9c3f0ef4d27fb96cc3bf107554352e1193e8480ab3e2c9fb187d"
+  },
+  "leafy_grass_Diffuse_2k.jpg": {
+    "author": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+    "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113"
+  },
+  "stone_wall_Diffuse_2k.jpg": {
+    "author": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_diff_2k.jpg",
+    "sha256": "131494c5be0531bb230d4e47c21750d94d44555a66396d2b21da962ef635c0c2"
+  },
+  "stone_wall_nor_dx_1k.jpg": {
+    "author": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_nor_dx_1k.jpg",
+    "sha256": "583cf3952f32fb9ae23f9d319911a24ba8d6ba577e3a765ea9b09102a3c6b48c"
+  },
+  "stone_wall_AO_1k.jpg": {
+    "author": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_ao_1k.jpg",
+    "sha256": "92b98832bd941106810faab6cf7bce575e1f2c5026eca2cb685f6b0502451654"
+  },
+  "gravelly_sand_Diffuse_2k.jpg": {
+    "author": [
+      "Dario Barresi"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_diff_2k.jpg",
+    "sha256": "cdab7130a67bc70f8c241b9ab2cd41b731d2baf1ec533939a333573b80070dd6"
+  },
+  "gravelly_sand_nor_dx_1k.jpg": {
+    "author": [
+      "Dario Barresi"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_nor_dx_1k.jpg",
+    "sha256": "b136c8ff283ceb6d3bb2387d4f94a3a0b06cce35e787f36cf91e581eec56b045"
+  },
+  "gravelly_sand_AO_1k.jpg": {
+    "author": [
+      "Dario Barresi"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_ao_1k.jpg",
+    "sha256": "79a7c884553e7f754e4d0d6005d22f493af5884815f8a4bc9719cafd914c7bb0"
+  },
+  "concrete_floor_02_Diffuse_1k.jpg": {
+    "author": [
+      "Rob Tuytel"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_diff_1k.jpg",
+    "sha256": "6db84a6d87dc50508b9d134d6fbd2b7e876b8081a5f43a118a249ca18de73af5"
+  },
+  "concrete_floor_02_nor_dx_1k.jpg": {
+    "author": [
+      "Rob Tuytel"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_nor_dx_1k.jpg",
+    "sha256": "9769ce522c6423ee84971a06db783bbae540465f3d0322e7194815ebe5d83fe1"
+  },
+  "concrete_floor_02_AO_1k.jpg": {
+    "author": [
+      "Rob Tuytel"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_ao_1k.jpg",
+    "sha256": "93bcfcebe7adcca531d0dfdc69f08e6b26b3005f15ce7879d099289233b0ace6"
+  },
+  "bark_platanus_Diffuse_1k.jpg": {
+    "author": [
+      "Dimitrios Savva"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+    "sha256": "4e302eeb6a66d50880484a08bd2c6e43974eb1636397d94d9c8bc54d508c2c1b"
+  },
+  "chinese_hackberry_bark_Diffuse_1k.jpg": {
+    "author": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_hackberry_bark/chinese_hackberry_bark_diff_1k.jpg",
+    "sha256": "dea0ece8e153a614331f51291eefdee71b8f5948395eecb40ffcd9aa67016913"
+  },
+  "asphalt_02_Diffuse_1k.jpg": {
+    "author": [
+      "Rob Tuytel"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+    "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+  },
+  "asphalt_02_nor_dx_1k.jpg": {
+    "author": [
+      "Rob Tuytel"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_dx_1k.jpg",
+    "sha256": "789ceaee56f6e85b7e5837e8b0fd472ff3637ec7c72b1002b7b56eaf667d9b8c"
+  },
+  "wood_table_worn_Diffuse_1k.jpg": {
+    "author": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg",
+    "sha256": "092ab3465a6a24b24d092ea86865f332c3bd239b8eb2fd664b70357082031a3f"
+  }
+}

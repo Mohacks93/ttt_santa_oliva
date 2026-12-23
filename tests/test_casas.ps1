@@ -1,9 +1,9 @@
 # PowerShell 7. Start only the local capture instance and leave other sessions alone.
 param(
     [Parameter(Mandatory)][string]$Gmod,
-    [switch]$BaseR4,
+    [switch]$BaseR5,
     [string]$Bsp = (Join-Path $PSScriptRoot '../ttt_santa_oliva.bsp'),
-    [string]$OutputDir = (Join-Path $PSScriptRoot '../capturas/revision-porxo')
+    [string]$OutputDir = (Join-Path $PSScriptRoot '../capturas/revision-parc')
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $Gmod).Path
@@ -13,11 +13,11 @@ $target = Join-Path $game "maps/$testName.bsp"
 $lua = Join-Path $game 'lua/autorun/santa_oliva_casas_capture.lua'
 $results = Join-Path $game 'data/santa_oliva_casas'
 $capture = Join-Path $PSScriptRoot 'capture_casas.lua'
-if ($BaseR4) {
-    if (!$PSBoundParameters.ContainsKey('Bsp')) { throw 'Indica la ruta de la R4 con -Bsp.' }
-    $capture = Join-Path $PSScriptRoot 'capture_base_r4.lua'
+if ($BaseR5) {
+    if (!$PSBoundParameters.ContainsKey('Bsp')) { throw 'Indica la ruta de la R5 con -Bsp.' }
+    $capture = Join-Path $PSScriptRoot 'capture_base_r5.lua'
     if (!$PSBoundParameters.ContainsKey('OutputDir')) {
-        $OutputDir = Join-Path $PSScriptRoot '../capturas/base-r4'
+        $OutputDir = Join-Path $PSScriptRoot '../capturas/base-r5'
     }
 }
 $map = (Resolve-Path -LiteralPath $Bsp).Path

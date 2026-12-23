@@ -7,6 +7,10 @@
 - El juego incluye Hammer, el FGD de Garry’s Mod, `studiomdl`, `vtex` y `vpk`. `vpk l <archivo_dir.vpk>` permite comprobar si un modelo o material viene con el juego. El proyecto solo referencia estos recursos por nombre cuando los utiliza.
 - Python 3.14 está instalado. `compile_map.py` utiliza la biblioteca estándar y se ejecuta en Windows. Blender 5.0.0 está instalado. QGIS y GDAL no aparecieron en las rutas de aplicaciones consultadas. [Licencia de Blender](https://www.blender.org/about/license/) · [QGIS](https://qgis.org/)
 
+## Producción de materiales en R6
+
+[NumPy y Pillow](BUILD.md) procesan los escaneos, generan la mezcla de detalle, normalizan los vectores de relieve y comprimen los niveles de textura en bloques DXT1 y DXT5 para VTF 7.2. Los generadores escriben las mallas SMD y los archivos QC que recibe `studiomdl`. La prueba Lua verifica las mallas cargadas, los materiales y los recorridos en Sandbox.
+
 ## Alternativas evaluadas
 
 | Herramienta | Compatibilidad y dependencias | Decisión |

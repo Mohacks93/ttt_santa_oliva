@@ -50,3 +50,22 @@ Véase también la atribución y metadatos de los archivos geográficos del proy
 Las dos fotografías de Enfo documentan los pilares, el paso, la fábrica posterior y la escalera. Para la parte alta del frente de Garraf se consultó la galería de [Pobles de Catalunya](https://www.poblesdecatalunya.cat/element.php?e=527). La vista 3 de la página 25 del PDF municipal guía la placeta, incluida la orientación de las señales. Las fechas y los ángulos de las fuentes difieren. [Criterios de reconstrucción](PORXO.md)
 
 El vidrio, la placa, el ladrillo, el revoco, la piedra y el desgaste se generan con código local en `make_porxo.py`. No se han extraído texturas de las fotografías.
+
+
+## R6 · Recintos, vegetación y materiales
+
+La [ficha del parque](PARC.md) reúne los puntos de observación de Street View, las fechas, el contexto municipal de junio de 2026 y la incertidumbre de cada ajuste. Las panorámicas se usaron como referencia visual. Las mallas y los carteles se generaron localmente.
+
+Los siguientes escaneos se obtuvieron de Poly Haven bajo [CC0](https://polyhaven.com/license). El [inventario de descargas](scans.json) identifica autoría, archivos y huellas SHA-256. Se ajustaron color, contraste, oclusión, detalle y relieve según el uso. El BSP distribuye los materiales convertidos a Source.
+
+| Escaneo | Autoría |
+|---|---|
+| [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni |
+| [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni |
+| [Stone Wall](https://polyhaven.com/a/stone_wall) | Dario Barresi, Charlotte Baglioni |
+| [Gravelly Sand](https://polyhaven.com/a/gravelly_sand) | Dario Barresi |
+| [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) | Rob Tuytel |
+| [Bark Platanus](https://polyhaven.com/a/bark_platanus) | Dimitrios Savva |
+| [Chinese Hackberry Bark](https://polyhaven.com/a/chinese_hackberry_bark) | Charlotte Baglioni |
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel |
+| [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) | Dimitrios Savva, Rico Cilliers |

@@ -2,7 +2,7 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Santa Oliva · Antes y después</title>
+<title>Santa Oliva · Parque R5 y R6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f1e9;color:#202e24;font:16px/1.5 system-ui,sans-serif}
@@ -28,56 +28,221 @@ footer{padding-top:12px;font-size:.95rem}
 #caption{font-size:1.04rem;max-width:79ch}
 #count{margin-left:auto;font-variant-numeric:tabular-nums}
 @media(max-width:640px){select{order:4;width:100%}figure span{font-size:.7rem;top:5px}main{margin:12px auto}}
-#real img{display:block;width:100%;height:auto;border-radius:8px}
-#real{margin:1rem auto 2rem;max-width:920px}
-#real p{font-size:.87rem}
+#park{display:block;width:100%;height:auto;max-height:405px;margin-bottom:8px}
+.aim{display:none}.aim.active{display:inline}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,21vw,280px);gap:22px}
+aside{font-size:.875rem;line-height:1.45}
+aside p{margin:0 0 .4rem}
+aside strong{display:block;font-size:1.04rem;margin-bottom:.3rem}
+#caption{margin:.8rem 0 0}#note{color:#566453;max-width:85ch;font-size:.95rem}
+#toggle{color:#2e6044}
+[hidden]{display:none!important}
+#frame[data-solo] #old,#frame[data-solo] #left,#frame[data-solo] #split,#frame[data-solo] #divider{display:none}
+@media(max-width:850px){.compare{grid-template-columns:1fr}aside{display:grid;grid-template-columns:46% 1fr;gap:15px;align-items:center}}
 </style>
 <main>
 <header><div><small>Olesa de Montserrat · Garry’s Mod</small><h1>Parc del Porxo de Santa Oliva</h1></div>
-<a id="reference" target="_blank" rel="noopener">Ver referencia del lugar ↗</a></header>
+<a id="reference" target="_blank" rel="noopener">Abrir Street View ↗</a></header>
 <nav aria-label="Vistas">
 <button id="prev" aria-label="Vista anterior">←</button>
 <select id="view" aria-label="Elegir vista"></select>
-<button id="next" aria-label="Vista siguiente">→</button><span id="count"></span>
+<button id="next" aria-label="Vista siguiente">→</button>
+<button id="toggle" aria-pressed="false">Solo R6</button><span id="count"></span>
 </nav>
+<div class="compare">
+<div>
 <figure id="frame">
 <img id="current" alt="Vista actual en Sandbox">
-<img id="old" alt="Vista anterior de la cuarta revisión">
-<span id="left">R4 · Antes</span><span id="right">R5 · Ahora</span>
+<img id="old" alt="Vista anterior de la quinta revisión">
+<span id="left">R5 · Antes</span><span id="right">R6 · Ahora</span>
 <div id="divider"></div>
 <input id="split" type="range" min="0" max="100" value="40" aria-label="Porcentaje visible de la vista anterior">
 </figure>
-<footer><span>Arrastra la línea para comparar las dos partidas desde la misma cámara.</span><a id="open" target="_blank">Abrir captura actual ↗</a></footer>
+<footer><span id="hint">Arrastra la línea para comparar las dos partidas desde la misma cámara.</span><a id="open" target="_blank">Abrir captura actual ↗</a></footer>
 <p id="caption" aria-live="polite"></p>
-<section id="real" hidden>
-<h2>El portal en 2013</h2>
-<a id="full" target="_blank"><img id="photo" alt="Fotografía de referencia del Portal de Santa Oliva"></a>
-<p>Fotografía de <a id="credit" target="_blank">Enfo en Wikimedia Commons</a> · 27 de enero de 2013 · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. La posición y la óptica de la cámara difieren de la captura de GMod.</p>
-</section>
-<p><a href="CompararR4.html">Ver la comparación anterior de R2 y R4</a></p>
+</div>
+<aside>
+<!-- plano -->
+<svg viewBox="252 71 393 528" id="park" role="img" aria-label="Plano del parque y sentido de los quince bancos" xmlns="http://www.w3.org/2000/svg">
+<rect x="252" y="71" width="393" height="528" rx="14" fill="#efebde"/>
+<polyline points="281,598 281,538 278,486 279,452 287,417 301,389 320,357 345,327 375,292 409,253 444,214 478,176 511,141 541,111 566,85 608,52" stroke="#d5d3c8" stroke-width="25" fill="none"/>
+<polygon points="311,521 311,461 321,408 355,369 478,403 490,371 503,387 499,438 517,438 517,451 497,463 473,477 448,492 421,508 400,520" fill="#e2c9a1"/>
+<polygon points="517,211 533,186 548,157 559,126 583,112 590,113 586,139 582,168 574,204 570,228 565,255 557,284 549,289 543,267 535,245 526,226" fill="#e2c9a1"/>
+<polygon points="368,369 388,344 398,332 418,316 434,329 449,340 471,354 480,365 467,404 447,400 424,391 400,384" fill="#aaba80"/>
+<polygon points="420,315 436,294 449,280 461,270 475,283 487,300 504,318 496,336 488,357 469,344 447,331" fill="#aaba80"/>
+<polygon points="465,262 480,247 494,229 508,213 523,230 534,255 544,278 552,302 530,308 507,313 490,295" fill="#aaba80"/>
+<circle cx="385" cy="451" r="28" fill="#fcf9eb"/>
+<polygon points="311,521 309,491 310,463 313,431 319,405 328,382 340,361 355,342 375,320 397,296 419,271 442,246 464,221 487,196 511,170 531,148 554,119 549,114 525,141 504,164 477,191 452,218 428,246 405,273 382,299 361,322 342,342 327,363 315,386 304,417 298,449 296,484 297,522" fill="#fcf9eb"/>
+<polygon points="369,370 385,373 406,382 430,390 455,399 466,403 465,409 451,406 427,399 404,391 383,382 366,377" fill="#fcf9eb"/>
+<polygon points="416,313 423,307 434,313 450,325 465,338 480,349 491,355 485,364 473,359 460,351 445,340 430,328" fill="#fcf9eb"/>
+<polygon points="454,274 460,267 470,271 483,284 495,298 506,311 516,322 511,328 499,318 487,305 476,291 464,283" fill="#fcf9eb"/>
+<polyline points="311,521 309,491 310,463 313,431 319,405 328,382 340,361 355,342 375,320 397,296 419,271 442,246 464,221 487,196 511,170 531,148 554,119" stroke="#957956" stroke-width="2" fill="none"/>
+<polyline points="517,451 497,463 473,477 448,492 421,508 400,520" stroke="#957956" stroke-width="2" fill="none"/>
+<polygon points="311,521 317.5,521 326,521 346.5,521 349,546 328.5,556 320,560.5 313.5,564" fill="#e9dcc6"/>
+<polygon points="501,400 499,415.5 499,423.5 499,437.5 517,437.5 517,423.5 517,415.5 519,400" fill="#e9dcc6"/>
+<polygon points="528,355 552,355 552,412 528,412" fill="#a18564"/>
+<polygon points="588,114 584,151 579,186 574,218 568,249 562,277 560,306 549,317 536,327 525,340 515,356 508,372 503,387 501,400 519,400 517,451 548,446 577,420 585,331 595,245 610,115" fill="#d7baa5"/>
+<polygon points="552,413 577,415 579,436 585,449 555,452 554,439" fill="#957956"/>
+<polygon points="551,451 585,447 589,453 550,458" fill="#b76d52"/>
+<polyline points="588,114 584,151 579,186 574,218 568,249 562,277 560,306 549,317 536,327 525,340 515,356 508,372 503,387 501,400" stroke="#947454" stroke-width="2" fill="none"/>
+<polyline points="479,248 505,220 522,234 536,271 544,297 514,306" stroke="#775131" stroke-width="2" fill="none"/>
+<polyline points="506,305 466,263 472,256" stroke="#775131" stroke-width="2" fill="none"/>
+<polyline points="453,279 424,313 484,355 501,319 462,277" stroke="#775131" stroke-width="2" fill="none"/>
+<circle cx="550.60" cy="528.87" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="302.23" cy="486.87" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="303.67" cy="456.32" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="311.89" cy="419.20" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="321.93" cy="387.09" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="331.71" cy="367.76" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="352.05" cy="339.54" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="397.26" cy="289.89" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="418.71" cy="265.63" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="438.38" cy="244.25" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="468.99" cy="209.90" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="488.66" cy="188.53" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="507.93" cy="167.65" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="536.93" cy="134.38" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="582.00" cy="122.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="575.00" cy="156.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="563.00" cy="202.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="560.00" cy="236.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="555.00" cy="259.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="377.00" cy="386.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="363.00" cy="421.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="346.00" cy="452.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="351.00" cy="480.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="390.00" cy="493.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="426.00" cy="461.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="465.00" cy="308.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="546.00" cy="441.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="377.00" cy="606.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="414.00" cy="579.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="450.00" cy="552.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="482.00" cy="532.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="394.00" cy="591.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="433.00" cy="567.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="467.00" cy="543.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="501.00" cy="518.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="519.00" cy="513.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="390.00" cy="618.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="419.00" cy="598.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="448.00" cy="577.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="483.00" cy="561.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="514.00" cy="541.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="331.00" cy="623.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="350.00" cy="645.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="358.00" cy="677.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="411.00" cy="687.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="475.00" cy="667.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="496.00" cy="632.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="451.00" cy="637.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="391.00" cy="663.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="366.00" cy="626.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="342.00" cy="431.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="341.00" cy="470.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="358.00" cy="494.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="396.00" cy="395.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="409.00" cy="401.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="439.00" cy="403.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="368.55" cy="321.38" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="383.83" cy="304.68" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="456.27" cy="223.96" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="522.71" cy="151.40" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="550.07" cy="117.79" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="289.00" cy="300.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="356.00" cy="265.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="429.00" cy="170.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="465.00" cy="130.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="498.00" cy="90.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="544.00" cy="49.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="173.00" cy="247.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="215.00" cy="259.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="243.00" cy="250.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="266.00" cy="131.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="318.00" cy="136.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="396.00" cy="105.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="345.00" cy="177.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="403.00" cy="144.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="155.00" cy="269.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="727.00" cy="276.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="764.00" cy="292.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="814.00" cy="298.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="668.00" cy="314.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="682.00" cy="265.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="648.00" cy="322.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="678.00" cy="85.00" r="6" fill="#50713e" opacity=".63"/>
+<circle cx="714.00" cy="46.00" r="6" fill="#50713e" opacity=".63"/>
+<path class="seat" transform="translate(582.42 525.31) rotate(148.76)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(573.84 530.52) rotate(148.76)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(565.25 535.73) rotate(148.76)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(549.95 545.01) rotate(148.76)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(395.00 378.00) rotate(20.70)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(407.00 382.00) rotate(20.70)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(574.00 365.00) rotate(90.00)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(574.00 380.00) rotate(90.00)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(365.00 483.00) rotate(-155.56)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(376.00 488.00) rotate(-155.56)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(439.00 488.00) rotate(-210.80)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(506.00 184.00) rotate(-47.49)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(515.00 174.00) rotate(-47.49)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(513.00 236.00) rotate(65.85)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<path class="seat" transform="translate(519.00 249.00) rotate(65.85)" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>
+<g fill="#4a5640" font-family="system-ui,sans-serif" font-size="13" font-weight="600">
+<text x="298" y="170">C. Vallès</text>
+<text x="360" y="542">C. del Garraf</text>
+<text x="490" y="478">Porxo</text>
+<text x="371" y="454">Pista</text>
+<text x="281" y="110" text-anchor="middle">N</text>
+<path d="M281 117l-7 22 7-5 7 5Z"/>
+<path d="M275 580h53.417" stroke="#4a5640" stroke-width="3"/><text x="275" y="573">10 m</text></g>
+<g id="aim0" class="aim" transform="translate(459.0 272.0) rotate(-11.99)"><path d="M0 0L48.67 -41.56A64 64 0 0 1 48.67 41.56Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim1" class="aim" transform="translate(467.0 258.0) rotate(-351.99)"><path d="M0 0L50.43 -39.40A64 64 0 0 1 50.43 39.40Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim2" class="aim" transform="translate(537.0 287.0) rotate(-146.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim3" class="aim" transform="translate(449.0 327.0) rotate(-76.99)"><path d="M0 0L48.30 -41.99A64 64 0 0 1 48.30 41.99Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim4" class="aim" transform="translate(415.0 232.0) rotate(-315.99)"><path d="M0 0L49.03 -41.14A64 64 0 0 1 49.03 41.14Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim5" class="aim" transform="translate(524.0 366.0) rotate(-166.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim6" class="aim" transform="translate(381.0 393.0) rotate(-21.99)"><path d="M0 0L50.77 -38.96A64 64 0 0 1 50.77 38.96Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim7" class="aim" transform="translate(313.0 363.0) rotate(-44.99)"><path d="M0 0L45.65 -44.86A64 64 0 0 1 45.65 44.86Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim8" class="aim" transform="translate(591.0 219.0) rotate(-262.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim9" class="aim" transform="translate(524.0 310.0) rotate(-123.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim10" class="aim" transform="translate(392.0 555.0) rotate(-77.99)"><path d="M0 0L47.56 -42.82A64 64 0 0 1 47.56 42.82Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim11" class="aim" transform="translate(378.0 446.0) rotate(-273.99)"><path d="M0 0L45.25 -45.25A64 64 0 0 1 45.25 45.25Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim12" class="aim" transform="translate(562.0 467.0) rotate(-111.99)"><path d="M0 0L47.93 -42.41A64 64 0 0 1 47.93 42.41Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim13" class="aim" transform="translate(395.0 440.0) rotate(-230.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+<g id="aim14" class="aim" transform="translate(457.0 424.0) rotate(-145.99)"><path d="M0 0L49.74 -40.28A64 64 0 0 1 49.74 40.28Z" fill="#0964a3" fill-opacity=".29" stroke="#1269a4" stroke-width="1.3"/><circle r="7" stroke="white" stroke-width="3" fill="#0b5281"/></g>
+</svg>
+<!-- fin plano -->
+<div><strong id="place"></strong>
+<p>El sector azul indica hacia dónde mira la cámara de GMod.</p>
+<p>Cada triángulo marrón indica hacia dónde mira el asiento de un banco.</p>
+</div></aside>
+</div>
+<p id="note">Las panorámicas de Street View corresponden a puntos cercanos. Su perspectiva difiere de la cámara del juego y Google puede actualizar las imágenes. En Vallès consultamos marzo de 2025 y en Garraf, junio de 2024.</p>
+<p><a href="CompararR5.html">Comparar las dos caras del Porxo en R4 y R5</a></p>
 </main>
 <script>
-const pgou='https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=';
-const pano=(point,angle)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point+'&heading='+angle+'&pitch=8&fov=100';
-const corner='41.54704581,1.8940277';
-const outside='references/commons/portal-cara-exterior.jpg';
-const inside='references/commons/portal-cara-posterior.jpg';
+const pano=(point,angle)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point+'&heading='+angle+'&pitch=-4&fov=100';
+const games=pano('41.5474991,1.8937935',137);
+const central=pano('41.5474316,1.8937144',140);
+const valles=pano('41.54723135,1.8935081',96);
+const garraf=pano('41.546897,1.8936587',18);
+const porxo=pano('41.54704581,1.8940277',288);
 const scenes=[
-['01-garraf','Entrada de Garraf','El pilar de piedra alterna hiladas de ladrillo. El rótulo y el dibujo son una interpretación propia.',outside],
-['02-portal','Capilla de Santa Oliva','La cornisa horizontal remata el ventanal de tres paños. Para comprobar la parte alta, abre la galería de Pobles de Catalunya.','https://www.poblesdecatalunya.cat/element.php?e=527'],
-['03-nord','Desde la terraza','El paño de ladrillo llega hasta la cornisa. El arco de descarga está sobre el dintel horizontal.',inside],
-['04-escala','Escalera exterior','Dos tramos de piedra con forja, descansillo y armario empotrado. La medida de cada peldaño es aproximada.',inside],
-['05-pas','Bajo las vigas','Siete vigas interiores, revoco claro, aplique y jardineras. El reflejo y la iluminación son simulados.',outside],
-['06-mirador','Mirador sobre el parque','Vista de control del muro y de la transición hacia el parque bajo.',pgou+24],
-['07-pati','Acceso a la capilla','Se despejó el pie de la escalera. Los huecos con malla se distribuyen según la vista posterior.',inside],
-['08-pergola','Pérgola','La terraza conecta el porxo con el paseo superior. Las medidas de las lamas siguen pendientes de comprobación.',pgou+24],
-['09-terrassa','Paseo alto','Vista de control del muro y de la vegetación del paseo.',pgou+24],
-['10-jocs','Zona de juegos','Vista de control del prado, el cierre y el paseo superior.',pgou+24],
-['11-placeta','Creu Reial','Señales vistas desde atrás, cable aéreo, árbol joven, hiedra y farola junto al cruce.',pgou+25],
-['12-esglaons','Escalones de la placeta','El bordillo y los dos sumideros siguen la pendiente de la calle. Falta medir su trazado.',pgou+37],
-['13-balco','Detalle del ventanal','El antepecho lleva una doble serie de rombos y la carpintería sigue el arco.','https://www.poblesdecatalunya.cat/element.php?e=527'],
-['14-pista','Pista circular','Vista de control del arbolado y los bancos en la zona baja.',pgou+24],
-['15-banc','Banco del prado','Vista de control del mobiliario junto al camino de losas.',pgou+24]
+['01-jocs','El recinto norte','El vallado de madera rodea la caseta, el puente y los columpios. La puerta del lado de Vallès deja paso en diagonal.',games],
+['02-caseta','Caseta de escalada','Dos planos de trepa con presas de colores y paneles verdes. La forma de la cara opuesta se ha estimado.',games],
+['03-gronxador','Columpios','Pórtico metálico con dos asientos y suelo desgastado en la zona de paso.',games],
+['04-molles','Juegos de muelle','El recinto central incluye una red y dos balancines. Los coches son una interpretación del perfil visible entre las tablas.',central],
+['05-tanca','Desde la acera','El paso de losas separa las dos zonas infantiles. Once tramos de valla siguen la pendiente.',central],
+['06-mirador','Vista desde arriba','Desde el mirador se aprecia la distribución de los tres parterres. La referencia de calle muestra el lado opuesto.',valles],
+['07-prat','Bancos de la diagonal','Los dos asientos comparten eje y miran hacia la pista. Los respaldos quedan hacia el prado.',valles],
+['08-valles','Carrer Vallès','Franja de tierra, arbolado joven, farolas curvas y muro de mampostería.',valles],
+['09-terrassa','Paseo alto','Pavimento de hormigón y nuevo follaje visto desde la terraza. La referencia mira hacia el muro desde abajo.',central],
+['10-jocs','Entrada por el este','Vista entre los postes del vallado hacia los juegos y los bancos del extremo norte.',games],
+['11-garraf','Entrada de Garraf','El tablero verde presenta un diseño propio. La rotulación pequeña no se puede leer con fiabilidad en la panorámica.',garraf],
+['12-pista','Borde de la pista','Disposición de los asientos, juego de sombras y textura del suelo en la parte baja.',garraf],
+['13-olivera','Cruce del Porxo','Señal y espejo del cruce. El reflejo es fijo.',porxo],
+['14-pista','Arbolado de la pista','Sombra de las copas sobre los bancos y la explanada. Los troncos y ramas tienen volumen.',garraf],
+['15-banc','Detalle del paseo','Césped, arena y losas a la altura de los ojos. Compara el grano del suelo y los contornos de las hojas.',valles]
 ];
 const el=id=>document.getElementById(id);
 scenes.forEach((s,i)=>el('view').add(new Option(s[1],i)));
@@ -85,24 +250,29 @@ function show(index){
  const i=(index+scenes.length)%scenes.length;
  const [slug,label,caption,reference]=scenes[i];
  el('view').selectedIndex=i;
- el('current').src='capturas/revision-porxo/'+slug+'.jpg';
- el('old').src='capturas/base-r4/'+slug+'.jpg';
+ el('current').src='capturas/revision-parc/'+slug+'.jpg';
+ el('old').src='capturas/base-r5/'+slug+'.jpg';
  el('open').href=el('current').src;
  el('reference').href=reference;
  el('count').textContent=(i+1)+' / '+scenes.length;
  el('caption').textContent=caption;
- const local = [0,1,2,3,4,6,12].includes(i);
- el('real').hidden=!local;
- if(local){
-   el('photo').src=el('full').href=reference===inside?inside:outside;
-   el('credit').href='https://commons.wikimedia.org/wiki/File:'+(reference===inside?
-      '080_Portal_de_Santa_Oliva_(Olesa),_vista_posterior.jpg':'078_Portal_de_Santa_Oliva_(Olesa).jpg');
- }
+ el('place').textContent=label;
+ scenes.forEach((s,j)=>el('aim'+j).classList.toggle('active',i===j));
+ el('current').alt=label+' en R6';
+ el('old').alt=label+' en R5';
+ el('reference').textContent='Street View · '+([garraf,porxo].includes(reference)?'Garraf':'Vallès')+' ↗';
 }
 el('split').oninput=e=>el('frame').style.setProperty('--pos',e.target.value+'%');
 el('next').onclick=()=>show(el('view').selectedIndex+1);
 el('prev').onclick=()=>show(el('view').selectedIndex-1);
 el('view').onchange=e=>show(e.target.selectedIndex);
-show(3);
+el('toggle').onclick=()=>{
+ const solo=el('frame').toggleAttribute('data-solo');
+ el('toggle').setAttribute('aria-pressed',String(solo));
+ el('toggle').textContent=solo?'Comparar con R5':'Solo R6';
+ el('hint').hidden=solo;
+};
+const first=scenes.findIndex(s=>s[0]===location.hash.slice(1));
+show(Math.max(0,first));
 </script>
 </html>

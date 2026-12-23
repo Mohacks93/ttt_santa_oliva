@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Oliva · Antes y después</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e9;color:#202e24;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1190px,94%);margin:24px auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:#5a674f}
+h1{font:normal clamp(1.9rem,4vw,3rem)/1.15 Georgia,serif;letter-spacing:-.03em;margin:4px 0}
+nav{margin:18px 0 12px;justify-content:flex-start;gap:8px}
+button,select{background:#fffdf9;border:1px solid #d5d4cb;border-radius:6px;padding:.54em .85em;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#386849}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b46530}
+a{color:#2e6044;text-underline-offset:.2em}
+figure{margin:0;position:relative;overflow:hidden;border-radius:8px;background:#1f2822;aspect-ratio:16/9;--pos:40%}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #af602c}
+figure span{position:absolute;top:14px;padding:.28rem .7rem;border-radius:4px;background:#102419eb;color:#fff;font-size:.84rem;pointer-events:none}
+#left{left:14px}#right{right:14px}
+#divider{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#fff;pointer-events:none;box-shadow:0 0 5px #0007}
+#divider:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:41px;line-height:41px;text-align:center;background:white;font-size:23px}
+footer{padding-top:12px;font-size:.95rem}
+#caption{font-size:1.04rem;max-width:79ch}
+#count{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:640px){select{order:4;width:100%}figure span{font-size:.7rem;top:5px}main{margin:12px auto}}
+#real img{display:block;width:100%;height:auto;border-radius:8px}
+#real{margin:1rem auto 2rem;max-width:920px}
+#real p{font-size:.87rem}
+</style>
+<main>
+<header><div><small>Olesa de Montserrat · Garry’s Mod</small><h1>Parc del Porxo de Santa Oliva</h1></div>
+<a id="reference" target="_blank" rel="noopener">Ver referencia del lugar ↗</a></header>
+<nav aria-label="Vistas">
+<button id="prev" aria-label="Vista anterior">←</button>
+<select id="view" aria-label="Elegir vista"></select>
+<button id="next" aria-label="Vista siguiente">→</button><span id="count"></span>
+</nav>
+<figure id="frame">
+<img id="current" alt="Vista actual en Sandbox">
+<img id="old" alt="Vista anterior de la cuarta revisión">
+<span id="left">R4 · Antes</span><span id="right">R5 · Ahora</span>
+<div id="divider"></div>
+<input id="split" type="range" min="0" max="100" value="40" aria-label="Porcentaje visible de la vista anterior">
+</figure>
+<footer><span>Arrastra la línea para comparar las dos partidas desde la misma cámara.</span><a id="open" target="_blank">Abrir captura actual ↗</a></footer>
+<p id="caption" aria-live="polite"></p>
+<section id="real" hidden>
+<h2>El portal en 2013</h2>
+<a id="full" target="_blank"><img id="photo" alt="Fotografía de referencia del Portal de Santa Oliva"></a>
+<p>Fotografía de <a id="credit" target="_blank">Enfo en Wikimedia Commons</a> · 27 de enero de 2013 · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. La posición y la óptica de la cámara difieren de la captura de GMod.</p>
+</section>
+<p><a href="CompararR4.html">Ver la comparación anterior de R2 y R4</a></p>
+</main>
+<script>
+const pgou='https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=384358&downloadType=1&idioma=ca#page=';
+const pano=(point,angle)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point+'&heading='+angle+'&pitch=8&fov=100';
+const corner='41.54704581,1.8940277';
+const outside='references/commons/portal-cara-exterior.jpg';
+const inside='references/commons/portal-cara-posterior.jpg';
+const scenes=[
+['01-garraf','Entrada de Garraf','El pilar de piedra alterna hiladas de ladrillo. El rótulo y el dibujo son una interpretación propia.',outside],
+['02-portal','Capilla de Santa Oliva','La cornisa horizontal remata el ventanal de tres paños. Para comprobar la parte alta, abre la galería de Pobles de Catalunya.','https://www.poblesdecatalunya.cat/element.php?e=527'],
+['03-nord','Desde la terraza','El paño de ladrillo llega hasta la cornisa. El arco de descarga está sobre el dintel horizontal.',inside],
+['04-escala','Escalera exterior','Dos tramos de piedra con forja, descansillo y armario empotrado. La medida de cada peldaño es aproximada.',inside],
+['05-pas','Bajo las vigas','Siete vigas interiores, revoco claro, aplique y jardineras. El reflejo y la iluminación son simulados.',outside],
+['06-mirador','Mirador sobre el parque','Vista de control del muro y de la transición hacia el parque bajo.',pgou+24],
+['07-pati','Acceso a la capilla','Se despejó el pie de la escalera. Los huecos con malla se distribuyen según la vista posterior.',inside],
+['08-pergola','Pérgola','La terraza conecta el porxo con el paseo superior. Las medidas de las lamas siguen pendientes de comprobación.',pgou+24],
+['09-terrassa','Paseo alto','Vista de control del muro y de la vegetación del paseo.',pgou+24],
+['10-jocs','Zona de juegos','Vista de control del prado, el cierre y el paseo superior.',pgou+24],
+['11-placeta','Creu Reial','Señales vistas desde atrás, cable aéreo, árbol joven, hiedra y farola junto al cruce.',pgou+25],
+['12-esglaons','Escalones de la placeta','El bordillo y los dos sumideros siguen la pendiente de la calle. Falta medir su trazado.',pgou+37],
+['13-balco','Detalle del ventanal','El antepecho lleva una doble serie de rombos y la carpintería sigue el arco.','https://www.poblesdecatalunya.cat/element.php?e=527'],
+['14-pista','Pista circular','Vista de control del arbolado y los bancos en la zona baja.',pgou+24],
+['15-banc','Banco del prado','Vista de control del mobiliario junto al camino de losas.',pgou+24]
+];
+const el=id=>document.getElementById(id);
+scenes.forEach((s,i)=>el('view').add(new Option(s[1],i)));
+function show(index){
+ const i=(index+scenes.length)%scenes.length;
+ const [slug,label,caption,reference]=scenes[i];
+ el('view').selectedIndex=i;
+ el('current').src='capturas/revision-porxo/'+slug+'.jpg';
+ el('old').src='capturas/base-r4/'+slug+'.jpg';
+ el('open').href=el('current').src;
+ el('reference').href=reference;
+ el('count').textContent=(i+1)+' / '+scenes.length;
+ el('caption').textContent=caption;
+ const local = [0,1,2,3,4,6,12].includes(i);
+ el('real').hidden=!local;
+ if(local){
+   el('photo').src=el('full').href=reference===inside?inside:outside;
+   el('credit').href='https://commons.wikimedia.org/wiki/File:'+(reference===inside?
+      '080_Portal_de_Santa_Oliva_(Olesa),_vista_posterior.jpg':'078_Portal_de_Santa_Oliva_(Olesa).jpg');
+ }
+}
+el('split').oninput=e=>el('frame').style.setProperty('--pos',e.target.value+'%');
+el('next').onclick=()=>show(el('view').selectedIndex+1);
+el('prev').onclick=()=>show(el('view').selectedIndex-1);
+el('view').onchange=e=>show(e.target.selectedIndex);
+show(3);
+</script>
+</html>
