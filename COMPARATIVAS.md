@@ -1,10 +1,25 @@
 # Capturas y referencias
 
+## R7 · El paso de Vallès y la esquina del Porxo
+
+[Comparar R6 y R7](Comparar.html) · [Qué se midió en el mapa](ACCESOS.md) · [Registro de R6](capturas/base-r6/prueba-motor.txt) · [Registro de R7](capturas/revision-accesos/prueba-motor.txt)
+
+| Zona | Puntos de comparación |
+| --- | --- |
+| [Giro del paseo](Comparar.html#04-nord) | Límite invisible, coronación de piedra, carril y acera. |
+| [Subida por Vallès](Comparar.html#05-pas) | Paso entre el muro y el perímetro. Se comprueba también el sentido de vuelta. |
+| [Esquina del Porxo](Comparar.html#01-lateral) | Jardinera, olivo, puerta, señal y continuidad del pavimento. |
+| [Escalera](Comparar.html#09-escala) | Arranque, rellano y pasamanos de los dos lados. |
+| [Fachadas](Comparar.html#10-santa) | Persianas, cerrajería y recercados en las vistas 10 a 12. |
+| [Parque](Comparar.html#13-jocs) | Vegetación y visibilidad desde los juegos, el prado y la terraza. |
+
+Las vistas 01 y 04 reproducen las zonas indicadas en las capturas del jugador. La altura y la dirección de la cámara se estimaron a partir del encuadre. Las series de R6 y R7 se tomaron después con los mismos valores. El control de R6 corresponde al BSP del commit `e10e313`. La galería anterior se conserva en [CompararR6.html](CompararR6.html).
+
 ## R6 · El parque desde dentro y desde la calle
 
-[Comparador de R5 y R6](Comparar.html) · [Control R5](capturas/base-r5/prueba-motor.txt) · [Control R6](capturas/revision-parc/prueba-motor.txt) · [Panorámicas, fechas y limitaciones](PARC.md)
+[Comparador de R5 y R6](CompararR6.html) · [Control R5](capturas/base-r5/prueba-motor.txt) · [Control R6](capturas/revision-parc/prueba-motor.txt) · [Panorámicas, fechas y limitaciones](PARC.md)
 
-En el [plano del comparador](Comparar.html#07-prat) los triángulos pequeños marcan hacia dónde miran los bancos. El sector azul representa el sentido de la cámara y su apertura nominal. Pulsa **Solo R6** para ocultar el deslizador.
+En el [plano del comparador](CompararR6.html#07-prat) los triángulos pequeños marcan hacia dónde miran los bancos. El sector azul representa el sentido de la cámara y su apertura nominal. Pulsa **Solo R6** para ocultar el deslizador.
 
 Se volvió a capturar la R5 con las quince cámaras de la R6. Los dos recorridos comparten coordenadas, orientación y campo de visión de 75° a 90° según la toma. La altura del ojo se calcula sobre el suelo de cada versión y oscila entre 1,56 y 2,52 m. Las panorámicas vinculadas son vistas próximas tomadas desde la calle. La comparación deslizante muestra exclusivamente capturas de GMod.
 

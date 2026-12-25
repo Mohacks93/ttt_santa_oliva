@@ -50,6 +50,22 @@ def compare(survey):
         print(f"{title}   MAE {mean(errors):.3f} m, RMS {sqrt(mean(e**2 for e in errors)):.3f} m")
 
 
+def check_north(survey):
+    # The north cap is 485 mm wide, the barrier 250 mm wide. Measure the
+    # distance between facing edges, in the XY plane, not an aisle centreline.
+    cap=LineString([row[0] for row in survey.surface.profiles["north"]])
+    widths=[cap.distance(area.exterior)-.485/2-.25/2
+            for area in (survey.perimeter,survey.player_boundary)]
+    assert .91 < widths[0] < .93 and 2.71 < widths[1] < 2.73, widths
+    assert survey.perimeter.difference(survey.player_boundary).area < 1e-8
+    # A Source hull has half-width 16 units in both XY axes.
+    for y in (103,107):
+        route=LineString([survey.pixel((x,y)) for x in (545,600)])
+        assert survey.player_boundary.contains(route.buffer(.125+16*.0254*sqrt(2)))
+        assert cap.distance(route) > .485/2+16*.0254*sqrt(2)
+    print(f"Paso norte, luz en planta de {widths[0]:.3f} a {widths[1]:.3f} m")
+
+
 def check_engine(survey, log):
     lines = log.read_text(encoding="utf-8-sig").splitlines()
     routes = [line for line in lines if line.startswith("SANTA_ROUTE")]
@@ -60,6 +76,9 @@ def check_engine(survey, log):
         expected.update(("porxo_up", "porxo_down"))
     if any("SANTA_ROUTE jocs_" in line for line in routes) or log.parent.name=="revision-parc":
         expected.update(("jocs_nord", "jocs_centre", "jocs_est"))
+    if any("SANTA_ROUTE nord_" in line for line in routes) or log.parent.name=="revision-accesos":
+        expected.update(("nord_gir", "nord_acces", "nord_rampa", "nord_valles", "nord_terrassa",
+                         "nord_interior", "nord_baixada"))
     assert {line.split()[1] for line in routes} == expected and len(routes) == len(expected)
     assert all(" OK " in line for line in routes), routes
     readings = []
@@ -80,6 +99,7 @@ if __name__ == "__main__":
     patches = [g for g, _ in survey.surface.cells + survey.surface.stairs]
     assert unary_union(patches).symmetric_difference(box(*survey.surface.bounds)).area < .00001
     check_stairs(survey)
+    check_north(survey)
     compare(survey)
     if args.log:
         check_engine(survey, args.log)

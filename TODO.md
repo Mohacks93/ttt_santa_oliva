@@ -1,5 +1,11 @@
 # Trabajo pendiente
 
+## Observaciones de la R7
+
+- Contrastar con medidas de campo la cota de la jardinera, la escuadra del remate norte, los anchos de acera y la pendiente de acceso. La comprobación de los 2,72 m se refiere a la distancia entre elementos del mapa.
+- Verificar en imágenes posteriores a 2025 las plantas del jardín, el mobiliario y el color de los portones y persianas. Faltan detalles del fondo fuera del límite jugable y de las fachadas laterales.
+- Revisar la vegetación y los apoyos de la pérgola con fotos desde el interior. Evaluar el coste de las copas en equipos de menor potencia y en una partida multijugador. Las pruebas actuales corresponden a Sandbox local.
+
 ## Observaciones de la R6
 
 - Revisar las dos zonas infantiles con fotos tomadas desde dentro del parque en 2026. Confirmar la forma de los juegos, el dibujo de las placas, la posición de las puertas y la altura de los bancos. La entrada norte se ha ampliado para el jugador.

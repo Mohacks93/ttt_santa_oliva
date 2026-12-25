@@ -69,9 +69,26 @@ def faces(geom):
         if polygon.equals(polygon.convex_hull) and not polygon.interiors:
             yield coords(polygon)
         else:
-            for triangle in get_parts(constrained_delaunay_triangles(polygon)):
-                if triangle.area >= .006:
-                    yield coords(triangle)
+            # Hammer accepts convex brushes. Rejoin adjacent triangles on
+            # the same plane, strictly preserving the outline and any holes.
+            parts=list(get_parts(constrained_delaunay_triangles(polygon)))
+            while parts:
+                face=parts.pop()
+                changed=True
+                while changed:
+                    changed=False
+                    for i,adjacent in enumerate(parts):
+                        if not face.touches(adjacent):
+                            continue
+                        merged=face.union(adjacent)
+                        if (merged.geom_type=="Polygon" and not merged.interiors
+                                and merged.equals(merged.convex_hull)):
+                            face=merged.convex_hull
+                            parts.pop(i)
+                            changed=True
+                            break
+                if face.area>=.006:
+                    yield coords(face)
 
 
 def terrain_triangles(x, y, xx, yy):
@@ -170,11 +187,11 @@ class VMF:
             sides.append(((top[i], top[n], bottom[n]), side_material, (*along, 0), (0, 0, -1)))
         output = [f'solid\n{{\n "id" "{uid}"\n']
         for plane, mat, u, v in sides:
-            scale = {"franja": .25, "llamborda": .25, "vorera": .255, "masonry": .041, "historic_brick": .37, "grass_dry": .107,
+            scale = {"ratlla": .156, "carril": .156, "franja": .125, "llamborda": .125, "vorera": .1275, "masonry": .041, "historic_brick": .37, "grass_dry": .107,
                      "grass": .052,"saulo": .055,"asphalt": .136,"court": .128,
                      "terrace": .089,"walk": .066,"vial": .134,"coping": .071,
-                     "hill": .72, "rock_hill": .85, "portal_pavers": .31, "maons": .355,
-                     "paredat": .367, "espiga": .30, "llambordi": .376}
+                     "hill": .72, "rock_hill": .85, "portal_pavers": .31, "maons": .08875,
+                     "paredat": .09175, "espiga": .30, "llambordi": .376}
             axis_scale = scale.get(mat.rsplit("/", 1)[-1], .38)
             if mat.startswith(material("trepig_")) or mat == material("escocell"):
                 axis_scale = .104  # match a 1024-pixel tile with grass at 2048 x .052
@@ -360,6 +377,13 @@ class Survey:
         data = load(directory / "perimeter.geojson")["properties"]
         self.perimeter = Polygon([local(p) for p in data["epsg25831_ring"]])
         self.affine = load(directory / "screenshot-registration.json")["image_2"]["pixel_to_utm"]
+        # The stroke centre cut across the link between Vallès and the high walk.
+        # Only move the player barrier to the outer edge of that stroke. Retain
+        # the surveyed footprint for building, pavement and vegetation placement.
+        north = data["north_player_clip"]["extension"]
+        self.player_boundary = self.perimeter.union(Polygon([self.pixel(p) for p in north]))
+        if self.player_boundary.geom_type != "Polygon" or self.player_boundary.interiors:
+            raise ValueError("El límite del paso norte debe formar un único anillo cerrado")
         self.near = Elevations(directory / "terrain-icgc.json")
         self.far = Elevations(directory / "terrain-far.json")
         self.park = load(ROOT / "park-features.json")["features"]
@@ -418,9 +442,37 @@ class Survey:
         materials = {"court": "court", "grass": "grass", "gravel": "saulo",
                      "terrace": "terrace", "footpath": "walk", "portal_paving": "llambordi",
                      "brick_paving": "espiga"}
-        zones.extend(self.wear_zones())
+        # Trim the paint into the same triangles as the surveyed paving. No
+        # floating decals, steps or horizontal projections on the incline.
+        px=self.pixel
+        def paving(points,name):
+            zones.append((Polygon([px(p) for p in points]),name))
+        bike=LineString([px(p) for p in ((486,173),(521,135),(537,119),(550,110),
+                                           (564,106),(589,106),(594,104),(597,98),
+                                           (601,79),(603,62),(609,55),(616,49),(626,43),(652,27),
+                                           (696,14),(752,4),(839,-12))])
+        for w,name in ((.89,"carril"),(.985,"ratlla")):
+            zones.append((bike.buffer(w,2,cap_style="flat",join_style="mitre"),name))
+        for x,y in ((547,98),(551,96),(555,94),(559,92),(563,90)):
+            paving(((x-1.6,y),(x+1.6,y-1.6),(x-1,y-3.1)),"ratlla")
+        # White line on the street-facing side of the tree strip.
+        curb=LineString([px(p) for p in ((291,517),(293,450),(299,417),(312,394),
+                                           (332,365),(386,300),(452,223),(491,181))])
+        zones.append((curb.buffer(.047,1,cap_style="flat",join_style="mitre"),"ratlla"))
+        paving(((541,99),(567,86),(581,77),(594,76),(594,100),(567,104),
+                (550,109),(532,120),(523,121)),"vial")
         # Preserve the continuous, unpaved strip between the wall and the footway.
         zones.append((self.edge.buffer(1.69, single_sided=True).simplify(.22),"escocell"))
+        paving(((584,110),(603,48),(681,19),(742,6),(799,-6),(801,29),
+                (685,44),(620,69),(604,109)),"walk")
+        paving(((531,126),(550,107),(571,101),(593,101),(597,58),(624,62),
+                (643,104),(676,139),(651,164),(616,202),(602,193),(608,147),
+                (585,145),(588,114),(571,114),(554,119),(538,136)),"walk")
+        paving(((609,142),(637,116),(664,135),(683,166),(658,201),(603,197)),"terrace")
+        paving(((601,112),(609,67),(687,50),(721,105),(666,152),(630,121)),"walk")
+        paving(((520,450),(532,441),(552,444),(555,459),(530,468),(506,481),
+                (487,480)),"walk")
+        zones.extend(self.wear_zones())
         priorities = {"court": 0, "portal_paving": 0, "brick_paving": 0, "footpath": 1,
                       "terrace": 2, "grass": 3, "gravel": 4}
         for item in sorted(self.park, key=lambda p: priorities.get(p["kind"], 5)):
@@ -430,8 +482,8 @@ class Survey:
                 geom = Point(self.pixel(item["center"])).buffer(item["radius_px"] * metres_per_pixel, 6)
             else:
                 geom = Polygon(self.features[item["id"]])
-            paving = "llosa" if item["id"].startswith("paseo-diagonal-") else materials[item["kind"]]
-            zones.append((geom,paving))
+            finish = "llosa" if item["id"].startswith("paseo-diagonal-") else materials[item["kind"]]
+            zones.append((geom,finish))
         # Creu Reial. The OSM axis is offset towards the benches. Trace the
         # shared paving from the photographs and the door line of the corner.
         head,end = self.pixel((583,463)), self.pixel((651,632))
@@ -443,6 +495,7 @@ class Survey:
         for lo,hi,surface in ((-.095,.095,"franja"),(-1.43,-1.27,"franja"),(1.27,1.43,"franja"),
                               (-1.27,1.27,"llamborda"),(-2.51,2.95,"vorera")):
             zones.append((course(lo,hi),surface))
+        paving(((572,455),(589,454),(599,467),(580,474),(574,470)),"vorera")
         zones.append((Polygon([self.pixel(p) for p in ((549,457),(580,454),(600,467),
                                                        (578,497),(558,505),(535,484))]),"portal_pavers"))
         zones.append((Polygon([self.pixel(p) for p in ((575,493),(593,524),(535,558),
@@ -569,6 +622,111 @@ def profiled_wall(vmf, profile, width, rail=False, finish="masonry"):
             level(section(width+.085), -.085, 0, "coping")
 
 
+BED_Z=7.595
+
+
+def porxo_garden(vmf, s):
+    """The stone planting pocket between the sidewalk, stair cheek and pier."""
+    px=s.pixel
+    lip=[(517,438),(517,450),(527,453.5),(555.9,448),(552,425),(534,433)]
+    pts=[px(p) for p in lip]
+    axis=direction(pts[2],pts[3])
+    cap=BED_Z+.138
+    for ring in faces(Polygon(pts)):
+        vmf.brush(ring,BED_Z,5.93,material("terra_jardi"),material("masonry"))
+    # Share the corner with the existing stair cheek and return against the chapel.
+    profiled_wall(vmf,[(p,5.99,5.99,cap) for p in pts[1:4]],.285)
+    profiled_wall(vmf,[(p,7.23,7.32,cap) for p in pts[4:]+pts[:1]],.26)
+    rng=random.Random(1877)
+    def plant(name,x,y):
+        add_prop(vmf,"santa_oliva/"+name,px((x,y)),BED_Z-.029,rng.randrange(360))
+    for row in (((521,439),(525,438),(529,437),(534,436),(538,434),(542,433),
+                 (546,431),(550,430)),((521,443),(525,442),(529,441.5),(533,440),
+                 (537,439),(541,438),(550,435),(551,440))):
+        for x,y in row:
+            plant("llorer_jardi",x,y)
+    for x,y in ((528,445),(533,444),(538,442)):
+        add_prop(vmf,"santa_oliva/matoll",px((x,y)),BED_Z-.34,rng.randrange(360))
+    for j in range(3):
+        for i in range(12):
+            x=520+i*2.88+(j%2)*1.12
+            y=min(448.5+.34*(x-520),450.6-.187*(x-527))-j*2.7
+            if (x-546)**2+(y-441)**2>5 and x<553:
+                name="gerani_vermell" if (i//2+j)%3 else "gerani_rosat"
+                plant(name,x+rng.uniform(-.35,.35),y+rng.uniform(-.35,.35))
+    for a,b,n in ((pts[1],pts[2],3),(pts[2],pts[3],2)):
+        u=direction(a,b)
+        for i in range(n):
+            pos=xy_add(xy_add(a,u,.277+.765*i),(u[1],-u[0]),.189)
+            street_prop(vmf,"heura_penjant",pos,cap-.015,u)
+    # Thin visitor information marker. The traffic mirror has its own post.
+    q=px((557.25,451))
+    street_prop(vmf,"fita_turisme",q,s.ground(q),axis)
+    vmf.column(q,.11,s.ground(q)-.1,s.ground(q)+1.62,CLIP)
+
+
+def valles_furniture(vmf,s):
+    px=s.pixel
+    axis=direction(px((605,107)),px((605,141)))
+    along=direction(px((540,107)),px((581,107)))
+    for name,x,y,rot,width,h in (
+        ("senyal_doble",605,113,(-along[0],-along[1]),.076,2.1),
+        ("fanal_nord",609,121,axis,.12,3.8),("fanal_nord",604,169,axis,.12,3.8),
+        ("fita_turisme",609,143,axis,.14,1.58)):
+        q=px((x,y))
+        z=s.ground(q)
+        street_prop(vmf,name,q,z,rot)
+        vmf.column(q,width,z-.1,z+h,CLIP)
+    for y in (149,154,159):
+        q=px((606,y))
+        z=s.ground(q)
+        street_prop(vmf,"aparcabicis",q,z,along)
+        vmf.beam(xy_add(q,along,-.435),xy_add(q,along,.435),.065,z-.12,z+.85,CLIP)
+    # Retaining wall to the east of the upper pavement and its planted edge.
+    wall=[px(p) for p in ((620,120),(615,142),(610,164),(604,188))]
+    profiled_wall(vmf,[(q,s.ground(q),s.ground(q),s.ground(q)+1.39) for q in wall],.38)
+    for a,b in zip(wall,wall[1:]):
+        u=direction(a,b)
+        for i in range(5):
+            q=xy_add(xy_add(a,u,(i+.5)*math.dist(a,b)/5),(-u[1],u[0]),.56)
+            add_prop(vmf,"santa_oliva/llorer_jardi",q,s.ground(q)-.13,87*i)
+    # Dense evergreen hedge in front of the cane breaks, clear of the street.
+    rng=random.Random(599)
+    for i in range(58):
+        q=s.valles.interpolate(s.valles.length-4.9-i*.79)
+        t=s.valles.interpolate(s.valles.length-4.8-i*.79)
+        u=direction(q.coords[0],t.coords[0])
+        pos=xy_add(q.coords[0],(-u[1],u[0]),4.08+rng.uniform(-.135,.17))
+        add_prop(vmf,"santa_oliva/llorer_jardi",pos,s.ground(pos)-rng.uniform(.29,.50),i*77%360)
+    # The east wall runs into a rocky planted bank. Fill its sloping interior.
+    back=[px(p) for p in ((636,127),(631,149),(626,171),(612,195))]
+    for i in range(3):
+        a,b,c,d=wall[i],wall[i+1],back[i+1],back[i]
+        z={q:s.ground(q)+(1.27 if q in wall else .046) for q in (a,b,c,d)}
+        for tri in ((a,b,d),(d,b,c)):
+            vmf.brush(tri,terrain_plane(tri,z.__getitem__),4.64,material("terra_jardi"),material("masonry"))
+    for j in range(12):
+        i,t=divmod(j,4)
+        q,r=wall[i],wall[i+1]
+        u=direction(q,r)
+        pos=xy_add(xy_add(q,u,(t+.61)*math.dist(q,r)/4),(-u[1],u[0]),1.51)
+        add_prop(vmf,"santa_oliva/matoll",pos,s.ground(pos)+.43,j*123%360)
+    for x,y in ((557,123),(561,122),(565,121),(569,120),(573,119),(577,119),(582,118),(584,126)):
+        q=px((x,y))
+        add_prop(vmf,"santa_oliva/matoll",q,s.ground(q)-.086,y*39%360)
+    for x,y in ((604,118),):
+        q=px((x,y))
+        z=s.ground(q)
+        vmf.column(q,.131,z-.1,z+.78,material("metal"))
+        vmf.column(q,.139,z+.68,z+.736,material("ratlla"))
+    for x,y in ((551,100),(591.5,114),(597,117)):
+        q=px((x,y))
+        # Orient each drain grate on the local tangent of the ground.
+        lo,hi=[s.ground(xy_add(q,along,k)) for k in (-.31,.31)]
+        add_prop(vmf,"santa_oliva/registre",q,(lo+hi)/2+.009,
+                 math.degrees(math.atan2(along[1],along[0])),-math.degrees(math.atan2(hi-lo,.62)))
+
+
 def park_structures(vmf, survey):
     height = survey.ground
     f = survey.features
@@ -577,9 +735,13 @@ def park_structures(vmf, survey):
         profiled_wall(vmf, profiles[name], .39 if name in ("valles", "sw_return") else .43)
     profiled_wall(vmf, profiles["property_line"], .38, finish="tapia")
     curve = profiles["terrace"]
-    profiled_wall(vmf, curve[:8], .46)
-    # Close the short north return where the upper walk meets the approach.
-    profiled_wall(vmf, [(survey.pixel((571, 114)), 3.72, 3.72, 4.07), curve[0]], .40)
+    # The two faces meet at the mitre, with no opening under the cap.
+    north=[(*node,cap) for node,cap in zip(profiles["north"],(4.47,5.04,5.63))]
+    profiled_wall(vmf, north+curve[1:8], .40)
+    valles_furniture(vmf,survey)
+    porxo_garden(vmf,survey)
+    for side in ("west","east"):
+        add_prop(vmf,"santa_oliva/passama_"+side,profiles["stair_"+side][3][0],3.68,0)
     profiled_wall(vmf, curve[7:], .46, rail=True)
     # Visible retaining face at the edge of the top landing towards Garraf.
     for a, b in zip(profiles["sw_edge"][3:], profiles["sw_edge"][4:]):
@@ -593,11 +755,18 @@ def park_structures(vmf, survey):
         for t in (0, .5, 1):
             p = xy_add(left, (right[0] - left[0], right[1] - left[1]), t)
             vmf.column(p, .13, height(p) - .23, deck + 2.72, material("metal"))
-    for index in range(49):
-        t = index / 48
-        left = xy_add(a, (d[0] - a[0], d[1] - a[1]), t)
-        right = xy_add(b, (c[0] - b[0], c[1] - b[1]), t)
-        vmf.beam(left, right, .15, deck + 2.74, deck + 2.85, material("wood"), .16)
+    u,v=direction(a,b),direction(a,d)
+    mid=((a[0]+c[0])/2,(a[1]+c[1])/2)
+    for i in range(10):
+        p=xy_add(mid,v,(i-4.5)*1.20)
+        vmf.beam(xy_add(p,u,-2.445),xy_add(p,u,2.445),.067,deck+2.716,deck+2.811,material("metal"))
+    for i in range(5):
+        p=xy_add(mid,u,(i-2)*1.20)
+        vmf.beam(xy_add(p,v,-5.43),xy_add(p,v,5.43),.065,deck+2.74,deck+2.811,material("metal"))
+    for i in range(9):
+        for j in range(4):
+            p=xy_add(xy_add(mid,v,(i-4)*1.20),u,(j-1.5)*1.20)
+            street_prop(vmf,"gelosia_pergola",p,deck+2.815,u if (i+j)%2 else v)
     # Low, open half-ring of coping at the edge of the circular dance floor.
     center = survey.pixel(survey.court["center"])
     radius = survey.court["radius_px"] * math.hypot(survey.affine[0][0], survey.affine[1][0])
@@ -621,7 +790,7 @@ def build_portal(vmf, survey):
     for lo,hi,mat in ((west,-1.55,"paredat"),(1.55,east,"maons")):
         center = (lo+hi)/2
         a,b = [xy_add(p,right,center) for p in (south,north)]
-        vmf.beam(a,b,hi-lo,base-1.6,base+2.84,material("arrebossat"))
+        vmf.beam(a,b,hi-lo,base-1.6,base+2.84,material("maons" if lo<0 else "arrebossat"))
         if lo < 0:
             vmf.beam(xy_add(south,right,west+.09),xy_add(north,right,west+.09),
                      .22,base-1.54,base+6.32,material("paredat"))
@@ -770,7 +939,8 @@ def frontage(vmf, survey, a, b, top, openings, *, finish=None, trim=True):
         z = grade+dh if dh else survey.ground(pt(f,.22))-.045
         if z+(.85 if model=="finestra_alta" else 1.28) > top+.05:
             continue
-        street_prop(vmf,model,pos,z,along)
+        from make_facades import variant
+        street_prop(vmf,variant(model,a,f,dh),pos,z,along)
 
 
 def street_details(vmf, survey, definitions):
@@ -1024,7 +1194,7 @@ def build_buildings(vmf, survey, portal_mask):
             built += 1
     print(f"Frentes sobre parcela: {len(matched)} de {len(targets)}")
     if len(matched)!=len(targets):
-        print("Revisar frentes", sorted(set(range(len(targets)))-matched))
+        raise ValueError(f'Frentes sin casar con parcelas {sorted(set(range(len(targets)))-matched)}')
     street_details(vmf,survey,definitions)
     return built, unary_union(occupied)
 
@@ -1083,6 +1253,8 @@ def build_props(vmf, survey, occupied):
         if kind == "tree":
             model,sink = plant_model(item["center"],item.get("model","arbre_jove"),sink)
         floor = survey.ground(p)
+        if item["id"]=="arbol-porxo":
+            floor=BED_Z
         pitch=0
         if kind=="fixture":
             model="santa_oliva/"+item["model"]
@@ -1145,7 +1317,9 @@ def add_prop(vmf, model, p, z, yaw, pitch=0):
     vmf.entity("prop_static", (*p, z), model=f"models/{model}.mdl",
                angles=f"{pitch:.5f} {yaw:.5f} 0", solid="0", fademindist="470" if grass else "-1",
                fademaxdist="840" if grass else "0", screenspacefade="0",
-               disableshadows="1" if model.endswith(("heura_paret","herba_baixa","matoll","peu_paret","gronxadors",
+               disableshadows="1" if model.endswith(("heura_penjant","llorer_jardi","gerani_rosat","gerani_vermell",
+                                                     "olivera_placa","gelosia_pergola","passama_east","passama_west",
+                                                     "heura_paret","herba_baixa","matoll","peu_paret","gronxadors",
                                                      "fanal_valles","xarxa_jocs","canyissar",
                                                      "finestral_porxo","porta_capella","armari_escala")) else "0")
 
@@ -1233,7 +1407,8 @@ def main():
     vmf.chamber(WORLD, -18, 70)
     build_terrain(vmf, survey)
     print(f"Terreno local: {len(vmf.detail)} brushes")
-    for a, b in zip(survey.perimeter.exterior.coords, list(survey.perimeter.exterior.coords)[1:]):
+    boundary = list(survey.player_boundary.exterior.coords)
+    for a, b in zip(boundary, boundary[1:]):
         vmf.beam(a, b, .25, -13, 36, CLIP, .095)
     park_structures(vmf, survey)
     portal_mask = Polygon([survey.pixel(p) for p in [(553, 415), (580, 415), (581, 450), (553, 450)]])

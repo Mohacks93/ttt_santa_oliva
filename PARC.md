@@ -1,6 +1,6 @@
 # El parque en R6
 
-[Comparar en el juego](Comparar.html) · [Prueba del motor](capturas/revision-parc/prueba-motor.txt) · [Fuentes](SOURCES.md)
+[Comparar en el juego](CompararR6.html) · [Prueba del motor](capturas/revision-parc/prueba-motor.txt) · [Fuentes](SOURCES.md)
 
 ## Fecha y alcance
 

@@ -1,12 +1,16 @@
 # Base geográfica de Santa Oliva
 
+## Ajuste del paso de Vallès en R7
+
+El trazado georreferenciado se conserva en `epsg25831_ring`. Para generar la colisión, `Survey` lo une con la franja `north_player_clip.extension`, expresada en píxeles de la segunda captura. El nuevo contorno mide 285,95 m y abarca 4.399,98 m², frente a los 4.374,31 m² de la línea original. La superficie añadida responde al problema de paso comunicado por el jugador. [Método de medición y pruebas](../ACCESOS.md)
+
 La geometría de trabajo usa ETRS89 / UTM zona 31N, EPSG:25831, con X hacia el este, Y hacia el norte y cotas ortométricas en metros. El GeoJSON del perímetro incluye también el anillo en longitud y latitud WGS 84 según RFC 7946.
 
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
-| `perimeter.geojson` | Anillo jugable de 4.374 m² y 284,6 m de perímetro. Caja UTM `[407702.94, 4600044.55, 407773.95, 4600144.58]`. |
+| `perimeter.geojson` | Anillo de referencia de 4.374 m² y 284,6 m de perímetro. Caja UTM `[407702.94, 4600044.55, 407773.95, 4600144.58]`. |
 | `perimeter.png` | Delimitación superpuesta a la ortofoto ICGC de 2021. |
 | `screenshot-registration.json` | Tres transformaciones de píxeles de captura a UTM. Para cada fila `[a,b,c]`, la coordenada es `a*x + b*y + c`. |
 | `terrain-icgc.json` | Cotas locales cuantizadas del MDT LiDAR de ICGC, remuestreadas a paso de 1 m. |

@@ -27,6 +27,9 @@
     ["context",[236,622],[177,612],"plaster_light",[[0.15,0,"porta"],[0.39,1,"finestra"],[0.62,1,"persiana"],[0.83,1,"finestra"],[0.25,3.5,"persiana"],[0.59,3.45,"balco_doble"]]],
     ["context",[229,663],[236,622],"plaster_light",[[0.36,1,"persiana"],[0.72,1,"finestra"],[0.37,3.66,"finestra"],[0.75,3.66,"persiana"]]],
     ["context",[267,318],[270,298],"plaster_light",[[0.49,1,"persiana"]]],
+    ["context",[664,141],[653,156],"plaster_sand",[[0.32,3.98,"ull_de_bou"],[0.68,3.98,"ull_de_bou"]]],
+    ["context",[723,95],[664,141],"plaster_light",[[0.16,0,"garatge_clar"],[0.34,0,"porta_fosca"],[0.53,1.08,"reixa"],[0.77,0,"garatge"],[0.12,3.44,"persiana_mitja"],[0.32,3.44,"finestra_clara"],[0.55,3.44,"finestra"],[0.74,3.44,"balco_clar"],[0.9,3.44,"persiana"]]],
+    ["context",[647,199],[604,196],"plaster_sand",[[0.54,0,"porta_blanca"],[0.82,1.08,"reixa"]]],
     ["context",[604,196],[594,276],"plaster_sand",[[0.12,1,"reixa"],[0.34,1,"finestra"],[0.67,1,"finestra"],[0.9,1,"reixa"]]]
   ],
   "extensions": [

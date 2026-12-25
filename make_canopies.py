@@ -13,72 +13,179 @@ UP=np.array([0.,0.,1.])
 
 
 def foliage(name,base,narrow=False):
-    # Generate a single twig, including petioles and folded leaves with midribs.
+    # Draw a branch in its own UV space. The fourfold raster provides
+    # antialiased edges before coverage-preserving DXT5 mip generation.
     rng=random.Random(name)
-    img=Image.new("RGBA",(512,512),(*base,0))
+    ss=4
+    img=Image.new("RGBA",(512*ss,512*ss),(*base,0))
     draw=ImageDraw.Draw(img)
-    def leaf(x,y,a,s):
+    def pt(x,y):
+        return round(x*ss),round(y*ss)
+    def color(tone):
+        return tuple(min(255,round(c*tone)) for c in base)
+    def leaf(x,y,a,s,tone):
         u,v=math.cos(a)*s,math.sin(a)*s
-        w=rng.uniform(.08,.14) if narrow else rng.uniform(.215,.312)
-        tone=rng.uniform(.76,1.25)
-        mid=[(x,y),(x+u*.48-v*.04,y+v*.48+u*.04),(x+u,y+v)]
+        w=rng.uniform(.122,.179) if narrow else rng.uniform(.194,.289)
+        bend=rng.uniform(-.082,.082)
+        def blade(k,t):
+            f=bend*4*k*(1-k)+w*t
+            return pt(x+k*u-v*f,y+k*v+u*f)
+        mid=[blade(k,0) for k in (0,.25,.5,.75,1)]
         for side in (-1,1):
-            t=tone*(.90 if side<0 else 1.08)
-            pts=[(x+u*k-v*d*side*w,y+v*k+u*d*side*w)
-                 for k,d in ((.1,.52),(.36,1),(.67,.78),(.85,.45))]
-            draw.polygon([*mid,*reversed(pts)],tuple(int(q*t) for q in base))
-        draw.line(mid,tuple(int(q*tone*1.35) for q in base),1)
+            t=tone*(.91 if side<0 else 1.07)
+            outline=[blade(k,d*side) for k,d in
+                     ((.07,.42),(.23,.82),(.45,1),(.62,.85),(.83,.46))]
+            draw.polygon([*mid,*reversed(outline)],color(t))
+            if not narrow:
+                for k in (.19,.34,.49,.64):
+                    draw.line([blade(k,0),blade(k+.16,side*.57)],color(t*1.12),2)
+        draw.line(mid,color(tone*1.23),3)
+    spine=[(256,510),(262,379),(249,248),(263,120),(256,38)]
+    draw.line([pt(*v) for v in spine],(89,73,43),4*ss)
     def twig(x,y,dx,dy):
-        draw.line((x,y,x+dx,y+dy),(97,82,45,255),3)
-        for i in range(10):
-            t=(i+1)/11
-            a=math.atan2(dy,dx)+(-1 if i%2 else 1)*rng.uniform(.50,1.29)
-            leaf(x+dx*t,y+dy*t,a,rng.uniform(31,59)*(1.12-.32*t))
-    draw.line([(256,511),(247,266),(267,52)],(86,68,35),5)
-    for k in range(12):
-        t=k/12
-        twig(250+9*t,478-359*t,(-1 if k%2 else 1)*rng.uniform(135,191)*(1-t**3),
-             -rng.uniform(85,150)*(1-t*.58))
-    twig(261,149,10,-112)
+        bend=rng.uniform(-.13,.13)
+        def loc(t):
+            c=4*bend*t*(1-t)
+            return x+dx*t-dy*c,y+dy*t+dx*c
+        draw.line([pt(*loc(i/8)) for i in range(9)],(94,79,44),2*ss)
+        pairs=6 if narrow else 5
+        for j in range(pairs):
+            k=(j+.55)/pairs
+            for sign in (-1,1):
+                t=k+rng.uniform(-.04,.04)
+                a=math.atan2(dy,dx)+sign*rng.uniform(.46,1.14)
+                leaf(*loc(t),a,rng.uniform(40,64)*(1.08-.29*t),rng.uniform(.78,1.18))
+        leaf(*loc(1),math.atan2(dy,dx),rng.uniform(33,49),1.09)
+    for k in range(15 if narrow else 13):
+        t=k/(15 if narrow else 13)
+        y=475-366*t+rng.uniform(-5,5)
+        x=np.interp(y,[q[1] for q in reversed(spine)],[q[0] for q in reversed(spine)])
+        twig(x,y,(-1 if k%2 else 1)*rng.uniform(144,193)*(1-.66*t**2),
+             -rng.uniform(85,159)*(1-t*.58))
+    twig(261,149,-5,-101)
+    # Preserve the leaf colour behind the cutout. Very low premultiplied
+    # alpha from Lanczos used to create neon specks in DXT blocks.
+    raster=np.array(img.resize((512,512),Image.Resampling.BOX))
+    raster[raster[:,:,3]<42,:3]=base
+    img=Image.fromarray(raster)
     (DIR/(name+".vtf")).write_bytes(packed(img,cutout=True))
     material(name,name,"grass",prop=True,extra=' "$alphatest" "1"\n "$alphatestreference" ".49"\n "$nocull" "1"\n "$halflambert" "1"\n')
 
 
+def smooth_quad(mesh,mat,vertices):
+    # Share positions, UVs and vertex normals across bent surfaces. StudioMDL
+    # can then index nine vertices per spray instead of splitting all 24.
+    for indices in ((0,1,2),(0,2,3)):
+        mesh.append(mat)
+        mesh.extend(vertices[i] for i in indices)
+
+
+def vertex(p,n,u,v):
+    return "0 "+" ".join(f"{f:.5f}" for f in (*p,*n,u,v))
+
+
 def spray(mesh,p,axis,r,tilt,mat):
-    # Three rows bent in two directions, root anchored at the woody branch.
     d=unit(axis)
     lateral=unit(np.cross(d,UP))
     side=lateral*math.cos(tilt)+np.cross(d,lateral)*math.sin(tilt)
     normal=unit(np.cross(side,d))
+    outward=unit(p*np.array([1.,1.,.18]) + axis*.45 + UP*r*.35)
     rows=[]
-    for f in (0,.51,1.):
-        ctr=p+axis*f+UP*r*(.65*f-.93*f*f)
-        rows.append([ctr+side*r*k+normal*(.22*r*abs(k)) for k in (-1,0,1)])
+    for i,f in enumerate((0,.51,1.)):
+        ctr=p+axis*f+UP*r*(.61*f-.96*f*f)
+        row=[]
+        for k in (-1,0,1):
+            q=ctr+side*r*k+normal*(.22*r*abs(k))
+            n=unit(outward+.53*UP+.23*d+.28*side*k-.19*UP*f)
+            row.append(vertex(q,n,(k+1)/2,i/2))
+        rows.append(row)
     for i in range(2):
         for j in range(2):
-            for ids in (((0,0),(0,1),(1,1)),((0,0),(1,1),(1,0))):
-                triangle(mat,[rows[i+a][j+b] for a,b in ids],
-                         [((j+b)/2,(i+a)/2) for a,b in ids],mesh)
+            smooth_quad(mesh,mat,[rows[i+a][j+b] for a,b in ((0,0),(0,1),(1,1),(1,0))])
 
 
-def plant(name,h,w,mat,target=None):
-    rng=random.Random(name+str(target))
-    mesh=[]
+def limb(mesh,bark,path,radii,sides=7,flute=0.):
+    """Continuous tapered wood with a transported local frame and bark UVs."""
+    ring=None
+    length=0.
+    ref=np.array([1.,0.,0.])
+    for i,(p,r) in enumerate(zip(path,radii)):
+        tangent=unit(path[min(i+1,len(path)-1)]-path[max(0,i-1)])
+        if abs(np.dot(tangent,ref))>.95:
+            ref=UP if abs(tangent[2])<.9 else np.array([0.,1.,0.])
+        ref=unit(ref-tangent*np.dot(tangent,ref))
+        right=np.cross(tangent,ref)
+        if i:
+            length+=np.linalg.norm(p-path[i-1])
+        new=[]
+        for j in range(sides+1):
+            a=math.tau*(j%sides)/sides
+            n=ref*math.cos(a)+right*math.sin(a)
+            radius=r*(1+flute*math.sin(5*a+.28*i))
+            new.append(vertex(p+radius*n,n,j/sides,length/51.))
+        if ring:
+            for j in range(sides):
+                smooth_quad(mesh,bark,[ring[j],ring[j+1],new[j+1],new[j]])
+        ring=new
+
+
+def olive_crown(mesh,rng):
+    # The Garraf panorama shows a low, thick fork, with a rounded crown rather
+    # than a single central leader. The bole and pruning are estimates.
+    bark="escorca"
+    trunk=[xyz(*p) for p in [(0,0,-.26),(0,0,.03),(-.048,.019,.24),
+                              (-.099,.044,.55),(-.04,.082,.92),(-.078,.07,1.14)]]
+    limb(mesh,bark,trunk,SU*np.array([.274,.231,.197,.153,.177,.192]),14,.11)
+    for k in range(5):
+        a=k*math.tau/5+.14
+        tip=xyz(.34*math.cos(a),.34*math.sin(a),-.061)
+        limb(mesh,bark,[trunk[2],.54*tip+.24*trunk[2],tip],[.098*SU,.064*SU,.018*SU],6)
+    for i in range(5):
+        a=i*math.tau/5+.35+rng.uniform(-.14,.14)
+        radial=xyz(math.cos(a),math.sin(a),0)
+        across=xyz(-math.sin(a),math.cos(a),0)
+        base=trunk[-1]-UP*SU*rng.uniform(.012,.156)
+        shoulder=base+radial*rng.uniform(.26,.43)+UP*SU*.47
+        bend=shoulder+radial*.27+across*rng.uniform(-.19,.19)+UP*SU*.34
+        hub=bend+radial*.23+UP*SU*rng.uniform(.39,.75)
+        limb(mesh,bark,[base,shoulder,bend,hub],SU*np.array([.108,.087,.073,.059]),8,.067)
+        for j in range(4):
+            # Low peripheral branches curl up into the sphere while two
+            # shorter, more upright forks fill the upper and inner crown.
+            rise=(.22,.84,1.51,2.31)[j]+rng.uniform(-.15,.15)
+            reach=(1.03,1.27,.92,.19)[j]+rng.uniform(-.17,.17)
+            end=hub+radial*reach+across*(-1)**j*rng.uniform(.27,.96)+UP*SU*rise
+            elbow=.52*hub+.48*end+radial*.19-UP*SU*.08
+            limb(mesh,bark,[hub,elbow,end],SU*np.array([.047,.031,.013]),6)
+            for k in (-1,0,1):
+                tip=end
+                if k:
+                    tip=.69*end+.31*elbow+across*k*.49+UP*SU*rng.uniform(-.22,.28)
+                    limb(mesh,bark,[elbow,tip],[.83,.24],5)
+                for m in range(7):
+                    az=a+k*1.03+m*2.399+rng.uniform(-.35,.35)
+                    length=rng.uniform(.77,1.19)
+                    rise=(.49 if j==3 else .07)+rng.uniform(-.79,.73)
+                    axis=xyz(math.cos(az)*length,math.sin(az)*length,rise)
+                    spray(mesh,tip,axis,SU*length*.53,rng.uniform(-1.5,1.5),"brot_plata")
+
+
+def park_crown(mesh,name,h,w,mat,rng):
     column=name=="pollancre"
-    olive=name=="olivera_placa"
-    bark="tree_bark" if name in ("platan","lledoner","olivera_placa") else "escorca"
-    z0=1.05 if olive else min(2.46,h*.39)
+    bark="tree_bark" if name in ("platan","lledoner") else "escorca"
+    z0=min(2.46,h*.39)
     root=xyz(0,0,-.32)
     stem=xyz(rng.uniform(-.11,.11),.04,z0)
     size=SU*min(.205,h*.0205)
     collar=xyz(0,0,.111)
-    branch(root,collar,size*1.49,size,mesh,bark)
-    branch(collar,stem,size,size*.74,mesh,bark)
+    offset=xyz(rng.uniform(-.062,.062),rng.uniform(-.055,.055),0)
+    limb(mesh,bark,[root,collar,.47*stem+offset,stem],
+         [size*1.49,size,size*.86,size*.74],10,.045)
     for k in range(5):
         a=k*1.27
         branch(collar,xyz(.27*math.cos(a),.27*math.sin(a),-.066),size*.47,.42,mesh,bark)
     top=xyz(.06,.03,h*.91)
-    branch(stem,top,size*.68,.56,mesh,bark)
+    limb(mesh,bark,[stem,top],[size*.75,.56])
     for i in range(17):
         t=(i+.3)/17
         a=i*2.399+rng.uniform(-.23,.23)
@@ -89,12 +196,11 @@ def plant(name,h,w,mat,target=None):
         altitude=z0+(h-z0)*(.21+.63*t)+rng.uniform(-.24,.21)
         end=radial*radius+xyz(0,0,altitude)
         elbow=joint*.62+end*.38+across*rng.uniform(-.23,.23)
-        branch(joint,elbow,size*(.47-.21*t),1.27,mesh,bark)
-        branch(elbow,end,1.27,.55,mesh,bark)
+        limb(mesh,bark,[joint,elbow,end],[size*(.52-.26*t),1.27,.55])
         for k in (-1,0,1):
             foot=end if k==0 else .44*elbow+.56*end
             tip=end+across*k*radius*.42+xyz(0,0,rng.uniform(-.31,.33))
-            branch(foot,tip,.72,.24,mesh,bark)
+            limb(mesh,bark,[foot,tip],[.72,.24])
             for m in range(7):
                 b=a+k*.72+rng.uniform(-1.92,1.92)
                 length=min(1.47,w*.54)*rng.uniform(.58,1.06)
@@ -102,13 +208,34 @@ def plant(name,h,w,mat,target=None):
                          length*rng.uniform(-.69 if not column else -.16,.89 if not column else 1.52))
                 if m==0:
                     axis=xyz(-.22*radius*math.cos(a),-.22*radius*math.sin(a),length*.82)
-                spray(mesh,tip,axis,SU*length*.49,rng.uniform(-1.43,1.43),
-                      "brot_fosc" if rng.random()<.23 and not olive else mat)
+                spray(mesh,tip,axis,SU*length*.445,rng.uniform(-1.43,1.43),
+                      "brot_fosc" if rng.random()<.23 else mat)
+
+
+def plant(name,h,w,mat,target=None):
+    rng=random.Random(name+str(target))
+    mesh=[]
+    if name=="olivera_placa":
+        olive_crown(mesh,rng)
+    else:
+        park_crown(mesh,name,h,w,mat,rng)
     # Normalize SMD in local axes. LiDAR samples determine the top of 14 crowns.
     indices=[i for i,v in enumerate(mesh) if v.startswith("0 ")]
     scale=(target or h)*SU/max(float(mesh[i].split()[3]) for i in indices)
     for i in indices:
         x,y,z,nx,ny,nz,u,v=map(float,mesh[i].split()[1:])
+        # The west wall of the Porxo is 1.846 m from the tree centre in
+        # the direction of local +X (yaw 8.47). Keep wood and leaves clear.
+        if name=="platan" and not target and z>0:
+            # Clearance of the crown above the high pavement on the uphill side.
+            t=min(1.,z*scale/(h*SU))
+            z*=1+.76*(1-t)
+            nz/=1.76-1.52*t
+        if name=="olivera_placa" and x>0:
+            limit=1.55*SU
+            ratio=math.tanh(x/limit)
+            x=limit*ratio
+            nx/=1-ratio*ratio
         norm=unit(np.array([nx,ny,nz/scale]))
         mesh[i]="0 "+" ".join(f"{n:.5f}" for n in (x,y,z*scale,*norm,u,v))
     save(crown_name(name,target) if target else name,mesh,"wood")
@@ -228,9 +355,9 @@ def undergrowth():
 
 
 if __name__=="__main__":
-    foliage("brot_parc",(85,108,49))
+    foliage("brot_parc",(78,99,48))
     foliage("brot_fosc",(55,81,39))
-    foliage("brot_plata",(95,110,71),True)
+    foliage("brot_plata",(93,108,78),True)
     blade_material()
     for args in (("lledoner",8.2,3.35,"brot_parc"),("ombra_garraf",7.5,3.09,"brot_fosc"),
                  ("platan",6.2,2.55,"brot_parc"),("pollancre",12.3,1.78,"brot_parc"),

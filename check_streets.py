@@ -1,10 +1,12 @@
 """Check the regenerated street scene, packed resources and Sandbox trace log."""
 import argparse
+import io
 import itertools
 import json
 import math
 import re
 import struct
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -37,10 +39,10 @@ def check_textures():
     patches = " ".join(record[0] for record in json.loads((ROOT / "park-wear.json").read_text()))
     groups = {
         2048: "grass grass_dry relleu saulo masonry",
-        1024: ("asphalt tree_bark escorca llisto court coping vial llosa walk terrace "
+        1024: ("maons paredat maons_n paredat_n asphalt tree_bark escorca llisto court coping vial llosa walk terrace "
                "gespa_n pedra_n sorra_n ciment_n asfalt_n escocell " + patches),
         128: "brins",
-        512: "brot_fosc brot_parc brot_plata",
+        512: "llamborda franja vorera carril ratlla lama terra_jardi brot_fosc brot_parc brot_plata",
     }
     for size, names in groups.items():
         for name in names.split():
@@ -101,7 +103,7 @@ def check_scene():
                 assert floor == "grass", (name,p,floor)
             if survey.perimeter.contains(Point(p)):
                 assert floor not in ("llosa", "asphalt"), (name,p,floor)
-    assert len(axes) == 15
+    assert len(axes) == 18
     gap = min(a.distance(b) for a,b in itertools.combinations(axes,2))
     assert gap > .08, gap
     furniture = json.loads((ROOT / "park-props.json").read_text(encoding="utf-8-sig"))["features"]
@@ -115,7 +117,7 @@ def check_scene():
         assert next(mat for poly,mat in zones if poly.covers(Point(p))) == name
         assert f'"material" "santa_oliva/{name}"' in vmf
     seats = [f for f in furniture if f["kind"] == "bench"]
-    assert len(seats) == 11
+    assert len(seats) == 14
     for item in seats:
         expected = survey.pixel(item["center"])
         yaw, = [angle for name, pos, angle in props
@@ -137,8 +139,11 @@ def check_scene():
     for name in ("finestral_porxo","barana_escala","arc_descarrega","porta_capella",
                  "armari_escala","fita_porxo","fanal_placeta","arbrat_placeta"):
         assert counts[name] == 1, name
-    assert counts["test_porxo"] == 2 and counts["registre"] == 3
-    assert counts["arc_valles"] == 3
+    assert counts["test_porxo"] == 2 and counts["registre"] == 6
+    for name,n in (("aparcabicis",3),("passama_west",1),("passama_east",1),("fanal_nord",2),
+                   ("senyal_doble",1),("fita_turisme",2),("gelosia_pergola",36),("heura_penjant",5)):
+        assert counts[name] == n, (name, counts[name])
+    assert counts["arc_valles"] == 3 and counts["ull_de_bou"] == 2
     assert sum(counts[model] for model in counts if re.search(r"_h[0-9]+$", model)) == 14
     print(f"{len(props)} instancias, {len(counts)} modelos en la escena, {len(trees)} árboles")
     print(f"{len(clearance)} bancos, distancia mínima de su eje al tronco {min(clearance):.2f} m")
@@ -149,19 +154,31 @@ def check_scene():
 def check_build(log):
     assets = ROOT / "assets"
     files = [p.relative_to(assets).as_posix() for p in assets.rglob("*") if p.is_file()]
-    version = verify_bsp(ROOT / "ttt_santa_oliva.bsp", files)
+    bsp = ROOT / "ttt_santa_oliva.bsp"
+    version = verify_bsp(bsp, files)
+    # A stale VTF or MDL can have the right name and still pass the load test.
+    with bsp.open("rb") as stream:
+        header=stream.read(1036)
+        assert all(struct.unpack_from("<I",header,12+16*i)[0] for i in (8,53)), "Falta LDR o HDR"
+        offset,length=struct.unpack_from("<II",header,8+16*40)
+        stream.seek(offset)
+        with zipfile.ZipFile(io.BytesIO(stream.read(length))) as pack:
+            names={key.replace("\\","/").lower():key for key in pack.namelist()}
+            for name in files:
+                assert pack.read(names[name.lower()])==(assets/name).read_bytes(), name
+    print(f"Iluminación LDR y HDR, {len(files)} archivos idénticos a los de assets")
     data = log.read_text(encoding="utf-8-sig")
     assert "[ERROR]" not in data and "SANTA_PORTAL fraction=1.0000 startsolid=false" in data
-    feet = re.search(r"SANTA_FEET count=60 min_mm=([-\d.]+) max_mm=([-\d.]+)", data)
+    feet = re.search(r"SANTA_FEET count=72 min_mm=([-\d.]+) max_mm=([-\d.]+)", data)
     assert feet and -18 <= float(feet[1]) <= float(feet[2]) <= 6, "Apoyos de banco"
     assert "SANTA_FOOT " not in data
-    print(f"60 apoyos de banco, entre {feet[1]} y {feet[2]} mm respecto al suelo del BSP")
+    print(f"72 apoyos de banco, entre {feet[1]} y {feet[2]} mm respecto al suelo del BSP")
     boards = re.findall(r"SANTA_MESH models/santa_oliva/clos_\w+.mdl triangles=(\d+)", data)
     assert len(boards) == 11 and sum(map(int, boards)) < 25000
     for label in ("porxo_up", "porxo_down", "jocs_nord", "jocs_centre", "jocs_est"):
         assert f"SANTA_ROUTE {label} OK " in data
     for target in ("FENCE", "BARRIER mirador", "BARRIER valles", "BARRIER limit_w",
-                   "BARRIER limit_n", "BARRIER limit_s"):
+                   "BARRIER limit_n", "BARRIER limit_nord_pas", "BARRIER limit_s"):
         hit = re.search("SANTA_" + target + r" fraction=([\d.]+) startsolid=false", data)
         assert hit and 0 < float(hit[1]) < 1, target
     for label, ext in (("MATERIAL", ".vmt"), ("MODELS", ".mdl")):
@@ -171,7 +188,7 @@ def check_build(log):
         mesh = re.search(rf"SANTA_MESH models/santa_oliva/{tree}\.mdl triangles=(\d+)", data)
         assert mesh and int(mesh[1]) >= 4000, tree
     assert "SANTA_CAPTURE_DONE 15" in data and len(list(log.parent.glob("*.jpg"))) == 15
-    print(f"BSP v{version}, {len(files)} recursos, portal, 6 barreras y 15 vistas verificados")
+    print(f"BSP v{version}, {len(files)} recursos, portal, 7 barreras y 15 vistas verificados")
 
 
 if __name__ == "__main__":

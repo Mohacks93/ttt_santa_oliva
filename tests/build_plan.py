@@ -20,10 +20,10 @@ def render():
     def screen_angle(yaw):
         return -yaw + math.degrees(math.atan2(d,a))
     vmf = (ROOT/"ttt_santa_oliva.vmf").read_text(encoding="utf-8-sig")
-    parts = ['<svg viewBox="252 71 393 528" id="park" role="img" aria-label="Plano del parque y sentido de los quince bancos" xmlns="http://www.w3.org/2000/svg">']
+    parts = ['<svg viewBox="252 71 393 528" id="park" role="img" aria-label="Plano del parque, ampliación del paso norte y sentido de los dieciocho bancos" xmlns="http://www.w3.org/2000/svg">']
     parts.append('<rect x="252" y="71" width="393" height="528" rx="14" fill="#efebde"/>')
     palette = dict(road_axis="#d5d3c8",gravel="#e2c9a1",grass="#aaba80",court="#fcf9eb",footpath="#fcf9eb",
-                   low_wall="#957956",stairs="#e9dcc6",pergola="#a18564",terrace="#d7baa5",
+                   low_wall="#957956",stairs="#e9dcc6",terrace="#d7baa5",pergola="#a18564",
                    portal_paving="#957956",brick_paving="#b76d52",retaining_wall="#947454",fence="#775131")
     order = list(palette)
     for item in sorted(survey.park,key=lambda f:order.index(f["kind"])):
@@ -39,6 +39,13 @@ def render():
                 parts.append(f'<polyline points="{coords}" stroke="{color}" stroke-width="{width}" fill="none"/>')
             else:
                 parts.append(f'<polygon points="{coords}" fill="{color}"/>')
+    def projected(points):
+        return " ".join(f"{u:.2f},{v:.2f}" for u,v in (project(x,y) for x,y in points))
+    for zone, mat in survey.zone_list():
+        if mat == "carril":
+            parts.append(f'<polygon points="{projected(zone.exterior.coords)}" fill="#bf6959" stroke="#fffdf9" stroke-width="1"/>')
+    wall = [node[0] for node in survey.surface.profiles["north"]]
+    parts.append(f'<polyline points="{projected(wall)}" fill="none" stroke="#947454" stroke-width="2"/>')
     benches = []
     trees = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa arbrat_placeta".split()
     for block in vmf.split("entity\n{")[1:]:
@@ -50,11 +57,19 @@ def render():
         px,py = project(x,y)
         if model.split("_h")[0] in trees:
             parts.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="6" fill="#50713e" opacity=".63"/>')
+        elif model in ("llorer_jardi", "gerani_vermell", "gerani_rosat"):
+            fill = "#50713e" if model == "llorer_jardi" else "#ac4e44"
+            parts.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="2.1" fill="{fill}"/>')
         if model=="banc_llistons":
             theta = screen_angle(float(data["angles"].split()[1]))
             benches.append(f'<path class="seat" transform="translate({px:.2f} {py:.2f}) rotate({theta:.2f})" d="M-5 -2H5V2H-5Z M-3 3H3L0 8Z" fill="#522b1f" stroke="#fff8e4" stroke-width=".7"/>')
-    assert len(benches)==15
+    assert len(benches)==18
     parts.extend(benches)
+    # Show the actual change of player boundary, independently of the survey.
+    extra = survey.player_boundary.difference(survey.perimeter)
+    assert extra.geom_type == "Polygon" and not extra.interiors
+    coords = projected(extra.exterior.coords)
+    parts.append(f'<polygon id="pas" points="{coords}" fill="#f3b73c" stroke="#86370e" stroke-width="2"/>')
     parts.append('<g fill="#4a5640" font-family="system-ui,sans-serif" font-size="13" font-weight="600">')
     parts.extend(['<text x="298" y="170">C. Vallès</text>','<text x="360" y="542">C. del Garraf</text>',
                   '<text x="490" y="478">Porxo</text>','<text x="371" y="454">Pista</text>',

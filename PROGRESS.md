@@ -1,8 +1,20 @@
 # Estado de Santa Oliva
 
+## R7 · Paso de Vallès, lateral del Porxo y fachadas
+
+[Antes y después](Comparar.html) · [Mediciones y referencias](ACCESOS.md) · [Pruebas de R6](capturas/base-r6/prueba-motor.txt) · [Pruebas de R7](capturas/revision-accesos/prueba-motor.txt)
+
+- Se amplió la zona de paso ante el muro norte. La separación mínima en planta entre el remate de piedra y la barrera aumenta de 0,916 a 2,721 m. El centro del trazo verde sigue disponible como referencia. Las siete pruebas del giro pasan en R7, incluidas las cinco que se bloqueaban en R6.
+- Se reconstruyeron la jardinera y su olivo, el carril, el encuentro de pavimentos, la pérgola y los pasamanos. Se ajustaron ventanas, persianas y balcones y se vincularon 29 frentes a sus parcelas. La terraza y Vallès incorporan tres bancos. La escena usa 820 instancias de 95 modelos distintos, incluidos 84 árboles.
+- En Sandbox se verificaron 22 recorridos de colisión, el paso del portal, siete barreras, 72 apoyos de 18 bancos y 13 cotas. La diferencia máxima de las cotas del BSP respecto a la malla fue de 2 mm. Las patas de los bancos quedan entre −12,76 y 3,16 mm respecto al suelo. Los controles de galería comprueban las 30 vistas emparejadas a 1280 × 720 y los inventarios.
+- El BSP v20 pesa 92.886.640 bytes e incorpora iluminación LDR y HDR. Los 615 archivos empotrados del proyecto coinciden byte a byte con los de `assets`. El juego cargó los 110 materiales y 101 modelos de la biblioteca sin errores. Se verificaron los niveles de detalle de 42 texturas.
+- Al unir triángulos adyacentes que forman polígonos convexos en un mismo plano, el BSP final usa 56.554 de 65.536 planos de Source. Quedan 8.982 disponibles. El compilador advierte de ocupación elevada, de la falta de `mount.cfg` y `lights.rad` en la configuración de prueba y de subdivisiones de área nula durante las dos pasadas de luz. La compilación terminó sin fugas.
+- La primera instancia de captura final se cerró con el código −1073741819 antes de generar la serie. Las dos ejecuciones posteriores del mismo archivo completaron las 15 vistas cada una y produjeron registros de prueba idénticos. No se ha aislado la causa del cierre inicial.
+- Copia instalada en `garrysmod/maps/ttt_santa_oliva_r7.bsp`, con las anteriores intactas. SHA-256 del archivo instalado y del BSP del repositorio `014cb83101c5500e959969a2ae637b236bc5548093474f3da47dfe3f990bfd74`.
+
 ## R6 · Recintos infantiles, bancos y vegetación
 
-[Ver los cambios con quince cámaras](Comparar.html) · [Plano de los bancos](Comparar.html#07-prat) · [Fuentes y límites de la reconstrucción](PARC.md) · [Registro de Sandbox](capturas/revision-parc/prueba-motor.txt)
+[Ver los cambios con quince cámaras](CompararR6.html) · [Plano de los bancos](CompararR6.html#07-prat) · [Fuentes y límites de la reconstrucción](PARC.md) · [Registro de Sandbox](capturas/revision-parc/prueba-motor.txt)
 
 - Las referencias más recientes localizadas a pie de calle son de marzo de 2025 en Vallès y junio de 2024 en Garraf. El material municipal de 2026 permite contrastar el entorno durante las fiestas. Sigue pendiente verificar la posición exacta del equipamiento desde dentro del parque.
 - Se reconstruyeron los dos recintos con once tramos de valla ajustados al terreno, tres entradas, columpios, caseta con presas de escalada, red, puente y dos balancines. Se corrigió el choque de la caseta con el recorrido de entrada y se separaron las huellas de uso bajo los asientos. Los juegos son estáticos.

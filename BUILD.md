@@ -38,17 +38,21 @@ $santaPython = '.venv/Scripts/python.exe'
 & $santaPython make_scans.py
 & $santaPython make_canopies.py
 & $santaPython make_playground.py
+& $santaPython make_facades.py
+& $santaPython make_senyals.py
+& $santaPython make_jardineria.py
+& $santaPython make_accesos.py
 & $santaPython generate_map.py --catastro geodatos/catastro_lidar.json
 & $santaPython compile_map.py ttt_santa_oliva.vmf --pack assets
 ```
 
-Ejecuta los generadores en el orden indicado. Los tres últimos sustituyen materiales y modelos de las revisiones anteriores. El script de escaneos comprueba cada SHA-256 de `scans.json` y guarda los originales en `.scans/`. Admite `--cache RUTA` para reutilizar una descarga. Para recompilar el VMF con los recursos de `assets/` puedes omitir toda la regeneración. La compresión de las texturas se probó con Pillow 13.
+Ejecuta los generadores en el orden indicado. Los últimos pasos sustituyen materiales y mallas de las revisiones anteriores. El último genera el ladrillo, la piedra del Porxo, el carril y los adoquines. Mantén su escala UV en generate_map.py. El script de escaneos comprueba cada SHA-256 de `scans.json` y guarda los originales en `.scans/`. Admite `--cache RUTA` para reutilizar una descarga. Para recompilar el VMF con los recursos de `assets/` puedes omitir toda la regeneración. La compresión de las texturas se probó con Pillow 13.
 
 El cruce de alturas LiDAR requiere las rejillas y los controles publicados en `geodatos/`. Consulta su [guía de procedencia y regeneración](geodatos/README.md) para reconstruirlos. Conserva los archivos catastrales originales en la caché de generación según su licencia.
 
 ## Verificación
 
-Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-parc` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
+Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-accesos` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
 
 ```powershell
 ./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod'
@@ -58,8 +62,8 @@ Para comprobar el perfil de las dos escaleras del parque, la cobertura de la mal
 
 ```powershell
 & $santaPython check_canopies.py
-& $santaPython check_levels.py --log capturas/revision-parc/prueba-motor.txt
-& $santaPython check_streets.py --log capturas/revision-parc/prueba-motor.txt
+& $santaPython check_levels.py --log capturas/revision-accesos/prueba-motor.txt
+& $santaPython check_streets.py --log capturas/revision-accesos/prueba-motor.txt
 & $santaPython tests/build_plan.py
 & $santaPython tests/check_gallery.py
 ```
@@ -73,10 +77,10 @@ Sin argumento, `check_streets.py` analiza el VMF, las posiciones y los archivos 
 
 Consulta [PROGRESS.md](PROGRESS.md) para las pruebas de esta compilación y [COMPARATIVAS.md](COMPARATIVAS.md) para las vistas en motor y sus referencias. El paquete de instalación solo requiere el BSP.
 
-### Serie de control de la R5
+### Serie de control de la R6
 
-La opción `-BaseR5` selecciona el inventario de R5 y las mismas cámaras que R6. Indica el BSP histórico del commit `02ae104` con `-Bsp`. Las capturas van a `capturas/base-r5`. El ensayo de R6 añade tres trazados con volumen de jugador en los accesos infantiles.
+La opción `-BaseR6` selecciona el inventario de R6 y las mismas cámaras que R7. Indica el BSP histórico del commit `e10e313` con `-Bsp`. Las capturas van a `capturas/base-r6`. Ambas series comprueban los mismos siete tramos del paso norte. El comparador comprueba los cinco bloqueos originales y el paso libre en R7. El control de barrera exterior adicional solo se aplica a la R7.
 
 ```powershell
-./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR5 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r5.bsp'
+./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR6 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r6.bsp'
 ```

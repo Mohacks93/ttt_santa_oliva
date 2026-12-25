@@ -1,5 +1,12 @@
 # Fuentes de Santa Oliva
 
+## Referencias de la R7
+
+- Las dos capturas de GMod facilitadas por el jugador identifican el estrechamiento de Vallès y el terreno bajo el olivo. La primera orienta la corrección del límite en [el GeoJSON del mapa](geodatos/perimeter.geojson).
+- Se consultaron las panorámicas de [la curva de Vallès](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5476942,1.8940365&heading=151&pitch=-5&fov=90) y [el arranque del paseo](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5477452,1.8941389&heading=186&pitch=-6&fov=90), fechadas en marzo de 2025, para ubicar la pintura, los bancos, el murete y los óculos.
+- Se contrastó el jardín de la capilla desde [Garraf](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470243,1.893928&heading=39&pitch=7&fov=90) y [la entrada de Santa Oliva](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470569,1.8940626&heading=311&pitch=7&fov=95), ambas de junio de 2024. [Alcance de las estimaciones](ACCESOS.md).
+- Las mallas y texturas nuevas se crean con `make_accesos.py`, `make_canopies.py`, `make_facades.py`, `make_jardineria.py` y `make_senyals.py`. Se reutilizan también los materiales y normales del inventario de escaneos [scans.json](scans.json). Los gráficos de las señales se dibujan mediante geometría y color. No se incluyen imágenes de Street View en el juego.
+
 ## Alcance e inspección del lugar
 
 - Las tres capturas del encargo corresponden al Parc del Porxo de Santa Oliva, en Olesa de Montserrat. La primera aporta el trazo verde que delimita el área explorable. La segunda permite identificar los bordes de los parterres y los recorridos. La tercera orienta las calles exteriores y el paisaje. Las capturas son referencias visuales y quedan fuera de los materiales del mapa. [Localización en Google Maps](https://www.google.com/maps/search/?api=1&query=Parc+del+Porxo+de+Santa+Oliva+Olesa+de+Montserrat) · [Condiciones de uso de Google para Maps y Street View](https://about.google/brand-resource-center/products-and-services/geo-guidelines/)
