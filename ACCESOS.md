@@ -1,6 +1,6 @@
 # R7 · Vallès, la terraza y el lateral del Porxo
 
-[Ver los cambios desde 15 cámaras](Comparar.html) · [Registro de R6](capturas/base-r6/prueba-motor.txt) · [Registro de R7](capturas/revision-accesos/prueba-motor.txt)
+[Ver los cambios desde 15 cámaras](CompararR7.html) · [Registro de R6](capturas/base-r6/prueba-motor.txt) · [Registro de R7](capturas/revision-accesos/prueba-motor.txt)
 
 ## La curva que obligaba a ir pegado al muro
 
@@ -28,11 +28,11 @@ En una partida local de Sandbox, `util.TraceHull` avanza en intervalos de hasta 
 | Paso interior, `nord_interior` | Bloqueado | Libre |
 | Cruce en ambos sentidos, `nord_valles` y `nord_terrassa` | Ambos fuera de la barrera anterior | Ambos libres dentro del área jugable |
 
-Los dos cruces que antes daban resultado positivo estaban al otro lado de la barrera. Por eso se prueban también la entrada, la salida y el giro. La prueba `limit_nord_pas` sale en dirección al exterior y debe chocar con el límite nuevo. [Comparación del giro](Comparar.html#04-nord) · [Vista transversal](Comparar.html#05-pas)
+Los dos cruces que antes daban resultado positivo estaban al otro lado de la barrera. Por eso se prueban también la entrada, la salida y el giro. La prueba `limit_nord_pas` sale en dirección al exterior y debe chocar con el límite nuevo. [Comparación del giro](CompararR7.html#04-nord) · [Vista transversal](CompararR7.html#05-pas)
 
 ## El árbol y la esquina del Porxo
 
-La segunda captura se corresponde con la [vista elevada del lateral](Comparar.html#01-lateral). En las panorámicas de junio de 2024 se distingue la jardinera que había quedado sin representar, con un muro sobre Garraf y un fondo de arbustos bajo el olivo. La forma de la copa, los troncos y el remate junto al acceso se contrastaron desde [Garraf](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470243,1.893928&heading=39&pitch=7&fov=90) y [la entrada de la capilla](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470569,1.8940626&heading=311&pitch=7&fov=95).
+La segunda captura se corresponde con la [vista elevada del lateral](CompararR7.html#01-lateral). En las panorámicas de junio de 2024 se distingue la jardinera que había quedado sin representar, con un muro sobre Garraf y un fondo de arbustos bajo el olivo. La forma de la copa, los troncos y el remate junto al acceso se contrastaron desde [Garraf](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470243,1.893928&heading=39&pitch=7&fov=90) y [la entrada de la capilla](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5470569,1.8940626&heading=311&pitch=7&fov=95).
 
 - La jardinera tiene cuerpo de mampostería, tapa de piedra y tierra independiente de la acera. El olivo nace sobre la tierra, con varios troncos, brotes plateados y la copa recortada del lado de la capilla. Se desactivó la sombra opaca del modelo que ennegrecía el pavimento en la R6.
 - El borde lleva masas de flores y vegetación colgante. Los colores y el porte se inspiran en las vistas de calle. Las variedades botánicas y la distribución de cada grupo son interpretaciones.
@@ -41,7 +41,7 @@ La segunda captura se corresponde con la [vista elevada del lateral](Comparar.ht
 
 ## Fachadas y vegetación
 
-Se revisaron las carpinterías, persianas, portones, barandillas y arcos en las [casas de Santa Oliva](Comparar.html#10-santa), [Creu Reial](Comparar.html#11-creu) y [Vallès](Comparar.html#12-arcades). Las huellas proceden de Catastro y las alturas se apoyan en el LiDAR disponible. Tres frentes adicionales en el acceso norte incluyen los dos óculos altos. La proporción de las hojas de ventana, el estado de cada persiana y los interiores tras el vidrio siguen siendo aproximaciones.
+Se revisaron las carpinterías, persianas, portones, barandillas y arcos en las [casas de Santa Oliva](CompararR7.html#10-santa), [Creu Reial](CompararR7.html#11-creu) y [Vallès](CompararR7.html#12-arcades). Las huellas proceden de Catastro y las alturas se apoyan en el LiDAR disponible. Tres frentes adicionales en el acceso norte incluyen los dos óculos altos. La proporción de las hojas de ventana, el estado de cada persiana y los interiores tras el vidrio siguen siendo aproximaciones.
 
 La [vista del parque desde Vallès](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5474991,1.8937935&heading=47&pitch=-5&fov=95) orienta la posición de la vegetación baja del talud. El modelo usa troncos, ramas y brotes con volumen. Las hojas y flores pequeñas se dibujan mediante materiales recortados sobre superficies curvas. Las alturas de referencia de catorce copas se verifican en [el control LiDAR](check_canopies.py).
 

@@ -1,5 +1,11 @@
 # Trabajo pendiente
 
+## Observaciones de la R8
+
+- [Garraf](Comparar.html#01-garraf) y [cruce norte](Comparar.html#04-nord). Medir el borde de la calzada, los radios de giro, la anchura del paso peatonal rojo y la pendiente hacia las casas. Contrastar el cambio de pavimento junto al portal con una vista reciente a ras de suelo.
+- [Escalera suroeste](Comparar.html#02-escala). Comprobar con una medición en la esquina los cuatro peldaños inferiores y los once superiores del modelo. Contrastar el remate lateral, la anchura del rellano, la inclinación del árbol y la separación de las pilonas.
+- [Recinto de juegos](Comparar.html#03-jocs). Verificar desde dentro la posición de las entradas exteriores, el ancho de las losas y la continuidad del césped. Probar también el cruce en diagonal corriendo y en ambos sentidos con otros jugadores.
+
 ## Observaciones de la R7
 
 - Contrastar con medidas de campo la cota de la jardinera, la escuadra del remate norte, los anchos de acera y la pendiente de acceso. La comprobación de los 2,72 m se refiere a la distancia entre elementos del mapa.
@@ -8,7 +14,7 @@
 
 ## Observaciones de la R6
 
-- Revisar las dos zonas infantiles con fotos tomadas desde dentro del parque en 2026. Confirmar la forma de los juegos, el dibujo de las placas, la posición de las puertas y la altura de los bancos. La entrada norte se ha ampliado para el jugador.
+- Revisar el mobiliario del recinto infantil con fotos tomadas desde dentro del parque en 2026. Confirmar la forma de los juegos, el dibujo de las placas, la posición de las puertas y la altura de los bancos. La entrada norte se ha ampliado para el jugador.
 - Contrastar las manchas de desgaste bajo los juegos. Las dos huellas del columpio se han estimado. Afinar el cambio entre tierra, césped y el paso de losas, así como la forma de cada copa en particular.
 - Medir el rendimiento de las ramas y del follaje desde la terraza en equipos distintos. Comprobar la sombra de los troncos y el brillo de la pista.
 

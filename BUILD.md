@@ -10,7 +10,7 @@ El BSP incluye los materiales y los modelos propios del arbolado, las fachadas, 
 
 ## Compilar el VMF incluido
 
-Desde esta carpeta, en PowerShell con Python 3 y Garry’s Mod instalados, ejecuta:
+Desde esta carpeta, en PowerShell con Python 3 y Garry’s Mod instalados, ejecuta el comando siguiente.
 
 ```powershell
 python compile_map.py ttt_santa_oliva.vmf --pack assets
@@ -42,33 +42,47 @@ $santaPython = '.venv/Scripts/python.exe'
 & $santaPython make_senyals.py
 & $santaPython make_jardineria.py
 & $santaPython make_accesos.py
+& $santaPython make_viales.py
+& $santaPython escalera_sw.py
 & $santaPython generate_map.py --catastro geodatos/catastro_lidar.json
 & $santaPython compile_map.py ttt_santa_oliva.vmf --pack assets
 ```
 
-Ejecuta los generadores en el orden indicado. Los últimos pasos sustituyen materiales y mallas de las revisiones anteriores. El último genera el ladrillo, la piedra del Porxo, el carril y los adoquines. Mantén su escala UV en generate_map.py. El script de escaneos comprueba cada SHA-256 de `scans.json` y guarda los originales en `.scans/`. Admite `--cache RUTA` para reutilizar una descarga. Para recompilar el VMF con los recursos de `assets/` puedes omitir toda la regeneración. La compresión de las texturas se probó con Pillow 13.
+Los últimos pasos sustituyen materiales y mallas de revisiones anteriores. Ejecuta `make_viales.py` y `escalera_sw.py` después de `make_streets.py` y de los demás generadores de materiales. El primero prepara los acabados, las señales y el mobiliario del viario y el segundo crea los peldaños de granito, el álamo, las pilonas y la tapa de registro. Si cambias la escalera en `park-levels.json`, vuelve a ejecutar `escalera_sw.py` antes de generar el VMF para que coincidan las losas visibles y la superficie de paso. Para cambiar el trazado de Garraf o el cruce norte, edita `viales.py` y regenera el VMF. Mantén la escala UV de los materiales en `generate_map.py`.
+
+El script de escaneos comprueba cada SHA-256 de `scans.json` y guarda los originales en `.scans/`. Admite `--cache RUTA` para reutilizar una descarga. Para recompilar el VMF con los recursos de `assets/` puedes omitir toda la regeneración. La compresión de las texturas se probó con Pillow 13.
 
 El cruce de alturas LiDAR requiere las rejillas y los controles publicados en `geodatos/`. Consulta su [guía de procedencia y regeneración](geodatos/README.md) para reconstruirlos. Conserva los archivos catastrales originales en la caché de generación según su licencia.
 
 ## Verificación
 
-Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-accesos` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
+Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-viales` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
 
 ```powershell
 ./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod'
 ```
 
+### Serie de control de la R7
+
+Para repetir la comparación usa el BSP de R7 guardado antes de la actualización. `-BaseR7` requiere indicar `-Bsp` y selecciona `tests/capture_base_r7.lua`, con el inventario histórico y las cámaras de R8. Las quince vistas de control se guardan en `capturas/base-r7/`. La carpeta `capturas/revision-accesos/` conserva los encuadres de la galería [R6 y R7](CompararR7.html). Si la serie de control ya está disponible y las cámaras siguen iguales, puedes reutilizarla.
+
+```powershell
+./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR7 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r7.bsp'
+```
+
+### Geometría y galería
+
 Para comprobar el perfil de las dos escaleras del parque, la cobertura de la malla y la concordancia con las cotas guardadas en la última prueba de GMod, ejecuta los siguientes comandos. Si se ha modificado la geometría, usa un registro nuevo o prescinde del argumento `--log` para comprobar solo la malla.
 
 ```powershell
 & $santaPython check_canopies.py
-& $santaPython check_levels.py --log capturas/revision-accesos/prueba-motor.txt
-& $santaPython check_streets.py --log capturas/revision-accesos/prueba-motor.txt
+& $santaPython check_levels.py --log capturas/revision-viales/prueba-motor.txt
+& $santaPython check_streets.py --log capturas/revision-viales/prueba-motor.txt
 & $santaPython tests/build_plan.py
 & $santaPython tests/check_gallery.py
 ```
 
-El script `tests/build_plan.py` proyecta la posición de los árboles, los bancos del VMF y las cámaras de prueba sobre el plano de `Comparar.html`. Si cambian las posiciones de los bancos hay que actualizar también la lista `seats` en la prueba Lua con los orígenes y ángulos del VMF. El control de galería comprueba que coinciden. En la instancia temporal se retiran las armas del jugador para evitar los destellos de la pistola de físicas en las capturas.
+Tras regenerar el VMF, `tests/build_plan.py` actualiza el plano de `Comparar.html` con los pavimentos, los muros y el vallado, los árboles y bancos del VMF y las cámaras de prueba. El trazo naranja une los extremos de `jocs_unit` y `jocs_tornada`. Con las dos series de imágenes y sus registros en las carpetas predeterminadas, `tests/check_gallery.py` exige 30 capturas de 1280 × 720, cámaras idénticas y un cambio de bloqueado a libre en ambos sentidos dentro del recinto. Si cambian las posiciones de los bancos hay que actualizar también la lista `seats` en la prueba Lua con los orígenes y ángulos del VMF. El control de galería comprueba que coinciden. En la instancia temporal se retiran las armas del jugador para evitar los destellos de la pistola de físicas en las capturas.
 
 Sin argumento, `check_streets.py` analiza el VMF, las posiciones y los archivos de los modelos. Con el registro también lee el BSP y contrasta los materiales y las mallas con las pruebas del motor. El script de diagnóstico `tests/capture_casas.lua` solo se activa en una partida local para un jugador con la copia temporal `ttt_santa_oliva_casas.bsp`. Se instala en `garrysmod/lua/autorun` durante la prueba y se retira al terminar. Las imágenes se escriben en `garrysmod/data/santa_oliva_casas`. El BSP normal funciona por sí solo.
 
@@ -76,11 +90,3 @@ Sin argumento, `check_streets.py` analiza el VMF, las posiciones y los archivos 
 
 
 Consulta [PROGRESS.md](PROGRESS.md) para las pruebas de esta compilación y [COMPARATIVAS.md](COMPARATIVAS.md) para las vistas en motor y sus referencias. El paquete de instalación solo requiere el BSP.
-
-### Serie de control de la R6
-
-La opción `-BaseR6` selecciona el inventario de R6 y las mismas cámaras que R7. Indica el BSP histórico del commit `e10e313` con `-Bsp`. Las capturas van a `capturas/base-r6`. Ambas series comprueban los mismos siete tramos del paso norte. El comparador comprueba los cinco bloqueos originales y el paso libre en R7. El control de barrera exterior adicional solo se aplica a la R7.
-
-```powershell
-./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR6 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r6.bsp'
-```

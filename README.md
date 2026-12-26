@@ -1,20 +1,34 @@
 # Santa Oliva para Garry’s Mod
 
+Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
+
+## R8 · Garraf, la escalera de Vallès y el parque
+
+[Comparar 15 vistas de R7 y R8](Comparar.html) · [Medidas y referencias](VIALES.md) · [Guía de las cámaras](COMPARATIVAS.md)
+
+Los columpios y los balancines comparten **un único recinto**. La valla sigue el perímetro y el paso de losas queda dentro. En la esquina suroeste, el segundo muro arranca en el descansillo. También se han redibujado el encuentro del asfalto con la acera de Garraf y el giro del paso peatonal rojo al norte del parque.
+
+| [Garraf junto al Porxo](Comparar.html#01-garraf) | [Escalera suroeste](Comparar.html#02-escala) |
+| --- | --- |
+| ![Calzada y acera de Garraf](capturas/revision-viales/01-garraf.jpg) | ![Escalera desde la esquina de Vallès](capturas/revision-viales/02-escala.jpg) |
+| [Recinto de juegos](Comparar.html#03-jocs) | [Cruce norte](Comparar.html#04-nord) |
+| ![Columpios y balancines dentro del mismo vallado](capturas/revision-viales/03-jocs.jpg) | ![Vista elevada del extremo norte de Vallès](capturas/revision-viales/04-nord.jpg) |
+
+El paso entre los juegos quedó libre en los dos sentidos en la [prueba de Sandbox](capturas/revision-viales/prueba-motor.txt). Se completaron los 32 recorridos automáticos de la R8.
+
+Abre el comparador desde una copia local que incluya la carpeta `capturas/`. Arrastra la línea para alternar entre las dos versiones de GMod. El enlace de Street View abre una vista cercana de la calle. Las panorámicas consultadas corresponden a marzo de 2025 en Vallès y junio de 2024 en Garraf. El trazado y las alturas de detalle siguen siendo aproximados.
+
 ## R7 · Paso de Vallès y jardín del Porxo
 
-[Comparar las 15 vistas de R6 y R7](Comparar.html) · [Qué cambia y con qué referencias](ACCESOS.md) · [Pruebas en Sandbox](capturas/revision-accesos/prueba-motor.txt)
+[Comparar las 15 vistas de R6 y R7](CompararR7.html) · [Qué cambia y con qué referencias](ACCESOS.md) · [Pruebas en Sandbox](capturas/revision-accesos/prueba-motor.txt)
 
 El paso entre el muro de Vallès y el límite de juego gana 1,80 m. El recorrido se puede hacer por el centro del carril y por el lado interior. Al pie del Porxo hay una jardinera con olivo, arbustos y flores. En la terraza se han añadido pasamanos, una celosía de lamas y bancos. Los detalles de carpintería, barandillas y persianas se han revisado en los frentes cercanos.
 
-| [Extremo de Vallès](Comparar.html#04-nord) | [Lateral del Porxo](Comparar.html#01-lateral) |
+| [Extremo de Vallès](CompararR7.html#04-nord) | [Lateral del Porxo](CompararR7.html#01-lateral) |
 | --- | --- |
 | ![Acceso al paseo alto](capturas/revision-accesos/04-nord.jpg) | ![Olivo y frente de piedra desde Garraf](capturas/revision-accesos/01-lateral.jpg) |
 
-Para alternar entre versiones, abre el comparador desde una copia local. Cada vista tiene un enlace a su referencia o a la zona visible más próxima.
-
-Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El BSP actual se puede recorrer en Sandbox. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
-
-## R6 · Los dos recintos infantiles y el paisaje del parque
+## R6 · Juegos infantiles, bancos y paisaje del parque
 
 [Comparar quince vistas de R5 y R6](CompararR6.html) · [Qué se ve en Maps y qué se estimó](PARC.md) · [Pruebas en Sandbox](capturas/revision-parc/prueba-motor.txt)
 
@@ -32,9 +46,9 @@ Abre el comparador desde una copia local del proyecto. Las fotografías de Enfo 
 
 ## Probar el mapa
 
-La versión del repositorio corresponde a la **R7**. En el equipo de desarrollo se ha instalado con el nombre `ttt_santa_oliva_r7.bsp` para conservar los mapas anteriores. En ese equipo usa `map ttt_santa_oliva_r7`.
+Para probar la **R8** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r8.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r8`.
 
-Copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
+Con el nombre original, copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 
 ## Continuar el proyecto
 
@@ -72,8 +86,8 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 | Ruta | Contenido |
 |---|---|
 | `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
-| `generate_map.py` y `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
-| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `make_porxo.py`, `make_scans.py`, `make_canopies.py`, `make_playground.py`, `make_facades.py`, `make_senyals.py`, `make_jardineria.py`, `make_accesos.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
+| `generate_map.py`, `viales.py`, `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
+| `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `make_porxo.py`, `make_scans.py`, `make_canopies.py`, `make_playground.py`, `make_facades.py`, `make_senyals.py`, `make_jardineria.py`, `make_accesos.py`, `make_viales.py`, `escalera_sw.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
 | `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
 | `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
 

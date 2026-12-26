@@ -1,17 +1,36 @@
 # Capturas y referencias
 
+## R8 · Garraf, la escalera suroeste, los juegos y el cruce norte
+
+[Comparar R7 y R8](Comparar.html) · [Referencias y comprobaciones](VIALES.md) · [Registro de partida de R7](capturas/base-r7/prueba-motor.txt) · [Cómo repetir las capturas](BUILD.md)
+
+Las cuatro primeras vistas siguen el orden de las capturas del jugador. Las otras once permiten revisar cada punto desde la calle o desde dentro del parque.
+
+| Vista principal | Qué comparar | Otros ángulos |
+| --- | --- | --- |
+| [01 · Garraf](Comparar.html#01-garraf) | El corte diagonal de la acera sobre el asfalto y el borde del muro. | [05 · Porxo](Comparar.html#05-porxo) · [06 · Hacia Vallès](Comparar.html#06-carrer) |
+| [02 · Escalera](Comparar.html#02-escala) | Arranque, descansillo y segundo muro en el lado de Garraf. | [07 · Frente](Comparar.html#07-front) · [08 · Lateral](Comparar.html#08-mur) · [09 · Rellano](Comparar.html#09-repla) |
+| [03 · Juegos](Comparar.html#03-jocs) | Valla perimetral y continuidad del paso interior entre columpios y balancines. | [10 · Interior](Comparar.html#10-parc) · [11 · Paso](Comparar.html#11-pas) · [12 · Valla](Comparar.html#12-tanca) |
+| [04 · Cruce norte](Comparar.html#04-nord) | Cambio de pavimento, trazado del paso peatonal rojo y encuentro con el paseo. | [13 · Subida](Comparar.html#13-valles) · [14 · Giro](Comparar.html#14-cruilla) · [15 · Entrada](Comparar.html#15-mestre) |
+
+El sector azul del plano marca la posición, orientación y apertura de la cámara. En las vistas de juegos, la tabla muestra las pruebas del tramo naranja en ambos sentidos. Para inspeccionar la imagen entera, pulsa **Solo R8**. Usa **Comparar con R7** para recuperar el deslizador.
+
+Las cámaras de las dos series comparten coordenadas en planta, orientación, altura sobre el suelo de cada versión y campo de visión. Las vistas 02, 03 y 04 se sitúan a 8,6, 15 y 26 m de altura, respectivamente. Street View ofrece panorámicas cercanas desde la calle. Las fechas del enlace corresponden a las imágenes consultadas y la perspectiva puede diferir de la del juego.
+
+Las tomas de `capturas/base-r7/` repiten la R7 con las cámaras nuevas. La revisión de los accesos conserva los encuadres anteriores en `capturas/revision-accesos/` y [CompararR7.html](CompararR7.html).
+
 ## R7 · El paso de Vallès y la esquina del Porxo
 
-[Comparar R6 y R7](Comparar.html) · [Qué se midió en el mapa](ACCESOS.md) · [Registro de R6](capturas/base-r6/prueba-motor.txt) · [Registro de R7](capturas/revision-accesos/prueba-motor.txt)
+[Comparar R6 y R7](CompararR7.html) · [Qué se midió en el mapa](ACCESOS.md) · [Registro de R6](capturas/base-r6/prueba-motor.txt) · [Registro de R7](capturas/revision-accesos/prueba-motor.txt)
 
 | Zona | Puntos de comparación |
 | --- | --- |
-| [Giro del paseo](Comparar.html#04-nord) | Límite invisible, coronación de piedra, carril y acera. |
-| [Subida por Vallès](Comparar.html#05-pas) | Paso entre el muro y el perímetro. Se comprueba también el sentido de vuelta. |
-| [Esquina del Porxo](Comparar.html#01-lateral) | Jardinera, olivo, puerta, señal y continuidad del pavimento. |
-| [Escalera](Comparar.html#09-escala) | Arranque, rellano y pasamanos de los dos lados. |
-| [Fachadas](Comparar.html#10-santa) | Persianas, cerrajería y recercados en las vistas 10 a 12. |
-| [Parque](Comparar.html#13-jocs) | Vegetación y visibilidad desde los juegos, el prado y la terraza. |
+| [Giro del paseo](CompararR7.html#04-nord) | Límite invisible, coronación de piedra, carril y acera. |
+| [Subida por Vallès](CompararR7.html#05-pas) | Paso entre el muro y el perímetro. Se comprueba también el sentido de vuelta. |
+| [Esquina del Porxo](CompararR7.html#01-lateral) | Jardinera, olivo, puerta, señal y continuidad del pavimento. |
+| [Escalera](CompararR7.html#09-escala) | Arranque, rellano y pasamanos de los dos lados. |
+| [Fachadas](CompararR7.html#10-santa) | Persianas, cerrajería y recercados en las vistas 10 a 12. |
+| [Parque](CompararR7.html#13-jocs) | Vegetación y visibilidad desde los juegos, el prado y la terraza. |
 
 Las vistas 01 y 04 reproducen las zonas indicadas en las capturas del jugador. La altura y la dirección de la cámara se estimaron a partir del encuadre. Las series de R6 y R7 se tomaron después con los mismos valores. El control de R6 corresponde al BSP del commit `e10e313`. La galería anterior se conserva en [CompararR6.html](CompararR6.html).
 

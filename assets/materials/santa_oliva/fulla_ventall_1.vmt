@@ -1,0 +1,6 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/fulla_ventall_1"
+ "$surfaceprop" "wood"
+ "$nocull" "1"
+}

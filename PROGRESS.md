@@ -1,8 +1,19 @@
 # Estado de Santa Oliva
 
+## R8 · Garraf, Vallès y continuidad del recinto infantil
+
+[Comparador](Comparar.html) · [Geometría, referencias y verificaciones de R8](VIALES.md) · [Control de partida en R7](capturas/base-r7/prueba-motor.txt)
+
+- Las cuatro capturas del jugador guían la revisión de la acera de Garraf, la escalera suroeste, los juegos y el acceso norte. Las quince cámaras de esta serie se definen en `tests/capture_base_r7.lua` y `tests/capture_casas.lua`.
+- En la R7 las vallas interiores cortaban el paso entre los juegos. Al repetir la prueba sobre esa versión, `jocs_unit` se bloqueó en el paso 8 de 60 y `jocs_tornada` en el 21 de 60. La R8 conserva una valla exterior e integra el camino de losas en un único recinto.
+- La escalera incorpora juntas de losa, dos bandas junto a cada borde y un segundo muro desde el descansillo. Un alcorque con un árbol inclinado, las pilonas y una tapa de registro sitúan la entrada desde Vallès.
+- En `viales.py` se trazan por separado los dos bordes de la calzada de Garraf. El paso peatonal rojo del cruce norte termina en la plaza. Los sumideros y los registros siguen la pendiente local. Las panorámicas de calle orientan los cambios de pavimento. Falta medir sobre el terreno el ancho de las bandas y la distancia hasta los muros.
+
+La compilación final superó los 32 recorridos automáticos de Sandbox y las siete pruebas de barrera. Los dos trayectos entre los juegos que se bloqueaban en la R7 quedan libres. Se comprobaron los 72 apoyos de los bancos, 2.664 puntos del asfalto y los 691 recursos incluidos en el BSP. [Resultados, tolerancias y límites de la prueba](VIALES.md) · [Registro de GMod](capturas/revision-viales/prueba-motor.txt)
+
 ## R7 · Paso de Vallès, lateral del Porxo y fachadas
 
-[Antes y después](Comparar.html) · [Mediciones y referencias](ACCESOS.md) · [Pruebas de R6](capturas/base-r6/prueba-motor.txt) · [Pruebas de R7](capturas/revision-accesos/prueba-motor.txt)
+[Antes y después](CompararR7.html) · [Mediciones y referencias](ACCESOS.md) · [Pruebas de R6](capturas/base-r6/prueba-motor.txt) · [Pruebas de R7](capturas/revision-accesos/prueba-motor.txt)
 
 - Se amplió la zona de paso ante el muro norte. La separación mínima en planta entre el remate de piedra y la barrera aumenta de 0,916 a 2,721 m. El centro del trazo verde sigue disponible como referencia. Las siete pruebas del giro pasan en R7, incluidas las cinco que se bloqueaban en R6.
 - Se reconstruyeron la jardinera y su olivo, el carril, el encuentro de pavimentos, la pérgola y los pasamanos. Se ajustaron ventanas, persianas y balcones y se vincularon 29 frentes a sus parcelas. La terraza y Vallès incorporan tres bancos. La escena usa 820 instancias de 95 modelos distintos, incluidos 84 árboles.

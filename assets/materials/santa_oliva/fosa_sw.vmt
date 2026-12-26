@@ -1,0 +1,5 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/fosa_sw"
+ "$surfaceprop" "metal"
+}

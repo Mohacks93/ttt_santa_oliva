@@ -11,6 +11,10 @@ from shapely.ops import unary_union
 from generate_map import ROOT, TERRAIN_X, TERRAIN_Y, Survey, terrain_plane, terrain_triangles
 
 
+R8_ROUTES = {"jocs_unit", "jocs_tornada", "garraf_asc", "garraf_desc",
+             "sw_centre", "sw_retorn", "nord_corba", "sw_sortida", "sw_entrada", "sw_pilones"}
+
+
 def old_ground(survey, p):
     """Referencia de la malla regular usada hasta la revisión d3fd363."""
     x = bisect_right(TERRAIN_X, p[0])-1
@@ -67,19 +71,26 @@ def check_north(survey):
 
 
 def check_engine(survey, log):
-    lines = log.read_text(encoding="utf-8-sig").splitlines()
+    data = log.read_text(encoding="utf-8-sig")
+    lines = data.splitlines()
     routes = [line for line in lines if line.startswith("SANTA_ROUTE")]
+    labels = {line.split()[1] for line in routes}
+    r8 = (log.parent.name == "revision-viales" or "alber_escala.mdl" in data
+          or bool(labels & R8_ROUTES))
     expected = {"mirador_up", "mirador_down", "sw_up", "sw_down", "plaza", "access", "valles", "terrace"}
-    if any("SANTA_ROUTE placeta_" in line for line in routes) or "ttt_santa_oliva_casas" in log.read_text(encoding="utf-8-sig"):
+    if r8 or any("SANTA_ROUTE placeta_" in line for line in routes) or "ttt_santa_oliva_casas" in data:
         expected.update(("placeta_up", "placeta_down"))
-    if any("SANTA_ROUTE porxo_" in line for line in routes) or log.parent.name=="revision-porxo":
+    if r8 or any("SANTA_ROUTE porxo_" in line for line in routes) or log.parent.name=="revision-porxo":
         expected.update(("porxo_up", "porxo_down"))
-    if any("SANTA_ROUTE jocs_" in line for line in routes) or log.parent.name=="revision-parc":
+    if r8 or any("SANTA_ROUTE jocs_" in line for line in routes) or log.parent.name=="revision-parc":
         expected.update(("jocs_nord", "jocs_centre", "jocs_est"))
-    if any("SANTA_ROUTE nord_" in line for line in routes) or log.parent.name=="revision-accesos":
+    if r8 or any("SANTA_ROUTE nord_" in line for line in routes) or log.parent.name=="revision-accesos":
         expected.update(("nord_gir", "nord_acces", "nord_rampa", "nord_valles", "nord_terrassa",
                          "nord_interior", "nord_baixada"))
-    assert {line.split()[1] for line in routes} == expected and len(routes) == len(expected)
+    if r8:
+        expected.update(R8_ROUTES)
+    assert labels == expected, (expected - labels, labels - expected)
+    assert len(routes) == len(expected), "Recorridos duplicados en el registro"
     assert all(" OK " in line for line in routes), routes
     readings = []
     for line in lines:

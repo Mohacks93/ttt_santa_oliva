@@ -1,5 +1,11 @@
 # Fuentes de Santa Oliva
 
+## Referencias de la R8
+
+Las cuatro capturas que envió el jugador corresponden al encuentro de Garraf con el Porxo, la escalinata de Vallès, la zona infantil y el cruce al norte del parque. La indicación de que los juegos comparten recinto aclara una parte que los árboles ocultan desde la calle. [Vistas fechadas, decisiones y límites](VIALES.md).
+
+Las panorámicas de Street View de marzo de 2025 y junio de 2024 se usaron como referencia visual. Las imágenes del comparador son capturas de Garry’s Mod. Los materiales y modelos de esta revisión se generan con [make_viales.py](make_viales.py), [escalera_sw.py](escalera_sw.py) y [make_playground.py](make_playground.py). Las superficies reutilizan los mapas de normales del inventario de [escaneos](scans.json).
+
 ## Referencias de la R7
 
 - Las dos capturas de GMod facilitadas por el jugador identifican el estrechamiento de Vallès y el terreno bajo el olivo. La primera orienta la corrección del límite en [el GeoJSON del mapa](geodatos/perimeter.geojson).

@@ -16,7 +16,7 @@ def cameras(file):
 
 def main():
     current = cameras('capture_casas.lua')
-    assert current == cameras('capture_base_r6.lua')
+    assert current == cameras('capture_base_r7.lua')
     slugs = re.findall(r'\{"(\d\d-[a-z]+)"', current)
     assert len(set(slugs)) == 15
     html = (ROOT / 'Comparar.html').read_text(encoding='utf-8')
@@ -24,21 +24,21 @@ def main():
     assert render() in html, "Regenera el plano con tests/build_plan.py"
     assert slugs == re.findall(r"\['(\d\d-[a-z]+)'", html)
     assert html.count('class="seat"') == 18
-    assert 'id="pas"' in html
-    assert 'CompararR6.html' in html and (ROOT / 'CompararR6.html').is_file()
-    routes = re.findall(r'data-route="(nord_[a-z]+)"', html)
-    assert len(set(routes)) == len(routes) == 5
+    assert 'id="crossing"' in html
+    assert 'CompararR7.html' in html and (ROOT / 'CompararR7.html').is_file()
+    routes = re.findall(r'data-route="(jocs_[a-z]+)"', html)
+    assert routes == ["jocs_unit", "jocs_tornada"]
     assert all(slug in slugs for slug in re.findall(r'href="#([^"]+)"', html))
-    for folder in ('base-r6','revision-accesos'):
+    for folder in ('base-r7','revision-viales'):
         path = ROOT / 'capturas' / folder
         assert 'capturas/' + folder + '/' in html
         log = (path/'prueba-motor.txt').read_text(encoding="utf-8-sig")
         assert "SANTA_CAPTURE_DONE 15" in log
         assert f'capturas/{folder}/prueba-motor.txt' in html
-        results = dict(re.findall(r'^SANTA_ROUTE (nord_[a-z]+) (BLOCKED|OK) ', log, re.M))
-        assert len(results) >= 7 and set(routes) <= results.keys(), folder
+        results = dict(re.findall(r'^SANTA_ROUTE (jocs_[a-z]+) (BLOCKED|OK) ', log, re.M))
+        assert len(results) >= 5 and set(routes) <= results.keys(), folder
         blocked = {name for name, result in results.items() if result == 'BLOCKED'}
-        assert blocked == (set(routes) if folder == 'base-r6' else set()), (folder, blocked)
+        assert blocked == (set(routes) if folder == 'base-r7' else set()), (folder, blocked)
         for slug in slugs:
             with Image.open(path / (slug + '.jpg')) as jpg:
                 assert jpg.size == (1280,720), (folder,slug,jpg.size)

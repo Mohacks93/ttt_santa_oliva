@@ -234,15 +234,15 @@ def timber(mesh, mat, profile, start, end, seed, kind="rail"):
         run=nxt
 
 
-def picket(m,x,z,seed,short_section=False):
+def picket(m,x,z,seed,short_section=False,offset=0.,gate=False):
     # One uninterrupted round top, including the two faces and the narrow rim.
     r,d,base,shoulder,rise=((.046,.0285,-.0485,.707,.046*math.sin(2*math.pi/5))
                             if short_section else
-                            (.045,.023,-.0585,.701,.040*math.sin(2*math.pi/5)))
+                            (.045,.023,.064 if gate else -.045,.735,.045))
     profile=[(-r,base),(r,base)]
     profile.extend((r*math.cos(k*math.pi/6),shoulder+rise*math.sin(k*math.pi/6))
                    for k in range(7))
-    timber(m,"prop_wood_dark",profile,(x,d,z),(x,-d,z),seed,"picket")
+    timber(m,"prop_wood_dark",profile,(x,offset+d,z),(x,offset-d,z),seed,"picket")
 
 
 def bolt(m,x,y,z,seat):
@@ -301,12 +301,46 @@ def furniture():
     save("gronxadors",m,"metal")
 
 
+def folded_gate(m,x0,width,grade,seed):
+    """Open leaf folded back inside the rail. All distances are in metres."""
+    wood="prop_wood_dark"
+    x1=x0+.055
+    x2=x1+width
+    offset=-.157
+    bottom=max(grade(x1),grade(x2))
+    count=round(width/.15)
+    for i in range(count):
+        x=x1+width*(i+.5)/count
+        picket(m,x,bottom,seed+i,offset=offset,gate=True)
+    for k,h in enumerate((.167,.606)):
+        z=bottom+h
+        timber(m,wood,chamfered(.047,.075),(x1,offset-.043,z),
+               (x2,offset-.043,z),seed+k+19)
+        # Two pintles facing the swing side and straps with raised bolt heads.
+        block(m,IRON,x0,.066,z,.082,.041,.108)
+        block(m,IRON,x0,.13,z,.036,.099,.042)
+        block(m,IRON,x1+.10,.226,z,.35,.012,.043)
+        line(m,[(x0,.215,z-.067),(x0,.215,z+.067)],.019,ZINC)
+        block(m,IRON,x0,.197,z,.037,.062,.047)
+        for dx in (.038,.184,.247):
+            bolt(m,x1+dx,-.232,z,False)
+    timber(m,wood,chamfered(.041,.062),(x1+.048,offset-.043,bottom+.204),
+           (x2-.048,offset-.043,bottom+.57),seed+33)
+    # Latch handle and keeper on the outermost upright.
+    block(m,IRON,x2-.074,.21,bottom+.604,.073,.052,.086)
+    line(m,[(x2-.073,.235,bottom+.605),(x2-.073,.288,bottom+.605),
+            (x2-.223,.288,bottom+.605),(x2-.223,.231,bottom+.605)],.011,ZINC)
+
+
 def fitted_fences():
     from generate_map import ROOT, Survey, direction, xy_add
     survey=Survey(ROOT/'geodatos')
-    for key,points in survey.features.items():
-        if not key.startswith('vallado-juegos-'):
-            continue
+    # Three lengths of the same perimeter run clockwise in screenshot space.
+    # The first upright of each length holds the open gate spanning the gap.
+    groups=[(key,survey.features["vallado-juegos-"+key]) for key in ("norte","central","sur")]
+    for number,(key,points) in enumerate(groups):
+        opening=math.dist(groups[number-1][1][-1],points[0])
+        assert 1.8 < opening < 2.45
         for index,(a,b) in enumerate(zip(points,points[1:])):
             m=[]
             length=math.dist(a,b)
@@ -315,7 +349,7 @@ def fitted_fences():
             floor=survey.ground(c)
             def grade(x):
                 return survey.ground(xy_add(c,axis,x))-floor
-            count=round(length/.142)
+            count=round(length/.151)
             seed=index*97+count
             for i in range(count):
                 x=((i+.5)/count-.5)*length
@@ -324,16 +358,26 @@ def fitted_fences():
             for j in range(n):
                 x0=length*(j/n-.5)
                 x1=length*((j+1)/n-.5)
-                for k,height in enumerate((.121,.590)):
-                    timber(m,"prop_wood_dark",chamfered(.078,.062),
-                           (x0,0,grade(x0)+height),(x1,0,grade(x1)+height),
+                for k,height in enumerate((.151,.606)):
+                    timber(m,"prop_wood_dark",chamfered(.052,.068),
+                           (x0,.044,grade(x0)+height),(x1,.044,grade(x1)+height),
                            seed+count+j*2+k)
             for j in range(n+1):
                 x=length*(j/n-.5)
                 z=grade(x)
-                timber(m,"llisto",chamfered(.097,.097,.005),
-                       (x,0,z-.056),(x,0,z+.736),seed+count+2*n+j,"post")
-            save(f"clos_{key.split('-')[-1]}_{index}",m,"wood")
+                if j==n and index<len(points)-2:
+                    continue
+                size=.116 if (j==0 and index==0) or j==n else .097
+                timber(m,"prop_wood_dark",chamfered(size,size,.005),
+                       (x,0,z-.056),(x,0,z+.795),seed+count+2*n+j,"post")
+                if size>.10:
+                    block(m,IRON,x,0,z+.799,.123,.123,.012)
+                    block(m,ZINC,x,0,z+.807,.09,.09,.006)
+                    if j==n:
+                        block(m,IRON,x,.067,z+.6,.08,.028,.106)
+            if index==0:
+                folded_gate(m,-length/2,opening-.159,grade,seed+512)
+            save(f"clos_{key}_{index}",m,"wood")
 
 
 def signs():
