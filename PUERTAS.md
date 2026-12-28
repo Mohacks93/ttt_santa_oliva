@@ -1,6 +1,6 @@
 # R9 · Puertas y paseo del Parc del Porxo
 
-[Ver los cambios desde 15 cámaras](Comparar.html) · [Registro de R8](capturas/base-r8/prueba-motor.txt) · [Registro de R9](capturas/revision-puertas/prueba-motor.txt)
+[Ver los cambios desde 15 cámaras](CompararR9.html) · [Registro de R8](capturas/base-r8/prueba-motor.txt) · [Registro de R9](capturas/revision-puertas/prueba-motor.txt)
 
 ## Cómo entrar
 
@@ -8,9 +8,9 @@ Acércate a la puerta y apunta al tirador o al travesaño superior. Pulsa **E** 
 
 | Entrada | Ancho de la hoja en el modelo | Captura |
 | --- | ---: | --- |
-| Norte | 1,78 m | [Desde Vallès](Comparar.html#07-acces) |
-| Central | 2,19 m | [Cerrada](Comparar.html#04-porta) y [abierta](Comparar.html#05-oberta) |
-| Este | 1,63 m | [Lado del mirador](Comparar.html#06-est) |
+| Norte | 1,78 m | [Desde Vallès](CompararR9.html#07-acces) |
+| Central | 2,19 m | [Cerrada](CompararR9.html#04-porta) y [abierta](CompararR9.html#05-oberta) |
+| Este | 1,63 m | [Lado del mirador](CompararR9.html#06-est) |
 
 Las hojas son entidades `func_door_rotating` con un recorrido de 112 grados y una velocidad de 136 grados por segundo. El ángulo deja pasar el volumen de colisión del jugador en la entrada este. Los listones móviles tienen remate recto para limitar el número de planos. Los postes y los listones fijos mantienen el remate de la valla anterior. Las bisagras, el refuerzo diagonal y las manillas se generan con [puertas.py](puertas.py) y [make_playground.py](make_playground.py). No hace falta instalar Lua para abrirlas.
 
@@ -20,8 +20,8 @@ La barrera de la R8 atravesaba la banda roja. En la R9 el contorno rodea el cruc
 
 | Prueba con la envolvente del jugador | R8 | R9 |
 | --- | --- | --- |
-| [Por el rojo](Comparar.html#03-roig) | Bloqueo en la muestra 8 de 116 | 116 de 116 |
-| [Diagonal del cruce](Comparar.html#11-nord) | Bloqueo en la muestra 15 de 156 | 156 de 156 |
+| [Por el rojo](CompararR9.html#03-roig) | Bloqueo en la muestra 8 de 116 | 116 de 116 |
+| [Diagonal del cruce](CompararR9.html#11-nord) | Bloqueo en la muestra 15 de 156 | 156 de 156 |
 | Vuelta por el rojo y por la diagonal | Ambas bloqueadas | Ambas libres |
 | Asfalto y lateral del cruce | Ambos bloqueados | Ambos libres |
 
@@ -29,7 +29,7 @@ Se conservaron el [perímetro de R8](geodatos/perimeter-r8.geojson) y el polígo
 
 ## Bancos, papeleras y firmes
 
-La [vista desde el norte](Comparar.html#02-bancs) muestra dos bancos seguidos y un tercero más separado, de espaldas a la valla. Otros cuatro siguen la curva del muro bajo el mirador. Las dos papeleras están en los extremos del paseo. Cuatro bancos existentes adoptan el mismo modelo de listones oscuros y patas curvas. El conjunto del mapa suma 25 bancos. [Mobiliario y colisiones](mobiliari.py) · [Arbolado](vegetation.json)
+La [vista desde el norte](CompararR9.html#02-bancs) muestra dos bancos seguidos y un tercero más separado, de espaldas a la valla. Otros cuatro siguen la curva del muro bajo el mirador. Las dos papeleras están en los extremos del paseo. Cuatro bancos existentes adoptan el mismo modelo de listones oscuros y patas curvas. El conjunto del mapa suma 25 bancos. [Mobiliario y colisiones](mobiliari.py) · [Arbolado](vegetation.json)
 
 El asfalto de Garraf y el cruce usa una textura de 2048 × 2048 y un mapa de normales de 1024 × 1024. La capa roja de 1024 × 1024 deja ver pequeñas zonas del árido. Se ajustaron el color de los bordillos, las losas y el hormigón. El material se genera con [make_viales.py](make_viales.py). La luz y los ajustes de vídeo influyen en el color percibido.
 
@@ -57,4 +57,4 @@ El script temporal de [capturas](tests/capture_casas.lua) envía la orden de uso
 
 El BSP v20 tiene iluminación LDR y HDR. El compilador utilizó 62.982 de 65.536 planos de Source (96,1 %). VRAD avisó de subdivisiones de área nula y de la ausencia de `lights.rad`. Las herramientas tampoco encontraron `cfg/mount.cfg`. El mapa terminó las dos pasadas de luz, cargó en Sandbox y superó los controles de recursos y colisión.
 
-El archivo `ttt_santa_oliva.bsp` ocupa 103.853.200 bytes y coincide con la copia instalada como `ttt_santa_oliva_r9.bsp`. Su SHA-256 es `0D86AB90F0E26B4FA1B7EDC3A530438DC70E3B31C39233B3252D7C6550E3D2C3`.
+El archivo `ttt_santa_oliva.bsp` ocupa 103.853.200 bytes y coincide con la copia instalada como `ttt_santa_oliva_r10.bsp`. Su SHA-256 es `0D86AB90F0E26B4FA1B7EDC3A530438DC70E3B31C39233B3252D7C6550E3D2C3`.

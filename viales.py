@@ -57,9 +57,12 @@ def street_zones(s):
     result.append((band(curve,.097),"ratlla"))
     # Triangular planter below the uphill houses, with a continuous grey rim.
     island=Polygon([px(q) for q in [(623,82),(635,65),(648,56),(657,54),(665,55),
-                                     (684,67),(665,94),(646,116),(624,128),(618,112)]])
+                                     (684,67),(665,94),(646,106),(628,103),(618,98)]])
     result.extend([(island.buffer(-.31,join_style="mitre"),"terra_jardi"),
                    (island,"vorada_plana")])
+    # The bike stands and fountain share a level paved apron.
+    face([(604,100),(643,105),(655,108),(636,134),(613,156),(604,119)],"llamborda_nord")
+    face([(588,114),(604,114),(599,159),(594,202),(579,202),(582,169),(584,151)],"terrace")
     face([(511,129),(552,89),(582,61),(601,40),(631,21),(641,8),
           (648,-10),(659,-56),(688,-56),(680,-21),(676,3),(682,22),(701,36),
           (713,38),(741,31),(839,5),(839,32),(744,53),(718,59),(704,65),(687,83),
@@ -122,30 +125,32 @@ def detail(vmf,s):
     for point in [(516,488.38),(521,485.88),(526,483.38)]:
         fitted("embornal_garraf",point,along,.84)
     fitted("embornal_garraf",(546,122),direction(px((545,126)),px((550,119))),.84)
-    for pt in ((563.5,112.8),(567.5,111.7),(571.5,111)):
+    for pt in ((596,103.8),(602.1,103.8),(596,108.8)):
         fitted("registre",pt,east,.62)
+    for x in (591,595.5,600,604.5,609,613.5,618):
+        fitted("canal_font",(x,116.5),east,.842,.006)
     fitted("pas_vianants",(580,111),east,.64,.019)
     # The crossing sign stands just beyond the path, clear of the turning area.
-    post=(607,112)
-    prop("pas_blau",post,direction(px((600,100)),px((609,119))))
+    post=(586.95,111.7)
+    prop("pas_blau",post,east)
     q=px(post)
     vmf.column(q,.074,s.ground(q)-.09,s.ground(q)+2.36,CLIP)
-    for x,y in [(624,115),(630,115),(636,115)]:
+    for x,y in [(626,109),(631,109.5),(636,110)]:
         q=px((x,y))
         axis=direction(px((620,120)),px((621,110)))
         prop("aparcabicis",(x,y),axis)
         z=s.ground(q)
         vmf.beam(xy_add(q,axis,-.435),xy_add(q,axis,.435),.065,z-.12,z+.85,CLIP)
-    for i,pt in enumerate(((624,129),(619,151),(609,182))):
-        prop("margallo_nord",pt,(math.cos(i*2),math.sin(i*2)),.87)
+    for i,pt in enumerate(((633,124),(627,138),(620,154))):
+        prop("margallo_nord",pt,(math.cos(i*2),math.sin(i*2)),(.95,.71,.51)[i])
     # Service cupboard on the face of the retaining wall behind the play area.
-    a,b=px((555,271)),px((560,306))
+    a,b=px((558.5,287)),px((560,306))
     axis=direction(a,b)
-    p=xy_add(xy_add(a,axis,math.dist(a,b)*.72),(axis[1],-axis[0]),.225)
+    p=xy_add(xy_add(a,axis,math.dist(a,b)*.57),(axis[1],-axis[0]),.225)
     street_prop(vmf,"porta_serveis",p,s.ground(p)-.032,axis)
     # Low ground cover around the two olive trees in the island.
-    for k,(x,y) in enumerate([(630,87),(634,99),(644,89),(662,75),(648,106),
-                              (661,83),(645,67),(653,64),(670,71),(633,108),(641,81)]):
+    for k,(x,y) in enumerate([(630,87),(634,99),(662,75),(648,106),
+                              (661,83),(645,67),(653,64),(670,71),(641,81)]):
         prop("matoll",(x,y),(math.cos(3*k),math.sin(3*k)),-.135)
     prop("placa_parking",(340,592),(-along[1],along[0]))
     q=px((340,592))

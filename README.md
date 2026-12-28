@@ -1,17 +1,29 @@
 # Santa Oliva para Garry’s Mod
 
+## R10 · Escalera de Vallès, rampa y fuente
+
+[Ver las 15 comparaciones entre R9 y R10](Comparar.html) · [Medidas y referencias](RAMPA.md) · [Probar el mapa](#probar-el-mapa)
+
+La escalera de la casa gira dentro del patio y deja la acera libre. Desde los juegos se puede subir a la terraza del Porxo entre los dos muros de piedra y volver por la misma rampa. La fuente del Mestre Joan Llongueras queda junto al banco del acceso norte.
+
+| [Escalera del patio](Comparar.html#04-pati) | [Entrada a la rampa](Comparar.html#06-entrada) |
+|---|---|
+| ![Escalera en dos tramos tras el cerramiento](capturas/revision-rampa/04-pati.jpg) | ![Rampa vista desde los juegos](capturas/revision-rampa/06-entrada.jpg) |
+| [Bajada desde la terraza](Comparar.html#09-baixada) | [Fuente y desagüe](Comparar.html#11-aigua) |
+| ![Conexión de la terraza con el parque](capturas/revision-rampa/09-baixada.jpg) | ![Caño y rejilla de la fuente](capturas/revision-rampa/11-aigua.jpg) |
+
 ## R9 · Puertas del parque y cruce de Vallès
 
-[Comparar las 15 vistas de R8 y R9](Comparar.html) · [Medidas y referencias](PUERTAS.md) · [Prueba en Sandbox](capturas/revision-puertas/prueba-motor.txt)
+[Comparar las 15 vistas de R8 y R9](CompararR9.html) · [Medidas y referencias](PUERTAS.md) · [Prueba en Sandbox](capturas/revision-puertas/prueba-motor.txt)
 
 Acércate a cualquiera de las tres entradas, apunta al travesaño o al tirador y pulsa **E** para abrir. Vuelve a pulsar la tecla de uso sobre la hoja abierta para cerrar. Cada puerta conserva su posición.
 
 El límite de juego se ha desplazado al otro lado de la franja roja y del asfalto contiguo. El paseo entre el muro curvo y el parque tiene siete bancos nuevos, dos papeleras y una hilera de árboles jóvenes.
 
-| [Puerta cerrada](Comparar.html#04-porta) | [La misma puerta abierta](Comparar.html#05-oberta) |
+| [Puerta cerrada](CompararR9.html#04-porta) | [La misma puerta abierta](CompararR9.html#05-oberta) |
 | --- | --- |
 | ![Entrada central en reposo](capturas/revision-puertas/04-porta.jpg) | ![Camino de losas libre](capturas/revision-puertas/05-oberta.jpg) |
-| [Bancos y papeleras](Comparar.html#10-raco) | [Nuevo paso norte](Comparar.html#03-roig) |
+| [Bancos y papeleras](CompararR9.html#10-raco) | [Nuevo paso norte](CompararR9.html#03-roig) |
 | ![Paseo junto al vallado](capturas/revision-puertas/10-raco.jpg) | ![Pavimento de Vallès](capturas/revision-puertas/03-roig.jpg) |
 
 Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
@@ -60,7 +72,7 @@ Abre el comparador desde una copia local del proyecto. Las fotografías de Enfo 
 
 ## Probar el mapa
 
-Para probar la **R9** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r9.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r9`.
+Para probar la **R10** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r10.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r10`.
 
 Con el nombre original, copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 

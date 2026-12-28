@@ -1,5 +1,11 @@
 # Trabajo pendiente
 
+## Observaciones de la R10
+
+- Medir los dos descansos de la rampa y la separación de los muros en el tramo cubierto por árboles. El perfil actual interpola las cotas del parque y la terraza.
+- Confirmar desde la calle el número de peldaños ocultos del patio, la altura de la fuente y el texto del panel del parque. La galería enlaza las [panorámicas de referencia](RAMPA.md).
+- El mapa se aproxima al máximo de planos de Source. Para la siguiente ampliación conviene convertir más piezas repetidas de fachada en modelos.
+
 ## Observaciones de la R9
 
 - Medir en el recinto las tres hojas, el sentido de apertura real, las separaciones y los herrajes. Probar dos jugadores intentando usar una misma puerta a la vez.

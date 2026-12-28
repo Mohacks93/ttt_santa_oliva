@@ -1,5 +1,11 @@
 # Fuentes de Santa Oliva
 
+## Referencias de la R10
+
+Las tres capturas del jugador localizaron la casa del carrer Vallès, la rampa del paseo y la entrada del carrer del Mestre Joan Llongueras. Las [cuatro vistas de Street View](RAMPA.md) consultadas corresponden a marzo de 2025. El enlace por coordenadas puede abrir una toma posterior. Las imágenes se usaron para interpretación visual y quedan fuera del BSP y del repositorio.
+
+La posición de la fuente se obtuvo del [nodo 11107035670 de OpenStreetMap](https://www.openstreetmap.org/node/11107035670), © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. La geometría del patio, la grifería, la rejilla y el dibujo del panel proceden de los generadores del proyecto. La rampa emplea la base cartográfica y las [cotas del ICGC](geodatos/README.md) con ajuste visual en los tramos ocultos por los árboles.
+
 ## Referencias de la R9
 
 Las dos capturas de GMod del jugador sitúan el espacio vacío bajo el mirador y el punto de bloqueo en el paso rojo. La fotografía aportada de Vallès orienta la disposición de los bancos de listones, las papeleras, la valla y los árboles. La foto no incluye una fecha verificable. Se han reutilizado las [referencias de calle documentadas en R8](VIALES.md). No se distribuye la imagen de Maps.

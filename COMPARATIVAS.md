@@ -1,16 +1,28 @@
 # Capturas y referencias
 
+## R10 · Escalera, rampa y fuente
+
+[Comparar R9 y R10](Comparar.html) · [Referencias y criterios de reconstrucción](RAMPA.md) · [Repetir la captura](BUILD.md)
+
+Las tres primeras vistas siguen el orden de las capturas del jugador. La galería permite mover el separador entre versiones y saltar a cada punto desde el plano.
+
+| Vista | Qué comprobar |
+|---|---|
+| [01](Comparar.html#01-casa), [04](Comparar.html#04-pati) y [05](Comparar.html#05-carrer) | Fachada continua, escalera tras el cerramiento y entrada lateral. |
+| [02](Comparar.html#02-rampa) y [06](Comparar.html#06-entrada) a [10](Comparar.html#10-passeig) | Pendiente, arranque junto a los juegos, paso entre muros y desembarco en la terraza. |
+| [03](Comparar.html#03-font) y [11](Comparar.html#11-aigua) a [15](Comparar.html#15-nord) | Fuente, rejilla, banco, señales, canaleta y paso junto a la jardinera. |
+
 ## R9 · Entradas del parque, bancos y paso norte
 
-[Comparar R8 y R9](Comparar.html) · [Método de prueba](PUERTAS.md) · [Repetir la captura](BUILD.md)
+[Comparar R8 y R9](CompararR9.html) · [Método de prueba](PUERTAS.md) · [Repetir la captura](BUILD.md)
 
 | Vistas | Qué revisar |
 | --- | --- |
-| [01](Comparar.html#01-passeig), [02](Comparar.html#02-bancs) y [10](Comparar.html#10-raco) | Bancos al pie del mirador, asientos de espaldas a la valla, papeleras y arbolado. |
-| [04](Comparar.html#04-porta) y [05](Comparar.html#05-oberta) | La puerta central cerrada y abierta con el mismo encuadre. |
-| [06](Comparar.html#06-est) a [09](Comparar.html#09-mur) | Otras entradas, recinto único y continuidad del paseo. |
-| [03](Comparar.html#03-roig) y [11](Comparar.html#11-nord) a [13](Comparar.html#13-valles) | Cruce de Vallès, paso rojo y extensión de los límites en el plano. |
-| [14](Comparar.html#14-garraf) y [15](Comparar.html#15-carrer) | Asfalto, aceras y bordillos de Garraf. |
+| [01](CompararR9.html#01-passeig), [02](CompararR9.html#02-bancs) y [10](CompararR9.html#10-raco) | Bancos al pie del mirador, asientos de espaldas a la valla, papeleras y arbolado. |
+| [04](CompararR9.html#04-porta) y [05](CompararR9.html#05-oberta) | La puerta central cerrada y abierta con el mismo encuadre. |
+| [06](CompararR9.html#06-est) a [09](CompararR9.html#09-mur) | Otras entradas, recinto único y continuidad del paseo. |
+| [03](CompararR9.html#03-roig) y [11](CompararR9.html#11-nord) a [13](CompararR9.html#13-valles) | Cruce de Vallès, paso rojo y extensión de los límites en el plano. |
+| [14](CompararR9.html#14-garraf) y [15](CompararR9.html#15-carrer) | Asfalto, aceras y bordillos de Garraf. |
 
 En el plano selecciona **Ver ruta** para comparar el contorno anterior con el nuevo. La barrera es invisible en una captura normal y se comprueba mediante los registros de colisión.
 

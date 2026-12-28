@@ -22,8 +22,11 @@ def enamel():
     x, y = u % 128 - 64, v - 64
     radius = np.hypot(x, y)
     paint[radius < 55] = red
-    paint[(u < 128) & (abs(y) < 10) & (abs(x) < 39)] = white
+    # White centre inside the prohibition ring, arrow towards the side street.
+    paint[(u < 128) & (radius < 44)] = white
+    arrow = (u >= 128) & (radius < 43) & (abs(x-y)>10)
     paint[(u >= 128) & (radius < 44) & (abs(x - y) > 10)] = (17, 74, 146)
+    paint[arrow & (((abs(y-17)<2.7)&(x>-26)&(x<3)) | ((x>-29)&(x<-17)&(abs(y-17)<x+29)))] = white
     rng = np.random.default_rng(4135)
     paint += rng.normal(0, 3, (256, 256, 1))
     grain = rng.normal(0, 6, (128, 128, 1))

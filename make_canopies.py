@@ -221,6 +221,8 @@ def plant(name,h,w,mat,target=None):
         park_crown(mesh,name,h,w,mat,rng)
     # Normalize SMD in local axes. LiDAR samples determine the top of 14 crowns.
     indices=[i for i,v in enumerate(mesh) if v.startswith("0 ")]
+    # Pruned crowns along the ramp keep their surveyed apex elevations.
+    spread={("platan",5.03):.51, ("arbre_jove",4.45):.78}.get((name,target),1.)
     scale=(target or h)*SU/max(float(mesh[i].split()[3]) for i in indices)
     for i in indices:
         x,y,z,nx,ny,nz,u,v=map(float,mesh[i].split()[1:])
@@ -236,7 +238,8 @@ def plant(name,h,w,mat,target=None):
             ratio=math.tanh(x/limit)
             x=limit*ratio
             nx/=1-ratio*ratio
-        norm=unit(np.array([nx,ny,nz/scale]))
+        x,y=x*spread,y*spread
+        norm=unit(np.array([nx/spread,ny/spread,nz/scale]))
         mesh[i]="0 "+" ".join(f"{n:.5f}" for n in (x,y,z*scale,*norm,u,v))
     save(crown_name(name,target) if target else name,mesh,"wood")
 

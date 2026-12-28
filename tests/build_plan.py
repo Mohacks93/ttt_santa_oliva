@@ -4,13 +4,96 @@ from pathlib import Path
 import re
 import sys
 
-from shapely import get_parts
+from shapely import get_parts, union_all
 from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from generate_map import Survey, UNITS, ORIGIN, load, local
+from generate_map import Survey, UNITS, ORIGIN, load, direction, xy_add
 from puertas import GATES
+
+
+RAMP = {
+    "rampa_peu": "Entrada baja",
+    "rampa_tram": "Primer tramo",
+    "rampa_alt": "Tramo medio",
+    "rampa_final": "Último tramo",
+    "rampa_sortida": "Salida al paseo",
+}
+FOUNTAIN = {
+    "font_pas": "Acceso desde el cruce",
+    "font_carrer": "Paso junto a la fuente",
+    "font_banc": "Del banco al paseo",
+}
+SERIES = ("base-r9", "revision-rampa")
+
+
+def ramp_geometry(lua):
+    """Use exactly the two-way route measured in the game."""
+    routes = {key: tuple(map(float, coords.split(','))) for key, coords in
+              re.findall(r'walk\("(rampa_[a-z_]+)",\s*([\d.,\s]+)\)', lua)}
+    points = []
+    for name in RAMP:
+        start, end = routes[name][:2], routes[name][2:]
+        assert routes[name+"_inv"] == end + start, name
+        if not points:
+            points.append(start)
+        assert points[-1] == start, name
+        points.append(end)
+    return points
+
+
+def fountain_geometry(lua):
+    traces = {key: tuple(map(float, coords.split(','))) for key, coords in
+              re.findall(r'walk\("(font_[a-z_]+)",\s*([\d.,\s]+)\)', lua)}
+    return {name: traces[name] for name in FOUNTAIN}
+
+
+def render_results():
+    """Only mark a ramp segment as clear if the log confirms both directions."""
+    logs = []
+    for folder in SERIES:
+        path = ROOT / "capturas" / folder / "prueba-motor.txt"
+        data = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+        logs.append(dict(re.findall(r"^SANTA_ROUTE (\w+) (OK|BLOCKED)\b",data,re.M)))
+    rows = []
+    for name,label in (RAMP | FOUNTAIN).items():
+        cells = []
+        for log in logs:
+            directions = [log.get(name)]
+            if name in RAMP:
+                directions.append(log.get(name+"_inv"))
+            if None in directions:
+                cells.append('<td>Pendiente</td>')
+                continue
+            blocked = "BLOCKED" in directions
+            status = "Bloqueado" if blocked else "Libre"
+            if name in RAMP and len(set(directions))==2:
+                status = "Corte al subir" if directions[0]=="BLOCKED" else "Corte al bajar"
+            cells.append(f'<td data-blocked="{str(bool(blocked)).lower()}">{status}</td>')
+        area = 1 if name in RAMP else 2
+        rows.append(f'<tr data-route="{name}" data-area="{area}"><th scope="row">{label}</th>{"".join(cells)}'
+                    '<td><button type="button" aria-controls="park" aria-pressed="false" '
+                    f'aria-label="Resaltar {label.lower()} en el plano">Ver ruta</button></td></tr>')
+    return "\n".join(rows)
+
+
+def patio_steps(x, y, yaw):
+    """Project the top faces of the patio stairs from the aligned Source mesh."""
+    data = (ROOT / 'model_source/escala_pati.smd').read_text(encoding="utf-8-sig")
+    triangles = data.split("triangles\n",1)[1].split("end\n",1)[0].splitlines()
+    u,v = math.cos(math.radians(yaw)),math.sin(math.radians(yaw))
+    levels = {}
+    for i in range(0,len(triangles),4):
+        if triangles[i] != "marc":
+            continue
+        verts = [list(map(float,row.split()[1:7])) for row in triangles[i+1:i+4]]
+        if min(vertex[5] for vertex in verts)<.99:
+            continue
+        # Undo the interchange of X and Y in write_aligned_prop, then apply VMF yaw.
+        xy = [(x+(-b*u-a*v)/UNITS, y+(-b*v+a*u)/UNITS) for a,b,*_ in verts]
+        levels.setdefault(verts[0][2],[]).append(Polygon(xy))
+    return [union_all(faces) for faces in levels.values()]
 
 
 def render():
@@ -23,12 +106,12 @@ def render():
     def screen_angle(yaw):
         return -yaw + math.degrees(math.atan2(d,a))
     vmf = (ROOT/"ttt_santa_oliva.vmf").read_text(encoding="utf-8-sig")
-    parts = ['<svg viewBox="241 20 445 640" id="park" role="img" aria-label="Plano de R9 con los límites de juego de R8 y R9, los bancos y las tres puertas" xmlns="http://www.w3.org/2000/svg">']
-    parts.append('<rect x="241" y="20" width="445" height="640" rx="14" fill="#eae6d9"/>')
+    parts = ['<svg viewBox="218 20 468 640" id="park" role="group" aria-label="Plano de R10 con accesos a la escalera de Vallès, la rampa y la fuente" xmlns="http://www.w3.org/2000/svg">']
+    parts.append('<rect x="218" y="20" width="468" height="640" rx="14" fill="#eae6d9"/>')
     def projected(points):
         return " ".join(f"{u:.2f},{v:.2f}" for u,v in (project(x,y) for x,y in points))
     # Match the terrain generator's first-wins rule and preserve unpainted holes.
-    frame = Polygon([survey.pixel(p) for p in ((241,20),(686,20),(686,660),(241,660))])
+    frame = Polygon([survey.pixel(p) for p in ((218,20),(686,20),(686,660),(218,660))])
     colors = dict(vial="#bfbeb6", asphalt="#bfbeb6", llamborda="#b2b1ab", carril="#cc695c",
                   ratlla="#fffdf9", franja="#fffdf9", saulo="#e2c9a1", grass="#adc383",
                   court="#fffdf9", escocell="#c0ad85", llosa="#fcf9eb", terrace="#d7baa5",
@@ -48,38 +131,39 @@ def render():
             parts.append(f'<path d="{path}" fill="{color}" fill-rule="evenodd"/>')
     for step,_ in survey.surface.stairs:
         parts.append(f'<polygon points="{projected(step.exterior.coords)}" fill="#fffdf0" stroke="#9e8d75" stroke-width=".58"/>')
-    for name in ("north","valles","garraf","sw_return","sw_edge","terrace","planter","stair_west","stair_east","property_line"):
+    street = load(ROOT/"street-fronts.json")
+    patio = street["patio_valles"]
+    for first,last,*_ in street["frontage_west"]:
+        origin,end = survey.pixel(first),survey.pixel(last)
+        dx,dy = direction(origin,end)
+        depth = patio["depth"] if first==patio["corner"] else 3.55
+        ring = [origin,end,xy_add(end,(-dy,dx),depth),xy_add(origin,(-dy,dx),depth)]
+        parts.append(f'<polygon points="{projected(ring)}" fill="#ead49d" stroke="#846743" stroke-width="1"/>')
+    fence = [survey.pixel(patio[k]) for k in ("corner","fence")]
+    parts.append(f'<polyline points="{projected(fence)}" stroke="#464542" stroke-width="1.7"/>')
+    for name in ("north","valles","garraf","sw_return","sw_edge","terrace","ramp","stair_west","stair_east","property_line"):
         wall = [node[0] for node in survey.surface.profiles[name]]
         if name == "sw_return":
             wall = wall[:4]  # Match the open top exit in park_structures.
         if name == "sw_edge":
             wall = wall[1:]  # The retaining wall starts at the landing in escalera_sw.build_sw.
-        parts.append(f'<polyline points="{projected(wall)}" fill="none" stroke="#947454" stroke-width="2"/>')
+        # The terrace terrain includes the landing in its outline. There is
+        # no retaining wall across that edge, matching park_structures.
+        landing = 2+len(survey.surface.profiles["ramp"])
+        runs = (wall[:landing],wall[landing:]) if name=="terrace" else (wall,)
+        for run in runs:
+            parts.append(f'<polyline points="{projected(run)}" fill="none" stroke="#947454" stroke-width="2"/>')
     for item in survey.park:
         if item["kind"] == "pergola":
             parts.append(f'<polygon points="{projected(survey.features[item["id"]])}" fill="#b69571"/>')
         elif item["kind"] == "fence":
             parts.append(f'<polyline points="{projected(survey.features[item["id"]])}" stroke="#694027" stroke-width="2.8" fill="none"/>')
-    # The green line from the original brief is a survey footprint. Both
-    # playable limits also include the extension used to build the player clip.
-    old = load(ROOT/"geodatos/perimeter-r8.geojson")["properties"]
-    boundary8 = Polygon([local(p) for p in old["epsg25831_ring"]]).union(
-        Polygon([survey.pixel(p) for p in old["north_player_clip"]["extension"]]))
-    boundary9 = survey.player_boundary  # Survey reads geodatos/perimeter.geojson.
-    assert boundary8.geom_type == "Polygon" and not boundary8.interiors
-    for extra in get_parts(boundary9.difference(boundary8)):
-        if extra.geom_type == "Polygon" and extra.area > .01:
-            parts.append(f'<polygon points="{projected(extra.exterior.coords)}" fill="#33b797" fill-opacity=".26"/>')
-    # Draw the complete rings. The solid line covers the old dashes wherever
-    # their paths coincide, leaving only the changed stretch visible in purple.
-    for version, ring, color, dash in ((8, boundary8, "#792d80", ' stroke-dasharray="6 4"'),
-                                      (9, boundary9, "#006454", "")):
-        outline = projected(ring.exterior.coords)
-        parts.append(f'<g id="boundary-r{version}" fill="none" stroke-linejoin="round"{dash}>'
-                     f'<title>Límite de juego de R{version}</title>'
-                     f'<polyline points="{outline}" stroke="#fffdf3" stroke-width="4.3"/>'
-                     f'<polyline points="{outline}" stroke="{color}" stroke-width="2.6"/></g>')
-    benches, gates = [], []
+    outline = projected(survey.player_boundary.exterior.coords)
+    parts.append('<g id="boundary-r10" fill="none" stroke-linejoin="round">'
+                 '<title>Límite de juego de R10</title>'
+                 f'<polyline points="{outline}" stroke="#fffdf3" stroke-width="4.3"/>'
+                 f'<polyline points="{outline}" stroke="#006454" stroke-width="2.6"/></g>')
+    benches, gates, pins = [], [], {}
     trees = "lledoner ombra_garraf platan pollancre arbre_parc arbre_parc_alt arbre_jove alzina olivera_placa arbrat_placeta alber_escala".split()
     for block in vmf.split("entity\n{")[1:]:
         data = dict(re.findall(r'"([^"]+)" "([^"]+)"',block))
@@ -88,6 +172,16 @@ def render():
         model = Path(data["model"]).stem
         x,y,_ = [float(n)/UNITS for n in data["origin"].split()]
         px,py = project(x,y)
+        if model in ("escala_pati", "font_valles"):
+            assert model not in pins, model
+            if model=="escala_pati":
+                treads = patio_steps(x,y,float(data["angles"].split()[1]))
+                for step in treads:
+                    for face in get_parts(step):
+                        parts.append(f'<polygon points="{projected(face.exterior.coords)}" fill="#f3e4d7" stroke="#944522" stroke-width=".48"/>')
+                if treads:
+                    px,py = project(*union_all(treads).centroid.coords[0])
+            pins[model] = (px,py)
         if model.split("_h")[0] in trees:
             parts.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="6" fill="#50713e" opacity=".63"/>')
         elif model == "margallo_nord":
@@ -109,7 +203,7 @@ def render():
                   '<text x="417" y="580" transform="rotate(-29 417 580)">C. del Garraf</text>',
                   '<text x="562" y="414">Porxo</text>','<text x="363" y="456">Pista</text>',
                   '<text x="437" y="66">Cruce norte</text>', '<text x="369" y="259">Juegos</text>',
-                  '<text x="312" y="585">Escalera</text>',
+                  '<text x="312" y="585">Escalera sur</text>',
                   '<text x="275" y="73" text-anchor="middle">N</text>',
                   '<path d="M275 80l-7 22 7-5 7 5Z"/>'])
     parts.append(f'<path d="M303 96h{10/scale:.3f}" stroke="#4a5640" stroke-width="3"/><text x="303" y="89">10 m</text></g>')
@@ -131,27 +225,45 @@ def render():
         last = survey.features["vallado-juegos-" + GATES[i-1][1]][-1]
         x,y = project((first[0]+last[0])/2, (first[1]+last[1])/2)
         shot,label = links[name]
-        gates.append(f'<a href="#{shot}" class="gate" id="gate-{name}" aria-label="Ver puerta {label}">'
+        gates.append(f'<a href="CompararR9.html#{shot}" class="gate" id="gate-{name}" aria-label="Ver puerta {label} en R9">'
                      f'<title>Puerta {label}</title><g transform="translate({x:.2f} {y:.2f})">'
                      '<circle r="11" fill="transparent"/><path d="M0 -7L7 0 0 7 -7 0Z" '
                      'fill="#ffbc37" stroke="#743217" stroke-linejoin="round" stroke-width="1.8"/></g></a>')
     parts.append('<g id="gates">'+''.join(gates)+'</g>')
-    # Select either trace from the table in the viewer.
-    routes = {key: tuple(map(float,coords.split(','))) for key,coords in
-              re.findall(r'walk\("(nord_roig|nord_creu)",\s*([\d.,\s]+)\)',lua)}
-    for key in ("nord_roig","nord_creu"):
-        x,y,u,v = routes[key]
+    points = ramp_geometry(lua)
+    path = "M" + "L".join(f"{x} {y}" for x,y in points)
+    parts.append('<a id="ramp" href="#02-rampa" aria-label="Ver rampa junto al parque" fill="none" '
+                 'stroke-linecap="round" stroke-linejoin="round"><title>Subida desde los juegos</title>'
+                 f'<path d="{path}" stroke="transparent" stroke-width="16"/>'
+                 f'<path d="{path}" stroke="#fffdf3" stroke-width="7"/>'
+                 f'<path d="{path}" stroke="#a74821" stroke-width="4.5"/></a>')
+    traces = {k:a+b for k,a,b in zip(RAMP, points, points[1:])}
+    traces.update(fountain_geometry(lua))
+    for key,(x,y,u,v) in traces.items():
         parts.append(f'<g id="route-{key}" class="trace" stroke-linecap="round">'
-                     f'<path d="M{x} {y}L{u} {v}" stroke="#fff" stroke-width="5"/>'
-                     f'<path d="M{x} {y}L{u} {v}" stroke="#192634" stroke-width="2.4"/>'
+                     f'<path d="M{x} {y}L{u} {v}" stroke="#fff" stroke-width="5.6"/>'
+                     f'<path d="M{x} {y}L{u} {v}" stroke="#192634" stroke-width="3.3"/>'
                      f'<circle cx="{x}" cy="{y}" r="3" fill="#fff" stroke="#192634" stroke-width="1.5"/>'
                      f'<circle cx="{u}" cy="{v}" r="3" fill="#192634"/></g>')
+    for model, slug, label, icon in (
+            ("font_valles", "11-aigua", "Fuente de Mestre Joan Llongueras",
+             '<path d="M0 -7Q-5 0 -5 2A5 5 0 1 0 5 2Q5 0 0 -7Z" fill="#11618c"/>'),
+            ("escala_pati", "04-pati", "Escalera del patio de Vallès",
+             '<path d="M-6 6V2H-2V-2H2V-6H6M-6 6H6V-6" fill="#873827" stroke="#873827" stroke-width="1.2"/>')):
+        if model in pins:
+            px,py = pins[model]
+            parts.append(f'<a id="pin-{model}" class="pin" href="#{slug}" transform="translate({px:.2f} {py:.2f})" '
+                         f'aria-label="Ver {label.lower()}"><title>{label}</title><g>'
+                         f'<circle r="9" stroke="#5d503e" stroke-width=".8" fill="#fffdf3"/>{icon}</g></a>')
     return '\n'.join(parts+['</svg>'])
 
 
 if __name__=="__main__":
     page = ROOT/"Comparar.html"
     html = page.read_text(encoding='utf-8')
-    start = html.index('<!-- plano -->')+len('<!-- plano -->')
-    stop = html.index('<!-- fin plano -->')
-    page.write_text(html[:start]+'\n'+render()+'\n'+html[stop:],encoding='utf-8')
+    for key, renderer in (("plano",render),("pruebas",render_results)):
+        marker = f'<!-- {key} -->'
+        start = html.index(marker)+len(marker)
+        stop = html.index(f'<!-- fin {key} -->')
+        html = html[:start]+'\n'+renderer()+'\n'+html[stop:]
+    page.write_text(html,encoding='utf-8')

@@ -1,8 +1,24 @@
 # Estado de Santa Oliva
 
+## R10 · Escalera del patio, rampa y fuente de Vallès
+
+[Comparador](Comparar.html) · [Medidas y referencias](RAMPA.md) · [Control en R9](capturas/base-r9/prueba-motor.txt) · [Registro de R10](capturas/revision-rampa/prueba-motor.txt)
+
+La escalera se trasladó al patio de la casa y se reconstruyeron sus dos tramos, el rellano y la puerta lateral. El paseo bajo y la terraza ahora se comunican mediante una rampa continua. Junto al cruce se añadió la fuente del Mestre Joan Llongueras y se recolocaron el banco, las farolas, las señales y los aparcabicis.
+
+El mismo ensayo de colisión registró siete bloqueos en la R9 y ninguno en los 62 recorridos de la R10. Se revisaron las tres puertas del recinto, los 108 apoyos de bancos y papeleras y los 741 archivos empotrados en el BSP. El control de las copas comprueba además que las ramas de los árboles próximos dejan libre una franja central de 1,30 m por 2,10 m a lo largo de la rampa.
+
+El BSP final de 104.503.640 bytes incorpora iluminación LDR y HDR. El compilador usó 63.960 de 65.536 planos de Source (97,6 %). VRAD informó de 22 subdivisiones de área nula en cada pasada y de la ausencia del archivo opcional `lights.rad`. Las herramientas también avisaron de la falta de `cfg/mount.cfg` en la carpeta temporal. La compilación terminó sin fugas.
+
+SHA-256 del BSP publicado en esta revisión
+
+```
+C35534B26F59CEC577B66020413409F58EFC3788540C8E19340464AF47074BFA
+```
+
 ## R9 · Entradas, mobiliario y límite de Vallès
 
-[Comparador](Comparar.html) · [Decisiones y medidas](PUERTAS.md) · [Prueba repetida sobre R8](capturas/base-r8/prueba-motor.txt) · [Registro de R9](capturas/revision-puertas/prueba-motor.txt)
+[Comparador](CompararR9.html) · [Decisiones y medidas](PUERTAS.md) · [Prueba repetida sobre R8](capturas/base-r8/prueba-motor.txt) · [Registro de R9](capturas/revision-puertas/prueba-motor.txt)
 
 La R8 cortaba el recorrido sobre el rojo en la muestra 8 de 116 y la diagonal en la 15 de 156. El perímetro ampliado conserva el anterior y añade 167,58 m² al norte. Los dos recorridos, sus vueltas y los pasos por el asfalto quedan libres.
 

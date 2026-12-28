@@ -46,6 +46,8 @@ $santaPython = '.venv/Scripts/python.exe'
 & $santaPython escalera_sw.py
 & $santaPython puertas.py
 & $santaPython mobiliari.py
+& $santaPython font_valles.py
+& $santaPython make_rampa.py
 & $santaPython generate_map.py --catastro geodatos/catastro_lidar.json
 & $santaPython compile_map.py ttt_santa_oliva.vmf --pack assets
 ```
@@ -54,16 +56,26 @@ Los últimos pasos sustituyen materiales y mallas de revisiones anteriores. Ejec
 
 Ejecuta `puertas.py` para crear los tres materiales de las hojas móviles. `make_playground.py` genera los postes y las bisagras fijas. `mobiliari.py` compila bancos y papeleras a partir de la madera de `.scans/`. Admite la misma opción `--cache` que `make_scans.py`. El propio generador del VMF coloca el mobiliario y construye las puertas con entidades de Source.
 
+`make_streets.py` genera la escalera y la carpintería del patio de Vallès. `font_valles.py` construye la fuente con el desagüe y crea los acabados de metal. Ejecuta a continuación `make_rampa.py` para preparar el panel, el armario y la canaleta de la plaza. Los perfiles de la rampa están en `park-levels.json`. Mantén alineados los cinco puntos de `ramp` con los puntos tercero a séptimo de `terrace`.
+
 El script de escaneos comprueba cada SHA-256 de `scans.json` y guarda los originales en `.scans/`. Admite `--cache RUTA` para reutilizar una descarga. Para recompilar el VMF con los recursos de `assets/` puedes omitir toda la regeneración. La compresión de las texturas se probó con Pillow 13.
 
 El cruce de alturas LiDAR requiere las rejillas y los controles publicados en `geodatos/`. Consulta su [guía de procedencia y regeneración](geodatos/README.md) para reconstruirlos. Conserva los archivos catastrales originales en la caché de generación según su licencia.
 
 ## Verificación
 
-Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-puertas` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
+Para repetir las 15 capturas en Windows con Steam abierto, utiliza PowerShell 7 desde esta carpeta. Sustituye la ruta de ejemplo por la carpeta que contiene `gmod_win64.exe`. El comando abre una instancia de prueba, actualiza las imágenes y el registro en `capturas/revision-rampa` y cierra únicamente esa instancia. Puedes indicar otro directorio de capturas con `-OutputDir` y otro BSP con `-Bsp`.
 
 ```powershell
 ./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod'
+```
+
+### Serie de control de la R9
+
+Conserva el BSP anterior para repetir las 15 cámaras de la R10 con el mobiliario y los materiales de la R9. El parámetro `-BaseR9` selecciona `tests/capture_base_r9.lua` y guarda el resultado en `capturas/base-r9/`. Los seis bloqueos en la rampa y el del acceso a la fuente corresponden a la geometría antigua. Las capturas originales de las puertas siguen en `capturas/revision-puertas/`.
+
+```powershell
+./tests/test_casas.ps1 -Gmod 'D:/SteamLibrary/steamapps/common/GarrysMod' -BaseR9 -Bsp 'D:/SteamLibrary/steamapps/common/GarrysMod/garrysmod/maps/ttt_santa_oliva_r9.bsp'
 ```
 
 ### Serie de control de la R8
@@ -88,13 +100,13 @@ Para comprobar el perfil de las dos escaleras del parque, la cobertura de la mal
 
 ```powershell
 & $santaPython check_canopies.py
-& $santaPython check_levels.py --log capturas/revision-puertas/prueba-motor.txt
-& $santaPython check_streets.py --log capturas/revision-puertas/prueba-motor.txt
+& $santaPython check_levels.py --log capturas/revision-rampa/prueba-motor.txt
+& $santaPython check_streets.py --log capturas/revision-rampa/prueba-motor.txt
 & $santaPython tests/build_plan.py
 & $santaPython tests/check_gallery.py
 ```
 
-Tras regenerar el VMF, `tests/build_plan.py` actualiza el plano de `Comparar.html`. La prueba `tests/check_gallery.py` exige 30 capturas de 1280 × 720, las mismas 15 cámaras por versión y que los trayectos `nord_roig` y `nord_creu` pasen de bloqueados a libres. Si cambia el mobiliario, actualiza en la prueba de Lua los orígenes y ángulos de `seats` y `bins` según el VMF. El control de galería comprueba que coinciden.
+Tras regenerar el VMF y obtener los dos registros, `tests/build_plan.py` actualiza el plano y la tabla de recorridos de `Comparar.html`. La prueba `tests/check_gallery.py` exige 30 capturas de 1280 × 720, las mismas 15 cámaras por versión y todos los recorridos libres en R10. También comprueba que la serie de control reproduce los bloqueos en `rampa_final`, `rampa_final_inv` y `font_pas`. Si cambia el mobiliario, actualiza en la prueba de Lua los orígenes y ángulos de `seats` y `bins` según el VMF. El control de galería comprueba que coinciden.
 
 En la instancia temporal, el jugador acciona las tres puertas con la orden `IN_USE`. El registro conserva las posiciones angulares, los cruces con el volumen de colisión del jugador y los resultados de cierre. Para revisar una compilación preliminar indica `--fast --bsp RUTA` en `check_streets.py` junto con el registro de esa prueba. Para la entrega se exigen ambas iluminaciones.
 

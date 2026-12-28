@@ -36,9 +36,15 @@
     [[624,535],[633,557],"plaster_light",[[0.42,0,"garatge"],[0.65,3.08,"balco"],[0.61,6.58,"persiana"]]],
     [[633,557],[641,581],"plaster_sand",[[0.26,0,"porta"],[0.7,1,"reixa"],[0.44,3.18,"balco_doble"],[0.4,6.76,"finestra"]]]
   ],
+  "patio_valles": {
+    "source": "Street View, Carrer Vallès, marzo de 2025. Alzado sur y escalera desde el patio y alzado crema de tres huecos desde el parque. Posiciones aproximadas sobre la ortofoto. Los tramos ocultos, las contrahuellas y el fondo de la terraza son estimaciones.",
+    "views": ["https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.54704,1.893403&heading=321&pitch=2&fov=58", "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.5471309,1.8934208&heading=295&pitch=2&fov=95"],
+    "corner": [261,417],
+    "fence": [253,440],
+    "depth": 7.24
+  },
   "frontage_west": [
-    [[261,417],[273,390],"plaster_light",7.83,[[0.29,1.67,"porta"]]],
-    [[273,390],[296,354],"plaster_sand",8.13,[[0.17,3.52,"finestra"],[0.5,3.52,"finestra"],[0.83,3.52,"finestra"]]],
+    [[261,417],[296,354],"plaster_sand",7.83,[[0.17,2.38,"finestra_pati"],[0.53,1.97,"finestral_pati"],[0.86,2.38,"finestra_pati"]]],
     [[296,354],[335,307],"plaster_light",8.58,[[0.16,3.24,"arc_valles"],[0.5,3.24,"arc_valles"],[0.84,3.24,"arc_valles"],[0.5,0,"garatge_clar"]]]
   ]
 }

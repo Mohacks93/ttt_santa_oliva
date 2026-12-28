@@ -1,0 +1,6 @@
+VertexLitGeneric
+{
+ "$basetexture" "santa_oliva/font_humida"
+ "$surfaceprop" "concrete"
+ "$translucent" "1"
+}

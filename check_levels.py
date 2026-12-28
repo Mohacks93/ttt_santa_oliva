@@ -22,6 +22,30 @@ R9_ROUTES = {"nord_roig", "nord_creu", "nord_retorn", "nord_tornada", "nord_ampl
              "passeig_c", "passeig_d", "passeig_e", "tornar_nord", "tornar_centre", "tornar_est"}
 
 
+RAMP_PATH = ("rampa_peu", "rampa_tram", "rampa_alt", "rampa_final", "rampa_sortida")
+R10_ROUTES = set(RAMP_PATH) | {k+"_inv" for k in RAMP_PATH} | {
+    "font_carrer","font_banc","font_pas","valles_casa"}
+
+
+def check_ramp(survey):
+    lower=survey.surface.profiles["ramp"]
+    upper=survey.surface.profiles["terrace"][2:2+len(lower)]
+    assert len(lower)==5 and lower[-1][0]!=upper[-1][0]
+    middle=[]
+    for (a,_,low,_),(b,high,_,_) in zip(lower,upper):
+        assert abs(low-high)<1e-6
+        middle.append(tuple((x+y)/2 for x,y in zip(a,b)))
+    path=LineString(middle)
+    free=min(LineString([row[0] for row in lower]).distance(path)-.475/2,
+             LineString([row[0] for row in upper]).distance(path)-.485/2)
+    assert free>1, free
+    z=[survey.ground(path.interpolate(i/256,normalized=True).coords[0]) for i in range(257)]
+    slope=[256*(b-a)/path.length for a,b in zip(z,z[1:])]
+    assert min(slope)>.11 and max(slope)<.14
+    assert abs(z[-1]-6.52)<.001 and abs(z[0]-3.71)<.001
+    print(f"Rampa de {path.length:.2f} m, desnivel {z[-1]-z[0]:.2f} m y paso libre de al menos {free*2:.2f} m")
+
+
 def old_ground(survey, p):
     """Referencia de la malla regular usada hasta la revisión d3fd363."""
     x = bisect_right(TERRAIN_X, p[0])-1
@@ -45,7 +69,7 @@ def check_stairs(survey):
 
 def compare(survey):
     profiles = survey.surface.profiles
-    for name in ("valles", "garraf", "terrace", "planter", "property_line"):
+    for name in ("valles", "garraf", "terrace", "ramp", "property_line"):
         length = LineString([r[0] for r in profiles[name]]).length
         print(f"{name:15} {length:.2f} m")
     # Same raster used by the generator. This checks interpolation, not field accuracy.
@@ -119,6 +143,19 @@ def check_engine(survey, log):
                             for stage,opened in [("closed",False),("open",True),("latched",False),
                                                  ("return",True),("shut",False)]],(name,states)
         print("Tres puertas, dos ciclos de uso por puerta con colisión al cerrar y paso en ambos sentidos")
+    if "font_valles.mdl" in data or log.parent.name=="revision-rampa" or labels & R10_ROUTES:
+        expected.update(R10_ROUTES)
+        for key in RAMP_PATH:
+            def profile(label):
+                line=next(row for row in routes if row.startswith(f"SANTA_ROUTE {label} "))
+                match=re.search(r"from=([\d.]+) to=([\d.]+) maxstep=([\d.]+)",line)
+                assert match,line
+                start,end,delta=map(float,match.groups())
+                assert delta<.04,line
+                return start,end
+            a,b=profile(key)
+            c,d=profile(key+"_inv")
+            assert abs(a-d)<.01 and abs(b-c)<.01,(key,a,b,c,d)
     assert labels == expected, (expected - labels, labels - expected)
     assert len(routes) == len(expected), "Recorridos duplicados en el registro"
     assert all(" OK " in line for line in routes), routes
@@ -141,6 +178,7 @@ if __name__ == "__main__":
     assert unary_union(patches).symmetric_difference(box(*survey.surface.bounds)).area < .00001
     check_stairs(survey)
     check_north(survey)
+    check_ramp(survey)
     compare(survey)
     if args.log:
         check_engine(survey, args.log)

@@ -28,6 +28,10 @@ BENCHES = (
 )
 
 BINS = (
+    dict(id="papelera-fuente", kind="bin", model="paperera_passeig",
+         center=(613.8,146.5), axis=(620,141,612,163), faces=(597,140)),
+    dict(id="papelera-rampa", kind="bin", model="paperera_passeig",
+         center=(561,188), axis=(568.5,169,565.5,202), faces=(540,186)),
     dict(id="papelera-valla", kind="bin", model="paperera_passeig",
          center=(526.2,231), axis=(522,234,536,271), faces=(554,220)),
     dict(id="papelera-curva", kind="bin", model="paperera_passeig",

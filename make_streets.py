@@ -42,6 +42,114 @@ def rail(mesh, w):
             block(mesh, "prop_iron", side*w/2, i*.109, .46, .018, .018, .92)
 
 
+def patio_valles():
+    """South courtyard and the three timber windows, Carrer Vallès, March 2025.
+
+    The VMF positions the mesh at the outer corner of the white return.
+    Local X points towards the street and Y along the front. Risers and
+    clearances in the private garden are estimated from the two panoramas.
+    """
+    m = []
+    steel, zinc = "prop_iron", "prop_galvanized"
+
+    def quad(mat,a,b,c,d):
+        for points,uv in (((a,b,c),((0,0),(1,0),(1,1))),
+                          ((a,c,d),((0,0),(1,1),(0,1)))):
+            triangle(mat, [xyz(*p) for p in points], uv, m)
+
+    def handrail(a,b,n):
+        # Use rectangular steel sections with two slim horizontal bars.
+        a,b = np.array(a),np.array(b)
+        dx,dy,_ = b-a
+        axis = np.array((-dy,dx,0.))/math.hypot(dx,dy)
+        for i in range(n):
+            x,y,z = a+(b-a)*i/n
+            block(m,steel,x,-y,z+.416,.033,.033,1.087)
+        for z,w in ((.304,.014),(.598,.014),(.932,.034)):
+            offsets = [axis*(i*w/2) + (0,0,z+j*w/2)
+                       for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+            for u,v in zip(offsets,offsets[1:]+offsets[:1]):
+                quad(steel,a+u,a+v,b+v,b+u)
+
+    # Each step has its own horizontal plane. The sides meet a sloping
+    # underside instead of re-applying the cumulative rise to a box height.
+    def flight(origin,axis,count,rise,width):
+        start=np.array(origin)
+        u=np.array(axis)
+        v=np.array((-u[1],u[0],0.))
+        def q(i,x,z):
+            return start+u*(.28*i)+v*(width*x)+(0,0,rise*z)
+        for i in range(count):
+            a,b,c,d=q(i,0,i),q(i,1,i),q(i,1,i+1),q(i,0,i+1)
+            e,f=q(i+1,0,i+1),q(i+1,1,i+1)
+            quad("marc",a,d,c,b)
+            quad("marc",d,e,f,c)
+            # Narrow shadow cast by the tile nose across the riser.
+            drop=np.array((0,0,.022))
+            lip=u*.006
+            quad("persiana_fosca",d-lip-drop,d-lip,c-lip,c-lip-drop)
+            for side,(l,r) in enumerate(((d,e),(c,f))):
+                p=q(i,side,i-.97)
+                s=q(i+1,side,i+.03)
+                quad("blanc",*((p,s,r,l) if not side else (p,l,r,s)))
+        quad("blanc",q(0,0,-.97),q(0,1,-.97),q(count,1,count-.97),q(count,0,count-.97))
+
+    landing = 1.72
+    flight((-1.87,-4.25,0),(0,1,0),10,.172,1.21)
+    flight((-3.08,-.08,landing),(-1,0,0),12,.185,1.37)
+    block(m,"marc",-1.69,.75,landing-.106,2.78,1.4,.212)
+    block(m,"blanc",-1.64,.745,.66,2.47,1.28,1.735)
+    block(m,"marc",-6.715,.765,3.83,.55,1.37,.22)
+    handrail((-1.94,-4.15,.172),(-1.94,-1.4,landing),4)
+    handrail((-1.94,-1.4,landing),(-.356,-1.4,landing),2)
+    handrail((-.356,-1.4,landing),(-.356,-.07,landing),2)
+    block(m,steel,-.356,.07,landing+.464,.033,.033,.972)
+
+    # Narrow grey entry door with recessed grille and a round wall light.
+    x=-1.195
+    block(m,"persiana_fosca",x,.056,landing+1.046,.87,.09,2.092)
+    block(m,"cortina",x,.105,landing+1.26,.68,.018,1.42)
+    for i in range(10):
+        block(m,zinc,x+(i-4.5)*.069,.124,landing+1.26,.013,.024,1.428)
+    for s in (-1,1):
+        block(m,zinc,x+s*.441,.09,landing+1.04,.045,.086,2.16)
+    block(m,zinc,x,.086,landing+2.10,.932,.083,.045)
+    block(m,steel,x-.317,.163,landing+.975,.111,.072,.036)
+    branch(xyz(x,-.036,landing+2.38),xyz(x,-.128,landing+2.38),4.6,4.6,m,steel)
+    branch(xyz(x,-.128,landing+2.38),xyz(x,-.174,landing+2.38),3.64,3.13,m,"prop_diffuser")
+    # Exterior vent pipe returning over the ceramic parapet.
+    branch(xyz(-.508,-.148,4.845),xyz(-.508,-.148,6.865),3.44,3.44,m,zinc)
+    for z in (4.883,5.493,6.747):
+        branch(xyz(-.508,-.148,z),xyz(-.508,-.148,z+.036),3.94,3.94,m,steel)
+    branch(xyz(-.508,-.148,6.864),xyz(-.508,-.148,6.932),5.15,5.15,m,steel)
+
+    # Two terra-cotta pots on the wall side of the upper treads.
+    for i in (1,5):
+        x,y,z=-3.08-.28*(i+.5),-.294,landing+.185*(i+1)
+        branch(xyz(x,y,z),xyz(x,y,z+.244),3.49,5.46,m,"rajola")
+        branch(xyz(x,y,z+.216),xyz(x,y,z+.263),5.8,5.8,m,"rajola")
+        for a in (0,math.pi*.5):
+            d=.203*math.cos(a)
+            e=.203*math.sin(a)
+            quad("brot_fosc",(x-d,y-e,z+.236),(x+d,y+e,z+.236),
+                 (x+d,y+e,z+.69),(x-d,y-e,z+.69))
+    save("escala_pati",m)
+
+    for name,w,h in [("finestra_pati",1.24,1.18),("finestral_pati",1.71,1.59)]:
+        m=[]
+        for i in (-1,1):
+            center=i*w*.25
+            quad("cortina",(center-w*.25,-.011,0),(center+w*.25,-.011,0),
+                 (center+w*.25,-.011,h),(center-w*.25,-.011,h))
+        for pos in (-1,0,1):
+            block(m,"fusta",pos*(w/2-.032),.041,h/2,.065,.067,h)
+        for z in (.037,h-.037,h-.388):
+            block(m,"fusta",0,.044,z,w-.051,.072,.06)
+        block(m,"marc",0,.041,-.055,w+.062,.171,.071)
+        block(m,"rajola",0,.067,-.019,w+.089,.218,.029)
+        save(name,m)
+
+
 def joinery():
     for name, w, h, style in (
         ("finestra", .99, 1.24, "window"), ("reixa", .94, 1.34, "bars"),
@@ -135,18 +243,7 @@ def joinery():
     block(mesh, "prop_iron", 0,.28,-.43,.045,.67,.042)
     branch(xyz(0,0,-.8), xyz(0,-.5,-.43), .93, .93, mesh, "prop_iron")
     save("fanal_paret", mesh, "metal")
-    mesh = []
-    for i in range(10):
-        block(mesh, "marc", 1.26-i*.28,.69,.086+i*.177, .282,1.38,.175+i*.354)
-    block(mesh,"marc",-2.06,.69,.881,1.34,1.38,1.765)
-    for i in (0,3,6,9):
-        x=1.26-i*.28
-        block(mesh,"prop_iron",x,1.35,.61+i*.177,.041,.045,.98)
-    for dz in (.58,1.01):
-        branch(xyz(1.37,-1.35,dz+.073),xyz(-1.36,-1.35,dz+1.80),.85,.85,mesh,"prop_iron")
-        block(mesh,"prop_iron",-2.04,1.35,dz+1.79,1.37,.043,.043)
-    block(mesh,"prop_iron",-2.69,1.35,2.24,.043,.043,.98)
-    save("escala_pati",mesh)
+    patio_valles()
     mesh = []
     branch(xyz(0,0,-.25),xyz(0,0,2.88),1.25,1.25,mesh,"prop_galvanized")
     block(mesh,"prop_galvanized",0,.055,2.43,.67,.05,.67)

@@ -172,12 +172,12 @@ def check_junctions(survey, zones, props):
 def check_furniture(survey, zones, items, placements, trees):
     """Check all four feet, the full footprint and the direction of each seat."""
     inventory = Counter(name for name, _, _ in placements)
-    assert inventory == {"banc_llistons":14, "banc_passeig":11, BIN:2}, inventory
+    assert inventory == {"banc_llistons":13, "banc_passeig":12, BIN:4}, inventory
     expected = {}
     for item in [i for i in items if i["kind"]=="bench"] + list(BENCHES+BINS):
         key = item["id"]
         model = item.get("model", "banc_llistons")
-        if key.startswith(("banco-norte-","banco-juegos-")):
+        if key.startswith(("banco-norte-","banco-juegos-","banco-paso-norte")):
             model = "banc_passeig"
         p = survey.pixel(item["center"])
         axis = item["axis"]
@@ -194,7 +194,7 @@ def check_furniture(survey, zones, items, placements, trees):
 
     fence = MultiLineString([survey.features["vallado-juegos-"+name] for name,_ in FENCE_RUNS])
     walls = MultiLineString([[row[0] for row in survey.surface.profiles[name]]
-                             for name in ("terrace","planter")])
+                             for name in ("terrace","ramp")])
     footprints = {}
     feet = []
     for model,(x,y,z),(pitch,yaw,roll) in placements:
@@ -228,12 +228,50 @@ def check_furniture(survey, zones, items, placements, trees):
                 feet.append(error)
                 if model in ("banc_passeig",BIN):
                     mat = next((name for poly,name in zones if poly.covers(Point(q))),"saulo")
-                    assert mat == ("grass" if key.startswith("banco-juegos-") else "saulo"), (key,q,mat)
-    assert not expected and len(feet)==104, expected
+                    required = "grass" if key.startswith("banco-juegos-") else "saulo"
+                    if key in ("banco-paso-norte","papelera-fuente"):
+                        required="llamborda_nord"
+                    assert mat == required, (key,q,mat)
+    assert not expected and len(feet)==108, expected
     for a,b in itertools.combinations(footprints,2):
         assert footprints[a].disjoint(footprints[b]), (a,b)
-    print(f"25 bancos y dos papeleras del paseo, ejes y huellas verificados, "
-          f"104 apoyos de {min(feet):.2f} a {max(feet):.2f} mm sobre la malla")
+    print(f"25 bancos y cuatro papeleras, ejes y huellas verificados, "
+          f"108 apoyos de {min(feet):.2f} a {max(feet):.2f} mm sobre la malla")
+
+
+def check_ramp_trees(survey, instances):
+    """Player traces cannot catch leaves or branches of non-solid models."""
+    import numpy as np
+    west = survey.surface.profiles["ramp"]
+    east = survey.surface.profiles["terrace"][2:2+len(west)]
+    axis = [((np.array(a)+b)/2, z) for (a,_,z,_),(b,*_) in zip(west,east)]
+    path = LineString([p for p,z in axis])
+    tested = 0
+    for name,p,angles in instances:
+        if path.distance(Point(p[:2])) > 6:
+            continue
+        pitch,yaw,roll = angles
+        assert abs(pitch)+abs(roll) < 1e-6, name
+        smd = (ROOT / "model_source" / (name+".smd")).read_text().split("triangles")[1]
+        vertices = np.array([line.split()[1:4] for line in smd.splitlines()
+                             if line.startswith("0 ")], dtype=float) / UNITS
+        c,s = math.cos(yaw),math.sin(yaw)
+        vertices = vertices @ np.array([[c,s,0],[-s,c,0],[0,0,1]]) + p
+        # Reject triangles whose bounds overlap the centre strip up to head height.
+        for (a,z),(b,h) in zip(axis,axis[1:]):
+            length = math.dist(a,b)
+            u = (b-a)/length
+            xy = vertices[:,:2]-a
+            along = xy @ u
+            across = xy @ (-u[1],u[0])
+            above = vertices[:,2] - z - along*((h-z)/length)
+            bounds = np.stack((along,across,above),axis=1).reshape(-1,3,3)
+            inside = np.all(bounds.min(axis=1) < (length,.65,2.1), axis=1)
+            inside &= np.all(bounds.max(axis=1) > (0,-.65,0), axis=1)
+            assert not inside.any(), f"{name} invade la rampa junto a {a}"
+        tested += 1
+    assert tested, "No se encontró el arbolado de la rampa"
+    print(f"{tested} árboles y arbustos junto a la rampa, franja central de 1.30 × 2.10 m libre de ramas")
 
 
 def check_scene():
@@ -246,6 +284,8 @@ def check_scene():
         assert f'"material" "santa_oliva/{name}"' in vmf, name
     props = []
     placements = []
+    vegetation = []
+    species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa arbrat_placeta alber_escala".split()
     for block in vmf.split("entity\n{")[1:]:
         data = dict(re.findall(r'"([^"]+)" "([^"]+)"', block))
         if data.get("classname") != "prop_static":
@@ -255,10 +295,12 @@ def check_scene():
         pos = tuple(float(n) / UNITS for n in data["origin"].split())
         angles = tuple(math.radians(float(a)) for a in data["angles"].split())
         props.append((model.stem, pos[:2], angles[1]))
+        if model.stem.split("_h")[0] in species or model.stem in ("matoll","llorer_jardi"):
+            vegetation.append((model.stem,pos,angles))
         if model.stem in SEATS or model.stem==BIN:
             placements.append((model.stem,pos,angles))
     counts = Counter(name for name, p, yaw in props)
-    species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa arbrat_placeta alber_escala".split()
+    check_ramp_trees(survey, vegetation)
     trees = [p for name, p, yaw in props if name.split("_h")[0] in species]
     distances = [math.dist(a,b) for a,b in itertools.combinations(trees,2)]
     assert min(distances) > 1, min(distances)
@@ -306,7 +348,7 @@ def check_scene():
     for name,n in (("porta_serveis",1),("graons_valles",1),("pilona_valles",7),("tapa_valles",1),
                    ("embornal_garraf",4),("pantalla_garraf",3),("margallo_nord",3),
                    ("pas_blau",1),("pas_vianants",1),("placa_parking",1),("aparcabicis",3),("passama_west",1),("passama_east",1),("fanal_nord",2),
-                   ("senyal_doble",1),("fita_turisme",2),("gelosia_pergola",36),("heura_penjant",5)):
+                   ("senyal_doble",1),("fita_turisme",1),("font_valles",1),("reixa_font",1),("plafo_parc",1),("armari_font",1),("canal_font",7),("escala_pati",1),("gelosia_pergola",36),("heura_penjant",5)):
         assert counts[name] == n, (name, counts[name])
     assert counts["arc_valles"] == 3 and counts["ull_de_bou"] == 2
     assert sum(counts[model] for model in counts if re.search(r"_h[0-9]+$", model)) == 14
@@ -389,7 +431,7 @@ def check_build(log, bsp=ROOT/"ttt_santa_oliva.bsp", fast=False):
     lane = re.search(r"SANTA_LANE samples=(\d+) errors=0 max_mm=([\d.]+)", data)
     assert lane and int(lane[1]) >= 2600 and float(lane[2]) < 20, "Discontinuidad en Garraf"
     print(f"Garraf, {lane[1]} muestras de asfalto, salto máximo de {lane[2]} mm")
-    for label,count,name in (("FEET",100,"banco"),("BINS",4,"papelera")):
+    for label,count,name in (("FEET",100,"banco"),("BINS",8,"papelera")):
         feet = re.search(rf"SANTA_{label} count={count} min_mm=([-\d.]+) max_mm=([-\d.]+)", data)
         assert feet and -18 <= float(feet[1]) <= float(feet[2]) <= 6, f"Apoyos de {name}"
         print(f"{count} apoyos de {name}, entre {feet[1]} y {feet[2]} mm respecto al suelo del BSP")
