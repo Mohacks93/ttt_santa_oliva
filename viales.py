@@ -139,9 +139,9 @@ def detail(vmf,s):
     for i,pt in enumerate(((624,129),(619,151),(609,182))):
         prop("margallo_nord",pt,(math.cos(i*2),math.sin(i*2)),.87)
     # Service cupboard on the face of the retaining wall behind the play area.
-    a,b=px((536,327)),px((549,317))
+    a,b=px((555,271)),px((560,306))
     axis=direction(a,b)
-    p=xy_add(xy_add(a,axis,math.dist(a,b)/2),(axis[1],-axis[0]),.24)
+    p=xy_add(xy_add(a,axis,math.dist(a,b)*.72),(axis[1],-axis[0]),.225)
     street_prop(vmf,"porta_serveis",p,s.ground(p)-.032,axis)
     # Low ground cover around the two olive trees in the island.
     for k,(x,y) in enumerate([(630,87),(634,99),(644,89),(662,75),(648,106),

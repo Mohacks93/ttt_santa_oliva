@@ -1,5 +1,7 @@
 """Comprobar el terreno, los saltos y las cotas leídas del BSP en Sandbox."""
 import argparse
+import json
+import re
 from bisect import bisect_right
 from math import sqrt
 from pathlib import Path
@@ -13,6 +15,11 @@ from generate_map import ROOT, TERRAIN_X, TERRAIN_Y, Survey, terrain_plane, terr
 
 R8_ROUTES = {"jocs_unit", "jocs_tornada", "garraf_asc", "garraf_desc",
              "sw_centre", "sw_retorn", "nord_corba", "sw_sortida", "sw_entrada", "sw_pilones"}
+
+
+R9_ROUTES = {"nord_roig", "nord_creu", "nord_retorn", "nord_tornada", "nord_amplada",
+             "nord_asfalt", "nord_lateral", "nord_mestre", "passeig_a", "passeig_b",
+             "passeig_c", "passeig_d", "passeig_e", "tornar_nord", "tornar_centre", "tornar_est"}
 
 
 def old_ground(survey, p):
@@ -58,16 +65,25 @@ def check_north(survey):
     # The north cap is 485 mm wide, the barrier 250 mm wide. Measure the
     # distance between facing edges, in the XY plane, not an aisle centreline.
     cap=LineString([row[0] for row in survey.surface.profiles["north"]])
+    r8=json.loads((ROOT/"geodatos/perimeter-r8.geojson").read_text(encoding="utf-8-sig"))
+    clip=r8["properties"]["north_player_clip"]["extension"]
+    old=survey.perimeter.union(Polygon([survey.pixel(p) for p in clip]))
     widths=[cap.distance(area.exterior)-.485/2-.25/2
-            for area in (survey.perimeter,survey.player_boundary)]
-    assert .91 < widths[0] < .93 and 2.71 < widths[1] < 2.73, widths
+            for area in (survey.perimeter,old,survey.player_boundary)]
+    assert .91 < widths[0] < .93 and 2.71 < widths[1] < 2.73 and 6.38 < widths[2] < 6.39, widths
+    assert old.difference(survey.player_boundary).area < 1e-8
+    added=survey.player_boundary.area-old.area
+    assert 167.5 < added < 167.6
+    for segment in (((600,104),(604,57)),((546,104),(596,65)),((569,82),(616,82))):
+        swept=LineString([survey.pixel(p) for p in segment]).buffer(.125+16*.0254*sqrt(2))
+        assert survey.player_boundary.contains(swept) and not old.contains(swept)
     assert survey.perimeter.difference(survey.player_boundary).area < 1e-8
     # A Source hull has half-width 16 units in both XY axes.
     for y in (103,107):
         route=LineString([survey.pixel((x,y)) for x in (545,600)])
         assert survey.player_boundary.contains(route.buffer(.125+16*.0254*sqrt(2)))
         assert cap.distance(route) > .485/2+16*.0254*sqrt(2)
-    print(f"Paso norte, luz en planta de {widths[0]:.3f} a {widths[1]:.3f} m")
+    print(f"Paso norte, luz en planta de {widths[1]:.3f} a {widths[2]:.3f} m, +{added:.2f} m² dentro del perímetro")
 
 
 def check_engine(survey, log):
@@ -89,6 +105,20 @@ def check_engine(survey, log):
                          "nord_interior", "nord_baixada"))
     if r8:
         expected.update(R8_ROUTES)
+    if "paperera_passeig.mdl" in data or log.parent.name=="revision-puertas" or labels & R9_ROUTES:
+        expected.update(R9_ROUTES)
+        gates = re.findall(r"^SANTA_GATE (\w+) (\w+) yaw=([-\d.]+) hit=(\w+) clear=(\w+)",data,re.M)
+        assert len(gates)==15
+        for name in ("nord","centre","est"):
+            assert data.count("SANTA_USE porta_jocs_"+name)>=4, name
+            actions=re.findall(r"^SANTA_ACTOR "+name+r" side=(\d) yaw=([-\d.]+) lost=(-?\d+)",data,re.M)
+            assert [side for side,_,_ in actions[:4]]==["1","0","2","0"],(name,actions)
+            assert all(int(loss)==0 for _,_,loss in actions)
+            states=[(stage,abs(float(yaw)),hit,clear) for gate,stage,yaw,hit,clear in gates if gate==name]
+            assert states==[(stage,112 if opened else 0,str(not opened).lower(),str(opened).lower())
+                            for stage,opened in [("closed",False),("open",True),("latched",False),
+                                                 ("return",True),("shut",False)]],(name,states)
+        print("Tres puertas, dos ciclos de uso por puerta con colisión al cerrar y paso en ambos sentidos")
     assert labels == expected, (expected - labels, labels - expected)
     assert len(routes) == len(expected), "Recorridos duplicados en el registro"
     assert all(" OK " in line for line in routes), routes

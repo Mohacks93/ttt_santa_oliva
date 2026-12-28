@@ -22,9 +22,9 @@
     "area_m2": 4374,
     "perimeter_m": 284.6,
     "north_player_clip": {
-      "source": "R7. Captura marcada y aviso de bloqueo de paso en el extremo de Vallès. Sólo se corrige la colisión del jugador. La cara interior de la barrera sigue el borde norte de la franja verde para dejar libre el paso ante la coronación del muro.",
+      "source": "R9. Ampliación solicitada en la tercera captura para cruzar toda la franja roja de Vallès y el asfalto contiguo. El registro del perímetro verde se conserva como referencia topográfica.",
       "coordinate_system": "screenshot_2_pixels",
-      "extension": [[530, 107], [544, 97.5], [596, 97.5], [608, 98.5], [622, 111], [622, 113], [530, 113]]
+      "extension": [[512, 110], [548, 74], [587, 43], [606, 39], [621, 42], [635, 55], [636, 74], [631, 101], [630, 114], [590, 134], [522, 133]]
     },
     "epsg25831_bounds": [
       407702.94,

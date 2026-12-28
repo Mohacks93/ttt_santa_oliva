@@ -14,14 +14,17 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon
 
 from check_levels import R8_ROUTES
 from compile_map import verify_bsp
-from generate_map import ROOT, Survey, UNITS, xy_add, direction
+from generate_map import ROOT, Survey, UNITS, xy_add, direction, rectangle
+from mobiliari import BENCHES, BINS
 
 
 FENCE_RUNS = (("norte", 5), ("central", 4), ("sur", 2))
 PLAY_MODELS = {"caseta_escalada", "molla_roja", "molla_blava", "xarxa_jocs", "pont_jocs", "gronxadors"}
+SEATS = {"banc_llistons", "banc_passeig"}
+BIN = "paperera_passeig"
 
 
-def check_playground(survey, props, furniture):
+def check_playground(survey, props, furniture, lua):
     # Complete the three doorways temporarily to inspect the outer boundary.
     chains = [survey.features["vallado-juegos-" + name] for name, _ in FENCE_RUNS]
     border = Polygon(list(itertools.chain.from_iterable(chains)))
@@ -44,7 +47,7 @@ def check_playground(survey, props, furniture):
             assert math.dist(direction(a,b), (math.cos(yaw), math.sin(yaw))) < .001, model
 
     inside = Counter(name for name, p, _ in props if border.contains(Point(p)))
-    assert inside["banc_llistons"] == 2
+    assert inside["banc_passeig"] == 2 and not inside["banc_llistons"] and not inside[BIN]
     assert all(inside[name] == 1 for name in PLAY_MODELS)
     for item in furniture:
         if item["id"].startswith("banco-juegos-"):
@@ -54,10 +57,15 @@ def check_playground(survey, props, furniture):
             p, = [pos for name, pos, _ in props if name == model]
             assert math.dist(p, survey.pixel(item["center"])) < .003, model
 
-    lua = (ROOT / "tests/capture_casas.lua").read_text(encoding="utf-8-sig")
+    # R9 opens each leaf before trace-testing the corresponding entrance.
+    # Those three walks now share a Lua table with the hinge tests.
+    walks = re.findall(r'walk\("(jocs_[a-z]+)",\s*([\d.,\s]+)\)', lua)
+    gates = lua.split("local gates=",1)[1].split("for _,g in ipairs(gates)",1)[0]
+    walks.extend(("jocs_"+key,coords) for key,coords in
+                 re.findall(r'\{"(nord|centre|est)",([\d.,\s]+)\}',gates))
     routes = {}
-    for label, coords in re.findall(r'walk\("(jocs_[a-z]+)",\s*([\d.,\s]+)\)', lua):
-        x,y,u,v = map(float, coords.split(","))
+    for label, coords in walks:
+        x,y,u,v = map(float, coords.split(",")[:4])
         route = LineString([survey.pixel((x,y)), survey.pixel((u,v))])
         assert route.distance(fence) > 16/UNITS * math.sqrt(2) + .060, label
         routes[label] = route
@@ -66,7 +74,7 @@ def check_playground(survey, props, furniture):
     crossing = routes["jocs_unit"]
     assert border.contains(crossing) and list(crossing.coords)[::-1] == list(routes["jocs_tornada"].coords)
     assert .90 < crossing.intersection(Polygon(survey.features["paseo-diagonal-norte"])).length < 1.10
-    print(f"Recinto infantil de {border.area:.2f} m², seis juegos, dos bancos y tres accesos libres en planta")
+    print(f"Recinto infantil de {border.area:.2f} m², seis juegos, dos bancos y tres accesos con las puertas abiertas")
 
 
 def leaf_coverage(data):
@@ -91,12 +99,12 @@ def check_textures():
     folder = ROOT / "assets/materials/santa_oliva"
     patches = " ".join(record[0] for record in json.loads((ROOT / "park-wear.json").read_text()))
     groups = {
-        2048: "grass grass_dry relleu saulo masonry",
+        2048: "grass grass_dry relleu saulo masonry asfalt_garraf",
         1024: ("maons paredat maons_n paredat_n asphalt tree_bark escorca llisto court coping vial llosa walk terrace "
-               "asfalt_garraf formigo gespa_n pedra_n sorra_n ciment_n asfalt_n escocell " + patches),
+               "granulat_n roure_fumat pas_roig formigo gespa_n pedra_n sorra_n ciment_n asfalt_n escocell " + patches),
         128: "brins fulla_ventall_0 fulla_ventall_1 fulla_ventall_2",
         256: "senyal_p",
-        512: "granit_sw fosa_sw suro_blanc senyal_pas llamborda_nord pas_roig vorada panot panot_sud llamborda franja vorera carril ratlla lama terra_jardi brot_fosc brot_parc brot_plata",
+        512: "granit_sw fosa_sw suro_blanc senyal_pas llamborda_nord forja_parc vorada panot panot_sud llamborda franja vorera carril ratlla lama terra_jardi brot_fosc brot_parc brot_plata",
     }
     for size, names in groups.items():
         for name in names.split():
@@ -119,6 +127,14 @@ def check_textures():
         for stem in re.findall(r'"\$(?:basetexture|bumpmap|detail)"\s+"santa_oliva/([^"]+)"',
                                vmt.read_text(encoding="utf-8-sig"), flags=re.I):
             assert (folder / (stem + ".vtf")).exists(), (vmt.name, stem)
+    for name in ("asfalt_garraf","pas_roig","ratlla"):
+        assert '"$bumpmap" "santa_oliva/granulat_n"' in (folder/(name+".vmt")).read_text(), name
+    for finish,scan in (("ferro","dark"),("llisto","llisto"),("zinc","metal")):
+        source = (folder/f"puerta_{finish}.vmt").read_text(encoding="utf-8-sig")
+        assert source.startswith("LightmappedGeneric") and f'"$basetexture" "santa_oliva/{scan}"' in source, finish
+    for name in ("forja_parc","roure_fumat"):
+        source = (folder/(name+".vmt")).read_text(encoding="utf-8-sig")
+        assert source.startswith("VertexLitGeneric") and f'"$basetexture" "santa_oliva/{name}"' in source, name
     count = sum(len(names.split()) for names in groups.values())
     print(f"{count} texturas VTF verificadas con todos sus niveles de detalle")
 
@@ -139,7 +155,8 @@ def check_junctions(survey, zones, props):
             p=span.interpolate(t,normalized=True)
             assert surface(p)==("asfalt_garraf" if t==.5 else "vorada" if t in (0,1) else "vorada_plana"), (step,t,surface(p))
     assert min(widths)>4.0 and max(widths)<5.0
-    for target,pts in {"formigo":[(301,535),(308,533)],"pas_roig":[(570,111),(598,94)],
+    for target,pts in {"formigo":[(301,535),(308,533)],"pas_roig":[(570,111),(598,94),(596,75),(604,57)],
+                       "asfalt_garraf":[(550,105),(583,70),(616,82),(651,27)],"ratlla":[(626,47)],
                        "llamborda_nord":[(615,119),(607,137)],"panot":[(369,541),(469,485)],
                        "escocell":[(323,563.5)],"terra_jardi":[(639,93),(660,69)]}.items():
         for pt in pts:
@@ -152,12 +169,83 @@ def check_junctions(survey, zones, props):
     print(f"Garraf, 87 secciones con bordillos separados entre {min(widths):.2f} y {max(widths):.2f} m")
 
 
+def check_furniture(survey, zones, items, placements, trees):
+    """Check all four feet, the full footprint and the direction of each seat."""
+    inventory = Counter(name for name, _, _ in placements)
+    assert inventory == {"banc_llistons":14, "banc_passeig":11, BIN:2}, inventory
+    expected = {}
+    for item in [i for i in items if i["kind"]=="bench"] + list(BENCHES+BINS):
+        key = item["id"]
+        model = item.get("model", "banc_llistons")
+        if key.startswith(("banco-norte-","banco-juegos-")):
+            model = "banc_passeig"
+        p = survey.pixel(item["center"])
+        axis = item["axis"]
+        u = direction(survey.pixel(axis[:2]),survey.pixel(axis[2:]))
+        expected[key] = model, p, u, direction(p,survey.pixel(item["faces"]))
+
+    # The four seats on the Placeta sit on a raised platform above the TIN.
+    origin = survey.pixel((592,524))
+    tangent = direction(origin,survey.pixel((531,561)))
+    front = tangent[1],-tangent[0]
+    for index, distance in enumerate((1.66,3.54,5.42,8.77)):
+        p = xy_add(xy_add(origin,tangent,distance),front,.72)
+        expected[f"placeta-{index}"] = "banc_llistons", p, tangent, front
+
+    fence = MultiLineString([survey.features["vallado-juegos-"+name] for name,_ in FENCE_RUNS])
+    walls = MultiLineString([[row[0] for row in survey.surface.profiles[name]]
+                             for name in ("terrace","planter")])
+    footprints = {}
+    feet = []
+    for model,(x,y,z),(pitch,yaw,roll) in placements:
+        p = (x,y)
+        matches = [key for key,(name,q,_,_) in expected.items() if model==name and math.dist(q,p)<.003]
+        assert len(matches)==1, (model,p,matches)
+        key, = matches
+        _,_,axis,face = expected.pop(key)
+        u = math.cos(yaw), math.sin(yaw)
+        v = math.sin(yaw), -math.cos(yaw)
+        assert abs(roll)<1e-5 and abs(v[0]*axis[0]+v[1]*axis[1])<.001, key
+        assert v[0]*face[0]+v[1]*face[1]>.85, key
+
+        seat = model in SEATS
+        center = xy_add(p,v,-.064) if seat else p
+        length,depth = (.905,.64) if seat else (.28,.45)
+        shape = Polygon(rectangle(xy_add(center,u,-length),xy_add(center,u,length),depth))
+        footprints[key] = shape
+        if model in ("banc_passeig",BIN):
+            assert fence.distance(shape)>.09 and walls.distance(shape)>.23, key
+            assert min(Point(t).distance(shape) for t in trees)>.17, key
+        # Source rotates the long axis in pitch before yaw. Positive pitch
+        # lowers the right-hand foot. Both transverse offsets are sampled.
+        arm = .682 if seat else .247
+        for dx in (-arm,arm):
+            for dy in ((-.26,.26) if seat else (0,)):
+                q = xy_add(xy_add(p,u,dx*math.cos(pitch)),v,dy)
+                base = 7.84 if key.startswith("placeta-") else survey.ground(q)
+                error = (z - dx*math.sin(pitch) - base)*1000
+                assert -18<=error<=6, (key,q,error)
+                feet.append(error)
+                if model in ("banc_passeig",BIN):
+                    mat = next((name for poly,name in zones if poly.covers(Point(q))),"saulo")
+                    assert mat == ("grass" if key.startswith("banco-juegos-") else "saulo"), (key,q,mat)
+    assert not expected and len(feet)==104, expected
+    for a,b in itertools.combinations(footprints,2):
+        assert footprints[a].disjoint(footprints[b]), (a,b)
+    print(f"25 bancos y dos papeleras del paseo, ejes y huellas verificados, "
+          f"104 apoyos de {min(feet):.2f} a {max(feet):.2f} mm sobre la malla")
+
+
 def check_scene():
     check_textures()
     survey = Survey(ROOT / "geodatos")
     zones = survey.zone_list()
     vmf = (ROOT / "ttt_santa_oliva.vmf").read_text(encoding="utf-8-sig")
+    lua = (ROOT / "tests/capture_casas.lua").read_text(encoding="utf-8-sig")
+    for name in ("puerta_ferro","puerta_zinc","puerta_llisto","asfalt_garraf","pas_roig","ratlla"):
+        assert f'"material" "santa_oliva/{name}"' in vmf, name
     props = []
+    placements = []
     for block in vmf.split("entity\n{")[1:]:
         data = dict(re.findall(r'"([^"]+)" "([^"]+)"', block))
         if data.get("classname") != "prop_static":
@@ -165,8 +253,10 @@ def check_scene():
         model = Path(data["model"])
         assert (ROOT / "assets" / model).is_file(), model
         pos = tuple(float(n) / UNITS for n in data["origin"].split())
-        yaw = math.radians(float(data["angles"].split()[1]))
-        props.append((model.stem, pos[:2], yaw))
+        angles = tuple(math.radians(float(a)) for a in data["angles"].split())
+        props.append((model.stem, pos[:2], angles[1]))
+        if model.stem in SEATS or model.stem==BIN:
+            placements.append((model.stem,pos,angles))
     counts = Counter(name for name, p, yaw in props)
     species = "lledoner ombra_garraf platan pollancre arbre_jove alzina olivera_placa arbrat_placeta alber_escala".split()
     trees = [p for name, p, yaw in props if name.split("_h")[0] in species]
@@ -175,7 +265,7 @@ def check_scene():
     axes = []
     clearance = []
     for name,p,yaw in props:
-        if name == "banc_llistons":
+        if name in SEATS:
             along = (math.cos(yaw), math.sin(yaw))
             axis = LineString([xy_add(p,along,k) for k in (-.87,.87)])
             axes.append(axis)
@@ -188,7 +278,7 @@ def check_scene():
                 assert floor == "escocell", (name,p,floor)
             if survey.perimeter.contains(Point(p)):
                 assert floor not in ("llosa", "asphalt"), (name,p,floor)
-    assert len(axes) == 18
+    assert len(axes) == 25
     gap = min(a.distance(b) for a,b in itertools.combinations(axes,2))
     assert gap > .08, gap
     furniture = json.loads((ROOT / "park-props.json").read_text(encoding="utf-8-sig"))["features"]
@@ -201,23 +291,13 @@ def check_scene():
     for name,p,w,h in survey.footprints():
         assert next(mat for poly,mat in zones if poly.covers(Point(p))) == name
         assert f'"material" "santa_oliva/{name}"' in vmf
-    seats = [f for f in furniture if f["kind"] == "bench"]
-    assert len(seats) == 14
-    for item in seats:
-        expected = survey.pixel(item["center"])
-        yaw, = [angle for name, pos, angle in props
-                if name == "banc_llistons" and math.dist(expected,pos) < .003]
-        a = item["axis"]
-        dx, dy = direction(survey.pixel(a[:2]),survey.pixel(a[2:]))
-        fx, fy = math.sin(yaw), -math.cos(yaw)
-        tx, ty = direction(expected,survey.pixel(item["faces"]))
-        assert abs(fx*dx + fy*dy) < .001 and fx*tx + fy*ty > .85, item["id"]
+    check_furniture(survey,zones,furniture,placements,trees)
     for item in furniture:
         if item["kind"] == "fixture":
             assert counts[item["model"]] == 1, item["id"]
-    check_playground(survey, props, furniture)
+    check_playground(survey, props, furniture, lua)
     check_junctions(survey, zones, props)
-    print(f"{len(seats)} orientaciones verificadas, separación mínima de ejes {gap:.2f} m")
+    print(f"Separación mínima de ejes de asiento {gap:.2f} m")
     assert min(clearance) > .42, min(clearance)
     for name in ("finestral_porxo","barana_escala","arc_descarrega","porta_capella",
                  "armari_escala","fita_porxo","fanal_placeta","arbrat_placeta","alber_escala"):
@@ -285,42 +365,47 @@ def check_road_faces(bsp):
     print(f"Garraf, {road.area:.2f} m² del interior de la calzada, {missing:.6f} m² sin cubrir")
 
 
-def check_build(log):
+def check_build(log, bsp=ROOT/"ttt_santa_oliva.bsp", fast=False):
     assets = ROOT / "assets"
     files = [p.relative_to(assets).as_posix() for p in assets.rglob("*") if p.is_file()]
-    bsp = ROOT / "ttt_santa_oliva.bsp"
     version = verify_bsp(bsp, files)
     check_road_faces(bsp)
     # A stale VTF or MDL can have the right name and still pass the load test.
     with bsp.open("rb") as stream:
         header=stream.read(1036)
-        assert all(struct.unpack_from("<I",header,12+16*i)[0] for i in (8,53)), "Falta LDR o HDR"
+        assert struct.unpack_from("<I",header,12+16*8)[0], "Falta iluminación LDR"
+        if not fast:
+            assert struct.unpack_from("<I",header,12+16*53)[0], "Falta iluminación HDR"
         offset,length=struct.unpack_from("<II",header,8+16*40)
         stream.seek(offset)
         with zipfile.ZipFile(io.BytesIO(stream.read(length))) as pack:
             names={key.replace("\\","/").lower():key for key in pack.namelist()}
             for name in files:
                 assert pack.read(names[name.lower()])==(assets/name).read_bytes(), name
-    print(f"Iluminación LDR y HDR, {len(files)} archivos idénticos a los de assets")
+    lighting = "LDR de prueba" if fast else "LDR y HDR"
+    print(f"Iluminación {lighting}, {len(files)} archivos idénticos a los de assets")
     data = log.read_text(encoding="utf-8-sig")
     assert "[ERROR]" not in data and "SANTA_PORTAL fraction=1.0000 startsolid=false" in data
     lane = re.search(r"SANTA_LANE samples=(\d+) errors=0 max_mm=([\d.]+)", data)
     assert lane and int(lane[1]) >= 2600 and float(lane[2]) < 20, "Discontinuidad en Garraf"
     print(f"Garraf, {lane[1]} muestras de asfalto, salto máximo de {lane[2]} mm")
-    feet = re.search(r"SANTA_FEET count=72 min_mm=([-\d.]+) max_mm=([-\d.]+)", data)
-    assert feet and -18 <= float(feet[1]) <= float(feet[2]) <= 6, "Apoyos de banco"
+    for label,count,name in (("FEET",100,"banco"),("BINS",4,"papelera")):
+        feet = re.search(rf"SANTA_{label} count={count} min_mm=([-\d.]+) max_mm=([-\d.]+)", data)
+        assert feet and -18 <= float(feet[1]) <= float(feet[2]) <= 6, f"Apoyos de {name}"
+        print(f"{count} apoyos de {name}, entre {feet[1]} y {feet[2]} mm respecto al suelo del BSP")
     assert "SANTA_FOOT " not in data
-    print(f"72 apoyos de banco, entre {feet[1]} y {feet[2]} mm respecto al suelo del BSP")
-    boards = re.findall(r"SANTA_MESH models/santa_oliva/(clos_\w+)\.mdl triangles=(\d+)", data)
-    counts = {name: int(count) for name, count in boards}
-    assert len(boards) == len(counts) == 11 and sum(counts.values()) < 25000
-    for section, n in FENCE_RUNS:
-        for i in range(n):
-            name = f"clos_{section}_{i}"
-            source = (ROOT / "model_source" / (name + ".smd")).read_text()
-            triangles = source.split("triangles\n", 1)[1].split("end\n", 1)[0].splitlines()
-            assert len(triangles) == 4 * counts[name], name
-    for label in {"porxo_up", "porxo_down", "jocs_nord", "jocs_centre", "jocs_est"} | R8_ROUTES:
+    meshes = re.findall(r"SANTA_MESH models/santa_oliva/(\w+)\.mdl triangles=(\d+)", data)
+    counts = {name: int(count) for name, count in meshes}
+    boards = {f"clos_{section}_{i}" for section,n in FENCE_RUNS for i in range(n)}
+    assert {name for name in counts if name.startswith("clos_")} == boards
+    assert sum(counts[name] for name in boards)<25000
+    assert len(counts)==len(meshes)==sum(p.endswith(".mdl") for p in files)
+    for name in boards | SEATS | {BIN}:
+        source = (ROOT / "model_source" / (name + ".smd")).read_text()
+        triangles = source.split("triangles\n", 1)[1].split("end\n", 1)[0].splitlines()
+        assert len(triangles) == 4 * counts[name], name
+    promenade = {"passeig_"+s for s in "abcde"}
+    for label in {"porxo_up", "porxo_down", "jocs_nord", "jocs_centre", "jocs_est"} | R8_ROUTES | promenade:
         assert f"SANTA_ROUTE {label} OK " in data, label
     for target in ("FENCE", "BARRIER mirador", "BARRIER valles", "BARRIER limit_w",
                    "BARRIER limit_n", "BARRIER limit_nord_pas", "BARRIER limit_s"):
@@ -339,7 +424,9 @@ def check_build(log):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--log", type=Path)
+    parser.add_argument("--bsp", type=Path, default=ROOT/"ttt_santa_oliva.bsp")
+    parser.add_argument("--fast", action="store_true", help="Comprobar el BSP de prueba LDR de compile_map --fast")
     args = parser.parse_args()
     check_scene()
     if args.log:
-        check_build(args.log)
+        check_build(args.log, args.bsp, args.fast)

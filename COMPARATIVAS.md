@@ -1,17 +1,31 @@
 # Capturas y referencias
 
+## R9 · Entradas del parque, bancos y paso norte
+
+[Comparar R8 y R9](Comparar.html) · [Método de prueba](PUERTAS.md) · [Repetir la captura](BUILD.md)
+
+| Vistas | Qué revisar |
+| --- | --- |
+| [01](Comparar.html#01-passeig), [02](Comparar.html#02-bancs) y [10](Comparar.html#10-raco) | Bancos al pie del mirador, asientos de espaldas a la valla, papeleras y arbolado. |
+| [04](Comparar.html#04-porta) y [05](Comparar.html#05-oberta) | La puerta central cerrada y abierta con el mismo encuadre. |
+| [06](Comparar.html#06-est) a [09](Comparar.html#09-mur) | Otras entradas, recinto único y continuidad del paseo. |
+| [03](Comparar.html#03-roig) y [11](Comparar.html#11-nord) a [13](Comparar.html#13-valles) | Cruce de Vallès, paso rojo y extensión de los límites en el plano. |
+| [14](Comparar.html#14-garraf) y [15](Comparar.html#15-carrer) | Asfalto, aceras y bordillos de Garraf. |
+
+En el plano selecciona **Ver ruta** para comparar el contorno anterior con el nuevo. La barrera es invisible en una captura normal y se comprueba mediante los registros de colisión.
+
 ## R8 · Garraf, la escalera suroeste, los juegos y el cruce norte
 
-[Comparar R7 y R8](Comparar.html) · [Referencias y comprobaciones](VIALES.md) · [Registro de partida de R7](capturas/base-r7/prueba-motor.txt) · [Cómo repetir las capturas](BUILD.md)
+[Comparar R7 y R8](CompararR8.html) · [Referencias y comprobaciones](VIALES.md) · [Registro de partida de R7](capturas/base-r7/prueba-motor.txt) · [Cómo repetir las capturas](BUILD.md)
 
 Las cuatro primeras vistas siguen el orden de las capturas del jugador. Las otras once permiten revisar cada punto desde la calle o desde dentro del parque.
 
 | Vista principal | Qué comparar | Otros ángulos |
 | --- | --- | --- |
-| [01 · Garraf](Comparar.html#01-garraf) | El corte diagonal de la acera sobre el asfalto y el borde del muro. | [05 · Porxo](Comparar.html#05-porxo) · [06 · Hacia Vallès](Comparar.html#06-carrer) |
-| [02 · Escalera](Comparar.html#02-escala) | Arranque, descansillo y segundo muro en el lado de Garraf. | [07 · Frente](Comparar.html#07-front) · [08 · Lateral](Comparar.html#08-mur) · [09 · Rellano](Comparar.html#09-repla) |
-| [03 · Juegos](Comparar.html#03-jocs) | Valla perimetral y continuidad del paso interior entre columpios y balancines. | [10 · Interior](Comparar.html#10-parc) · [11 · Paso](Comparar.html#11-pas) · [12 · Valla](Comparar.html#12-tanca) |
-| [04 · Cruce norte](Comparar.html#04-nord) | Cambio de pavimento, trazado del paso peatonal rojo y encuentro con el paseo. | [13 · Subida](Comparar.html#13-valles) · [14 · Giro](Comparar.html#14-cruilla) · [15 · Entrada](Comparar.html#15-mestre) |
+| [01 · Garraf](CompararR8.html#01-garraf) | El corte diagonal de la acera sobre el asfalto y el borde del muro. | [05 · Porxo](CompararR8.html#05-porxo) · [06 · Hacia Vallès](CompararR8.html#06-carrer) |
+| [02 · Escalera](CompararR8.html#02-escala) | Arranque, descansillo y segundo muro en el lado de Garraf. | [07 · Frente](CompararR8.html#07-front) · [08 · Lateral](CompararR8.html#08-mur) · [09 · Rellano](CompararR8.html#09-repla) |
+| [03 · Juegos](CompararR8.html#03-jocs) | Valla perimetral y continuidad del paso interior entre columpios y balancines. | [10 · Interior](CompararR8.html#10-parc) · [11 · Paso](CompararR8.html#11-pas) · [12 · Valla](CompararR8.html#12-tanca) |
+| [04 · Cruce norte](CompararR8.html#04-nord) | Cambio de pavimento, trazado del paso peatonal rojo y encuentro con el paseo. | [13 · Subida](CompararR8.html#13-valles) · [14 · Giro](CompararR8.html#14-cruilla) · [15 · Entrada](CompararR8.html#15-mestre) |
 
 El sector azul del plano marca la posición, orientación y apertura de la cámara. En las vistas de juegos, la tabla muestra las pruebas del tramo naranja en ambos sentidos. Para inspeccionar la imagen entera, pulsa **Solo R8**. Usa **Comparar con R7** para recuperar el deslizador.
 

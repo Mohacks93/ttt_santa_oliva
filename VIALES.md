@@ -1,6 +1,6 @@
 # R8 · Las dos entradas de Vallès y el recinto infantil
 
-[Comparar las 15 vistas](Comparar.html) · [Guía de las cámaras](COMPARATIVAS.md) · [Repetir la compilación](BUILD.md)
+[Comparar las 15 vistas](CompararR8.html) · [Guía de las cámaras](COMPARATIVAS.md) · [Repetir la compilación](BUILD.md)
 
 El trazo rojo de la cuarta captura indica la zona que había que reconstruir. El [perímetro verde original](geodatos/perimeter.geojson) sigue marcando hasta dónde puede llegar el jugador. La calle, las casas y el talud continúan al otro lado del límite.
 
@@ -8,10 +8,10 @@ El trazo rojo de la cuarta captura indica la zona que había que reconstruir. El
 
 | Vista | Qué pasaba en la R7 | Cómo comprobar la R8 |
 | --- | --- | --- |
-| [Garraf desde el Porxo](Comparar.html#01-garraf) | El pavimento de la acera cortaba el asfalto en diagonal. Había un hueco oscuro a lo largo de la pendiente. | Baja por el centro de Garraf. Los dos bordillos siguen la calzada hasta el paso rojo. En el arranque hay una franja clara transversal y tres rejillas en el lado de la placeta. |
-| [Escalera suroeste](Comparar.html#02-escala) | La pendiente invadía el costado de los escalones y faltaba el muro de Garraf. | Entra entre las pilonas. Sube cuatro peldaños hasta el rellano y once más hasta la plaza. El nuevo muro empieza en el rellano. El del lado opuesto termina donde se abre la salida al parque. |
-| [Juegos](Comparar.html#03-jocs) | Las dos vallas del medio impedían ir directamente del columpio a los balancines. | Cruza las losas de lado a lado. Los seis juegos y los dos bancos comparten un recinto de madera. Tiene tres accesos abiertos. La puerta metálica del muro trasero es decorativa. |
-| [Cruce norte](Comparar.html#04-nord) | La pintura seguía por otra calle y la explanada se confundía con el asfalto. | Sigue la franja junto al muro hasta el cruce. Busca el pictograma, los registros, el ceda el paso, la isleta y los tres aparcabicis junto al muro ajardinado. |
+| [Garraf desde el Porxo](CompararR8.html#01-garraf) | El pavimento de la acera cortaba el asfalto en diagonal. Había un hueco oscuro a lo largo de la pendiente. | Baja por el centro de Garraf. Los dos bordillos siguen la calzada hasta el paso rojo. En el arranque hay una franja clara transversal y tres rejillas en el lado de la placeta. |
+| [Escalera suroeste](CompararR8.html#02-escala) | La pendiente invadía el costado de los escalones y faltaba el muro de Garraf. | Entra entre las pilonas. Sube cuatro peldaños hasta el rellano y once más hasta la plaza. El nuevo muro empieza en el rellano. El del lado opuesto termina donde se abre la salida al parque. |
+| [Juegos](CompararR8.html#03-jocs) | Las dos vallas del medio impedían ir directamente del columpio a los balancines. | Cruza las losas de lado a lado. Los seis juegos y los dos bancos comparten un recinto de madera. Tiene tres accesos abiertos. La puerta metálica del muro trasero es decorativa. |
+| [Cruce norte](CompararR8.html#04-nord) | La pintura seguía por otra calle y la explanada se confundía con el asfalto. | Sigue la franja junto al muro hasta el cruce. Busca el pictograma, los registros, el ceda el paso, la isleta y los tres aparcabicis junto al muro ajardinado. |
 
 ## Referencia visual de Google Maps
 

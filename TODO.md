@@ -1,10 +1,16 @@
 # Trabajo pendiente
 
+## Observaciones de la R9
+
+- Medir en el recinto las tres hojas, el sentido de apertura real, las separaciones y los herrajes. Probar dos jugadores intentando usar una misma puerta a la vez.
+- Confirmar el número de bancos en la zona de sombra bajo el mirador y el emplazamiento de las papeleras con una vista sin árboles delante. La distribución actual se estima a partir de la fotografía de Vallès.
+- Verificar las tonalidades del paso rojo y el asfalto con una toma contemporánea en luz neutra. Antes de añadir más geometría, reducir el uso de planos de Source en los elementos que se repiten.
+
 ## Observaciones de la R8
 
-- [Garraf](Comparar.html#01-garraf) y [cruce norte](Comparar.html#04-nord). Medir el borde de la calzada, los radios de giro, la anchura del paso peatonal rojo y la pendiente hacia las casas. Contrastar el cambio de pavimento junto al portal con una vista reciente a ras de suelo.
-- [Escalera suroeste](Comparar.html#02-escala). Comprobar con una medición en la esquina los cuatro peldaños inferiores y los once superiores del modelo. Contrastar el remate lateral, la anchura del rellano, la inclinación del árbol y la separación de las pilonas.
-- [Recinto de juegos](Comparar.html#03-jocs). Verificar desde dentro la posición de las entradas exteriores, el ancho de las losas y la continuidad del césped. Probar también el cruce en diagonal corriendo y en ambos sentidos con otros jugadores.
+- [Garraf](CompararR8.html#01-garraf) y [cruce norte](CompararR8.html#04-nord). Medir el borde de la calzada, los radios de giro, la anchura del paso peatonal rojo y la pendiente hacia las casas. Contrastar el cambio de pavimento junto al portal con una vista reciente a ras de suelo.
+- [Escalera suroeste](CompararR8.html#02-escala). Comprobar con una medición en la esquina los cuatro peldaños inferiores y los once superiores del modelo. Contrastar el remate lateral, la anchura del rellano, la inclinación del árbol y la separación de las pilonas.
+- [Recinto de juegos](CompararR8.html#03-jocs). Verificar desde dentro la posición de las entradas exteriores, el ancho de las losas y la continuidad del césped. Probar también el cruce en diagonal corriendo y en ambos sentidos con otros jugadores.
 
 ## Observaciones de la R7
 

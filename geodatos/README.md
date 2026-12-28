@@ -1,8 +1,12 @@
 # Base geográfica de Santa Oliva
 
+## Ampliación del perímetro en R9
+
+El trazo original sigue en `epsg25831_ring`. [perimeter-r8.geojson](perimeter-r8.geojson) conserva el límite de la R8 para las pruebas de regresión. [perimeter.geojson](perimeter.geojson) amplía `north_player_clip.extension` sobre el cruce rojo y el asfalto contiguo. La unión de los polígonos mide 302,08 m de contorno y ocupa 4.567,56 m² en planta. Las cifras se refieren al eje de la barrera. [Comparación y comprobaciones](../PUERTAS.md).
+
 ## Ajuste del paso de Vallès en R7
 
-El trazado georreferenciado se conserva en `epsg25831_ring`. Para generar la colisión, `Survey` lo une con la franja `north_player_clip.extension`, expresada en píxeles de la segunda captura. El nuevo contorno mide 285,95 m y abarca 4.399,98 m², frente a los 4.374,31 m² de la línea original. La superficie añadida responde al problema de paso comunicado por el jugador. [Método de medición y pruebas](../ACCESOS.md)
+El trazado georreferenciado se conserva en `epsg25831_ring`. Para generar la colisión, `Survey` lo une con la franja `north_player_clip.extension`, expresada en píxeles de la segunda captura. El contorno de las revisiones R7 y R8 medía 285,95 m y abarcaba 4.399,98 m², frente a los 4.374,31 m² de la línea original. La superficie añadida responde al problema de paso comunicado por el jugador. [Método de medición y pruebas](../ACCESOS.md)
 
 La geometría de trabajo usa ETRS89 / UTM zona 31N, EPSG:25831, con X hacia el este, Y hacia el norte y cotas ortométricas en metros. El GeoJSON del perímetro incluye también el anillo en longitud y latitud WGS 84 según RFC 7946.
 

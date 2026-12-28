@@ -24,23 +24,45 @@ def surfaces():
         asset(name,np.array(color)+data[:,:,None])
         material(name,name,"concrete",bump)
 
-    # Asphalt with light chalk mottling, bitumen and dark and pale aggregate.
+    # Mineral aggregate seen under the map's warm sunlight. Fine basalt
+    # and pale quartz share a height field, including under worn markings.
+    n=2048
+    chips=noise(n,890)
+    hilite=np.clip((np.abs(chips)-1.21)*1.6,0,1)*np.sign(chips)
+    binder=noise(n,138)*2.9+noise(n,36)*2.8+noise(n,5)*3.1
+    texture=noise(n,n)*10+chips*9+hilite*23+binder
+    # Small porous pits and isolated chips reduce the appearance of sand.
+    pits=np.clip((-noise(n,570)-1.45)*1.8,0,1)
+    texture-=pits*30
+    ground("asfalt_garraf",(97,101,106),texture,"granulat_n")
     n=1024
-    grain=noise(n,510)
-    stone=np.clip((np.abs(grain)-1.21)*2,0,1)*np.sign(grain)
-    t=noise(n,n)*14+grain*6+stone*26+noise(n,41)*3.3+noise(n,6)*4
+    def down(a):
+        return a.reshape(n,2,n,2).mean((1,3))
+    height=down(chips*.4+np.abs(hilite)*.71-pits*1.1)
+    nx=(np.roll(height,1,1)-np.roll(height,-1,1))*.29
+    ny=(np.roll(height,-1,0)-np.roll(height,1,0))*.29
+    normal=np.dstack((nx,ny,np.ones_like(ny)))
+    normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+    asset("granulat_n",(normal+1)*127.5,normal=True)
+    # A muted iron-oxide coating. Expose aggregate in tiny scattered voids
+    # and vary opacity slowly, without using uniform noise on the paint.
+    wear=noise(n,10)*.4+noise(n,59)*.33+noise(n,419)*.76+noise(n,n)*.93
+    abrasion=np.clip((wear-1.42)*.68,0,.96)[:,:,None]
+    oxide=np.array([133,67,62])+(down(texture)*.7+noise(n,7)*2.7)[:,:,None]
+    under=np.array([97,101,106])+down(texture)[:,:,None]
+    asset("pas_roig",oxide*(1-abrasion)+under*abrasion)
+    material("pas_roig","pas_roig","concrete","granulat_n")
     y,x=np.indices((n,n))
-    ground("asfalt_garraf",(125,122,116),t,"asfalt_n")
     # Scored concrete at the entrance. Tool grooves remain visible close up.
-    t=noise(n,n)*13+noise(n,389)*8+noise(n,42)*4.8+noise(n,6)*5
+    t=noise(n,n)*11+noise(n,389)*6+noise(n,42)*3.8+noise(n,6)*4
     t-=((y%10==0)*10 + (y%512<2)*37 + (x%512<2)*27)
-    ground("formigo",(176,155,131),t)
+    ground("formigo",(156,146,134),t)
     n=512
     y,x=np.indices((n,n))
     t=noise(n,n)*15+noise(n,220)*9+noise(n,13)*4+noise(n,4)*2
     for name,color,w,h,offset in [
-            ("panot",(163,157,144),16,16,0),("panot_sud",(173,140,119),64,64,0),
-            ("llamborda_nord",(159,157,151),64,32,32),("vorada",(182,176,160),256,512,0)]:
+            ("panot",(146,144,139),16,16,0),("panot_sud",(150,128,117),64,64,0),
+            ("llamborda_nord",(141,141,139),64,32,32),("vorada",(164,161,153),256,512,0)]:
         xi=(x+(y//h%2)*offset)%n
         tx,ty=xi%w,y%h
         mortar=(tx==0)|(ty==0)
@@ -54,10 +76,9 @@ def surfaces():
             highlight=tx==2
         ground(name,color,.76*t+pavers-42*mortar+13*highlight-17*cut)
     material("vorada_plana","vorada","concrete","ciment_n")
-    paint=(noise(n,12)+noise(n,170)*.72+noise(n,n)*.9)
-    abrasion=np.clip((paint-1.6)*.54,0,.92)[:,:,None]
-    asset("pas_roig",np.array([171,83,79])*(1-abrasion)+np.array([136,132,126])*abrasion+t[:,:,None]*.82)
-    material("pas_roig","pas_roig","concrete","asfalt_n")
+    # White paint darkens at pinholes where the road surface shows through.
+    abrasion=np.clip((noise(n,229)*.8+noise(n,10)*.3+noise(n,n)-1.56)*.67,0,1)
+    ground("ratlla",(193,192,185),t*.52-abrasion*80,"granulat_n")
 
 
 def walker(draw,cx,cy,scale,colour):

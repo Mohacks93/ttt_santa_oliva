@@ -1,0 +1,6 @@
+LightmappedGeneric
+{
+ "$basetexture" "santa_oliva/dark"
+ "$surfaceprop" "metal"
+ "$color" "[.90 .93 .94]"
+}

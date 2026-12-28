@@ -1,17 +1,31 @@
 # Santa Oliva para Garry’s Mod
 
+## R9 · Puertas del parque y cruce de Vallès
+
+[Comparar las 15 vistas de R8 y R9](Comparar.html) · [Medidas y referencias](PUERTAS.md) · [Prueba en Sandbox](capturas/revision-puertas/prueba-motor.txt)
+
+Acércate a cualquiera de las tres entradas, apunta al travesaño o al tirador y pulsa **E** para abrir. Vuelve a pulsar la tecla de uso sobre la hoja abierta para cerrar. Cada puerta conserva su posición.
+
+El límite de juego se ha desplazado al otro lado de la franja roja y del asfalto contiguo. El paseo entre el muro curvo y el parque tiene siete bancos nuevos, dos papeleras y una hilera de árboles jóvenes.
+
+| [Puerta cerrada](Comparar.html#04-porta) | [La misma puerta abierta](Comparar.html#05-oberta) |
+| --- | --- |
+| ![Entrada central en reposo](capturas/revision-puertas/04-porta.jpg) | ![Camino de losas libre](capturas/revision-puertas/05-oberta.jpg) |
+| [Bancos y papeleras](Comparar.html#10-raco) | [Nuevo paso norte](Comparar.html#03-roig) |
+| ![Paseo junto al vallado](capturas/revision-puertas/10-raco.jpg) | ![Pavimento de Vallès](capturas/revision-puertas/03-roig.jpg) |
+
 Reconstrucción en desarrollo del Parc del Porxo de Santa Oliva, en Olesa de Montserrat. El terreno y la planta general proceden de cartografía real. La arquitectura, el mobiliario y el paisaje todavía requieren trabajo de detalle. La adaptación a Trouble in Terrorist Town forma parte de una fase posterior.
 
 ## R8 · Garraf, la escalera de Vallès y el parque
 
-[Comparar 15 vistas de R7 y R8](Comparar.html) · [Medidas y referencias](VIALES.md) · [Guía de las cámaras](COMPARATIVAS.md)
+[Comparar 15 vistas de R7 y R8](CompararR8.html) · [Medidas y referencias](VIALES.md) · [Guía de las cámaras](COMPARATIVAS.md)
 
 Los columpios y los balancines comparten **un único recinto**. La valla sigue el perímetro y el paso de losas queda dentro. En la esquina suroeste, el segundo muro arranca en el descansillo. También se han redibujado el encuentro del asfalto con la acera de Garraf y el giro del paso peatonal rojo al norte del parque.
 
-| [Garraf junto al Porxo](Comparar.html#01-garraf) | [Escalera suroeste](Comparar.html#02-escala) |
+| [Garraf junto al Porxo](CompararR8.html#01-garraf) | [Escalera suroeste](CompararR8.html#02-escala) |
 | --- | --- |
 | ![Calzada y acera de Garraf](capturas/revision-viales/01-garraf.jpg) | ![Escalera desde la esquina de Vallès](capturas/revision-viales/02-escala.jpg) |
-| [Recinto de juegos](Comparar.html#03-jocs) | [Cruce norte](Comparar.html#04-nord) |
+| [Recinto de juegos](CompararR8.html#03-jocs) | [Cruce norte](CompararR8.html#04-nord) |
 | ![Columpios y balancines dentro del mismo vallado](capturas/revision-viales/03-jocs.jpg) | ![Vista elevada del extremo norte de Vallès](capturas/revision-viales/04-nord.jpg) |
 
 El paso entre los juegos quedó libre en los dos sentidos en la [prueba de Sandbox](capturas/revision-viales/prueba-motor.txt). Se completaron los 32 recorridos automáticos de la R8.
@@ -46,7 +60,7 @@ Abre el comparador desde una copia local del proyecto. Las fotografías de Enfo 
 
 ## Probar el mapa
 
-Para probar la **R8** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r8.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r8`.
+Para probar la **R9** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r9.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r9`.
 
 Con el nombre original, copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 
@@ -86,9 +100,9 @@ El VMF es editable en Hammer. Los scripts de Python regeneran la geometría, los
 | Ruta | Contenido |
 |---|---|
 | `ttt_santa_oliva.bsp` y `ttt_santa_oliva.vmf` | Mapa jugable y fuente editable. |
-| `generate_map.py`, `viales.py`, `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
+| `generate_map.py`, `viales.py`, `puertas.py`, `mobiliari.py`, `park-*.json`, `street-fronts.json` y `vegetation.json` | Generador, trazado del parque y ubicación del mobiliario y arbolado. |
 | `make_materials.py`, `make_trees.py`, `make_park_props.py`, `make_streets.py`, `make_porxo.py`, `make_scans.py`, `make_canopies.py`, `make_playground.py`, `make_facades.py`, `make_senyals.py`, `make_jardineria.py`, `make_accesos.py`, `make_viales.py`, `escalera_sw.py`, `assets/` y `model_source/` | Generadores y archivos de los materiales, el arbolado y el mobiliario. |
 | `compile_map.py` | Compilación y comprobación de los recursos empotrados. |
 | `geodatos/`, `references/` y `capturas/` | Cartografía, referencias con atribución y capturas dentro del juego. |
 
-El límite de juego ocupa unos 4.400 m² y presenta 7,44 m de desnivel según el modelo LiDAR. Las fachadas, las cubiertas, los pavimentos finos y parte del mobiliario aún usan aproximaciones. El [plan de trabajo](TODO.md) recoge los tramos y elementos que necesitan más detalle.
+El límite de juego ocupa unos 4.568 m² tras la ampliación de Vallès. Las fachadas, las cubiertas, los pavimentos finos y parte del mobiliario aún usan aproximaciones. El [plan de trabajo](TODO.md) recoge los tramos y elementos que necesitan más detalle.

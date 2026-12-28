@@ -1,5 +1,6 @@
 """Cross-check paired cameras, visual evidence and packed-asset manifests."""
 import re
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image
@@ -9,36 +10,75 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def cameras(file):
     text = (ROOT / 'tests' / file).read_text(encoding="utf-8-sig")
-    camera = text[text.index("local shots ="):text.index("        local materials =")]
+    camera = text[text.index("local shots ="):text.index('hook.Add("InitPostEntity"')]
     assert "fov = selected[7] or 78" in camera
     return camera
 
 
+def check_furniture(lua, html):
+    """Keep the Lua support traces and gallery markers tied to the VMF."""
+    models = Counter()
+    positions = {"seats": [], "bins": []}
+    doors = []
+    vmf = (ROOT / 'ttt_santa_oliva.vmf').read_text(encoding="utf-8-sig")
+    for block in vmf.split("entity\n{")[1:]:
+        data = dict(re.findall(r'"([^"]+)" "([^"]+)"', block))
+        if data.get("classname") == "func_door_rotating" and data.get("targetname", "").startswith("porta_jocs_"):
+            doors.append(data["targetname"].removeprefix("porta_jocs_"))
+        model = Path(data.get("model", "")).stem
+        if model not in ("banc_llistons", "banc_passeig", "paperera_passeig"):
+            continue
+        models[model] += 1
+        group = "bins" if model == "paperera_passeig" else "seats"
+        positions[group].append(tuple(map(float, (data["origin"]+" "+data["angles"]).split())))
+    assert models == {"banc_llistons": 14, "banc_passeig": 11, "paperera_passeig": 2}, models
+    assert sorted(doors) == ["centre", "est", "nord"], doors
+    assert sorted(re.findall(r'id="gate-([a-z]+)"', html)) == sorted(doors)
+    for group, end in (("bins", "local seats = {"), ("seats", "local count, low")):
+        manifest = lua.split(f"local {group} = {{", 1)[1].split(end, 1)[0]
+        rows = [tuple(map(float, s.split(","))) for s in re.findall(r"\{([^{}]+)\}", manifest)]
+        assert positions[group] == rows, f"El manifiesto de {group} y el VMF difieren"
+
+
 def main():
     current = cameras('capture_casas.lua')
-    assert current == cameras('capture_base_r7.lua')
+    assert current == cameras('capture_base_r8.lua')
     slugs = re.findall(r'\{"(\d\d-[a-z]+)"', current)
     assert len(set(slugs)) == 15
     html = (ROOT / 'Comparar.html').read_text(encoding='utf-8')
     from build_plan import render
     assert render() in html, "Regenera el plano con tests/build_plan.py"
     assert slugs == re.findall(r"\['(\d\d-[a-z]+)'", html)
-    assert html.count('class="seat"') == 18
-    assert 'id="crossing"' in html
-    assert 'CompararR7.html' in html and (ROOT / 'CompararR7.html').is_file()
-    routes = re.findall(r'data-route="(jocs_[a-z]+)"', html)
-    assert routes == ["jocs_unit", "jocs_tornada"]
+    for kind, count in (("gate", 3), ("seat", 25), ("bin", 2)):
+        assert html.count(f'class="{kind}"') == count, kind
+    for part in ("boundary-r8", "boundary-r9", "gates"):
+        assert f'id="{part}"' in html, part
+    assert 'CompararR8.html' in html and (ROOT / 'CompararR8.html').is_file()
+    routes = re.findall(r'data-route="([^"]+)"', html)
+    assert routes == ["nord_roig", "nord_creu"]
+    assert all(f'id="route-{route}"' in html for route in routes)
     assert all(slug in slugs for slug in re.findall(r'href="#([^"]+)"', html))
-    for folder in ('base-r7','revision-viales'):
+    lua = (ROOT/'tests/capture_casas.lua').read_text(encoding='utf-8-sig')
+    check_furniture(lua, html)
+    for folder, script in (('base-r8', 'capture_base_r8.lua'), ('revision-puertas', 'capture_casas.lua')):
         path = ROOT / 'capturas' / folder
         assert 'capturas/' + folder + '/' in html
         log = (path/'prueba-motor.txt').read_text(encoding="utf-8-sig")
         assert "SANTA_CAPTURE_DONE 15" in log
         assert f'capturas/{folder}/prueba-motor.txt' in html
-        results = dict(re.findall(r'^SANTA_ROUTE (jocs_[a-z]+) (BLOCKED|OK) ', log, re.M))
-        assert len(results) >= 5 and set(routes) <= results.keys(), folder
-        blocked = {name for name, result in results.items() if result == 'BLOCKED'}
-        assert blocked == (set(routes) if folder == 'base-r7' else set()), (folder, blocked)
+        checks = (ROOT / 'tests' / script).read_text(encoding='utf-8-sig')
+        expected_routes = set(re.findall(r'walk\("([^"]+)",', checks))
+        if folder == 'revision-puertas':
+            expected_routes.update(prefix+name for prefix in ("jocs_", "tornar_")
+                                   for name in ("nord", "centre", "est"))
+        results = re.findall(r'^SANTA_ROUTE (\S+) (BLOCKED|OK)\b', log, re.M)
+        observed = {name for name, result in results}
+        assert set(routes) <= expected_routes == observed, (folder, expected_routes ^ observed)
+        blocked = {name for name, result in results if result == 'BLOCKED'}
+        if folder == 'base-r8':
+            assert set(routes) <= blocked, (folder, blocked)
+        else:
+            assert not blocked, (folder, blocked)
         for slug in slugs:
             with Image.open(path / (slug + '.jpg')) as jpg:
                 assert jpg.size == (1280,720), (folder,slug,jpg.size)
@@ -46,16 +86,6 @@ def main():
                 assert jpg.convert("L").getextrema()[1] > 45
     for url in re.findall(r"'(references/commons/[^']+\.jpg)'", html):
         assert (ROOT / url).is_file()
-    lua = (ROOT/'tests/capture_casas.lua').read_text(encoding='utf-8-sig')
-    # Keep the 72 support-point traces tied to the actual compiled layout.
-    seats = []
-    for block in (ROOT / 'ttt_santa_oliva.vmf').read_text(encoding="utf-8-sig").split("entity\n{")[1:]:
-        data = dict(re.findall(r'"([^"]+)" "([^"]+)"', block))
-        if data.get("model", "").endswith("banc_llistons.mdl"):
-            seats.append(tuple(map(float,(data["origin"]+" "+data["angles"]).split())))
-    manifest = lua.split("local seats = {",1)[1].split("local count, low",1)[0]
-    assert len(seats) == 18
-    assert seats == [tuple(map(float, s.split(","))) for s in re.findall(r"\{([^{}]+)\}",manifest)]
     assets = ROOT / 'assets'
     for label, ext in (('materials', 'vmt'), ('models', 'mdl')):
         line = next(line for line in lua.splitlines() if f'local {label} = ' in line)

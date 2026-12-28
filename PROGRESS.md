@@ -1,8 +1,18 @@
 # Estado de Santa Oliva
 
+## R9 · Entradas, mobiliario y límite de Vallès
+
+[Comparador](Comparar.html) · [Decisiones y medidas](PUERTAS.md) · [Prueba repetida sobre R8](capturas/base-r8/prueba-motor.txt) · [Registro de R9](capturas/revision-puertas/prueba-motor.txt)
+
+La R8 cortaba el recorrido sobre el rojo en la muestra 8 de 116 y la diagonal en la 15 de 156. El perímetro ampliado conserva el anterior y añade 167,58 m² al norte. Los dos recorridos, sus vueltas y los pasos por el asfalto quedan libres.
+
+Se sustituyeron las hojas decorativas por tres puertas de Source. La prueba emite la orden de uso del jugador para abrir y cerrar cada hoja dos veces y comprueba la colisión en cada estado. El paseo incorpora siete bancos y dos papeleras. Se han revisado el arbolado, los materiales de los viales y la posición del armario de servicio en el muro.
+
+La R9 completó 48 recorridos en Sandbox y la validación de los 707 archivos del BSP. Se mantienen los comparadores anteriores. La [guía de reproducción](BUILD.md) incluye las cámaras, las pruebas y los generadores de la R9.
+
 ## R8 · Garraf, Vallès y continuidad del recinto infantil
 
-[Comparador](Comparar.html) · [Geometría, referencias y verificaciones de R8](VIALES.md) · [Control de partida en R7](capturas/base-r7/prueba-motor.txt)
+[Comparador](CompararR8.html) · [Geometría, referencias y verificaciones de R8](VIALES.md) · [Control de partida en R7](capturas/base-r7/prueba-motor.txt)
 
 - Las cuatro capturas del jugador guían la revisión de la acera de Garraf, la escalera suroeste, los juegos y el acceso norte. Las quince cámaras de esta serie se definen en `tests/capture_base_r7.lua` y `tests/capture_casas.lua`.
 - En la R7 las vallas interiores cortaban el paso entre los juegos. Al repetir la prueba sobre esa versión, `jocs_unit` se bloqueó en el paso 8 de 60 y `jocs_tornada` en el 21 de 60. La R8 conserva una valla exterior e integra el camino de losas en un único recinto.

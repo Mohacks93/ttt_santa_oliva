@@ -61,9 +61,84 @@ if SERVER then
             walk("terrace",581,264,571,323)
             walk("porxo_up",578.35,386,578.35,414)
             walk("porxo_down",578.35,414,578.35,386)
-            walk("jocs_nord",470,248,482,258)
-            walk("jocs_centre",452,272,463,285)
-            walk("jocs_est",510,316,510,295)
+            walk("passeig_a",544.8,233,548,271)
+            walk("passeig_b",548,271,550,282)
+            walk("passeig_c",550,282,552,295)
+            walk("passeig_d",552,295,542,307)
+            walk("passeig_e",542,307,514,325)
+            local actor=player.GetAll()[1]
+            local startPos, startAngle=actor:GetPos(),actor:EyeAngles()
+            local gates={{"nord",470,248,482,258,475.5,252},
+                         {"centre",452,272,463,285,456,275},
+                         {"est",510,316,510,295,510.2,307.3}}
+            for _,g in ipairs(gates) do
+                g.door=ents.FindByName("porta_jocs_"..g[1])[1]
+                g.a,g.b=ground(g[2],g[3]),ground(g[4],g[5])
+                g.mid=position(g[6],g[7],g.door:GetPos().z+.206/.0254)
+            end
+            local function measure(stage)
+                for _,g in ipairs(gates) do
+                    local t=trace(g.a+Vector(0,0,9),g.b+Vector(0,0,9))
+                    print(string.format("SANTA_GATE %s %s yaw=%.1f hit=%s clear=%s",
+                        g[1],stage,math.AngleDifference(g.door:GetAngles().y,0),
+                        tostring(t.Entity==g.door),tostring(not t.Hit and not t.StartSolid)))
+                    if stage=="open" then walk("jocs_"..g[1],g[2],g[3],g[4],g[5]) end
+                    if stage=="return" then walk("tornar_"..g[1],g[4],g[5],g[2],g[3]) end
+                end
+            end
+            -- Deliver one real use-button command, aimed at the upper rail, per gate.
+            local function press(g,side)
+                local aim=g.mid
+                local dir=(side==1 and g.a or g.b)-aim
+                if side==0 then
+                    -- Follow the rotated rail and stand on the free side, inside the opening.
+                    local yaw=math.AngleDifference(g.door:GetAngles().y,0)
+                    local radius=g.mid-g.door:GetPos()
+                    radius:Rotate(Angle(0,yaw,0))
+                    aim=g.door:GetPos()+radius
+                    dir=Vector(radius.y,-radius.x,0)*(yaw>0 and 1 or -1)
+                end
+                dir.z=0
+                local pos=aim+dir:GetNormalized()*34
+                pos.z=g.door:GetPos().z-.4/.0254+3
+                actor:SetPos(pos)
+                local look=(aim-actor:EyePos()):Angle()
+                actor:SetEyeAngles(look)
+                hook.Add("StartCommand","SantaPress",function(p,cmd)
+                    if p~=actor then return end
+                    cmd:SetViewAngles(look)
+                    cmd:SetButtons(IN_USE)
+                    hook.Remove("StartCommand","SantaPress")
+                end)
+                -- Stand inside the arc for longer than an unobstructed sweep.
+                -- Then step clear and allow a full sweep before measuring.
+                local hp=actor:Health()
+                timer.Simple(1.02,function()
+                    print(string.format("SANTA_ACTOR %s side=%d yaw=%.1f lost=%d",
+                        g[1],side,math.AngleDifference(g.door:GetAngles().y,0),hp-actor:Health()))
+                    actor:SetPos(startPos)
+                    actor:SetEyeAngles(startAngle)
+                end)
+            end
+            hook.Add("PlayerUse","SantaInput",function(p,ent)
+                if p==actor and ent:GetClass()=="func_door_rotating" then
+                    print("SANTA_USE "..ent:GetName())
+                end
+            end)
+            local function testSide(side)
+                for index,g in ipairs(gates) do
+                    timer.Simple(1.15*(index-1),function() press(g,side) end)
+                end
+            end
+            measure("closed")
+            testSide(1)
+            timer.Simple(4.65,function() measure("open") testSide(0) end)
+            timer.Simple(9.3,function() measure("latched") testSide(2) end)
+            timer.Simple(13.95,function() measure("return") testSide(0) end)
+            timer.Simple(18.6,function() measure("shut") end)
+            concommand.Add("santa_obrir_centre",function(p)
+                if p==actor then press(gates[2],1) end
+            end)
             walk("nord_gir",600,139,600,103)
             walk("nord_acces",534,119,545,103)
             walk("nord_rampa",537,120,560,103)
@@ -81,6 +156,14 @@ if SERVER then
             walk("sw_sortida",357,533,359,512)
             walk("sw_entrada",359,512,357,533)
             walk("sw_pilones",288,533,311,533)
+            walk("nord_roig",600,104,604,57)
+            walk("nord_creu",546,104,596,65)
+            walk("nord_retorn",604,57,600,104)
+            walk("nord_tornada",596,65,546,104)
+            walk("nord_amplada",569,82,616,82)
+            walk("nord_asfalt",550,105,583,70)
+            walk("nord_lateral",612,101,617,65)
+            walk("nord_mestre",611,55,574,85)
             -- Sample each side of the road as well as the centre. Any open
             -- cracks or a hidden support plane in the driving lane fail here.
             local lane = {{335,577},{367,559},{400,542},{448,515},
@@ -108,7 +191,7 @@ if SERVER then
                 end
             end
             print(string.format("SANTA_LANE samples=%d errors=%d max_mm=%.2f",samples,bad,delta*25.4))
-            for _,data in ipairs({{"mirador",481,378,531,378,4.0},{"valles",291,447,329,447,1.8},{"limit_w",281,520,201,520,12},{"limit_nord_pas",580,103,580,60,6},{"limit_n",564,141,564,35,12},{"limit_s",372,568,372,662,12}}) do
+            for _,data in ipairs({{"mirador",481,378,531,378,4.0},{"valles",291,447,329,447,1.8},{"limit_w",281,520,201,520,12},{"limit_nord_pas",580,60,580,25,6},{"limit_n",564,141,564,35,12},{"limit_s",372,568,372,662,12}}) do
                 local test=trace(position(data[2],data[3],data[6]/.0254),position(data[4],data[5],data[6]/.0254))
                 print(string.format("SANTA_BARRIER %s fraction=%.4f startsolid=%s",data[1],test.Fraction,tostring(test.StartSolid)))
             end
@@ -118,6 +201,10 @@ if SERVER then
                 print(string.format("SANTA_LEVEL %d %d %.3f",pt[1],pt[2],120+tr.HitPos.z*.0254))
             end
             -- VMF locations and Source angles of each seat, checked in check_gallery.py.
+            local bins = {
+                {324.27976,836.71560,144.02698,0.07075,109.73326,0},
+                {488.72653,253.14924,144.78663,0.00109,-135.99230,0},
+            }
             local seats = {
                 {701.03751,-1339.28562,308.66142,0.00000,-149.75308,0},
                 {637.09807,-1376.56939,308.66142,0.00000,-149.75308,0},
@@ -137,6 +224,13 @@ if SERVER then
                 {249.02036,1258.18832,142.25785,-0.12735,46.49725,0},
                 {226.36841,801.55454,143.64652,-0.44472,-66.84676,0},
                 {268.92418,704.98939,144.46637,-0.44472,-66.84676,0},
+                {348.89760,768.47242,144.32496,0.44158,109.73326,0},
+                {374.35253,697.48733,144.90616,0.44158,109.73326,0},
+                {440.17851,505.94420,145.18735,-0.09088,106.11043,0},
+                {430.07018,203.22891,144.78589,-0.00000,-143.42371,0},
+                {364.95449,154.89473,144.78910,0.00316,-138.00479,0},
+                {310.90942,94.57458,144.77848,0.00000,-131.22866,0},
+                {260.49789,31.24294,144.77589,0.00395,-124.01122,0},
             }
             local count, low, high = 0, math.huge, -math.huge
             for index, seat in ipairs(seats) do
@@ -157,6 +251,18 @@ if SERVER then
                 end
             end
             print(string.format("SANTA_FEET count=%d min_mm=%.2f max_mm=%.2f",count,low,high))
+            count,low,high=0,math.huge,-math.huge
+            for _,bin in ipairs(bins) do
+                for _,x in ipairs({-.247,.247}) do
+                    local foot=Vector(bin[1],bin[2],bin[3])+Angle(bin[4],bin[5],bin[6]):Forward()*(x/.0254)
+                    local tr=util.TraceLine({start=foot+Vector(0,0,6),endpos=foot-Vector(0,0,8),
+                                             mask=MASK_SOLID_BRUSHONLY})
+                    local gap=(foot.z-tr.HitPos.z)*25.4
+                    if tr.Hit and not tr.StartSolid then count=count+1 end
+                    low,high=math.min(low,gap),math.max(high,gap)
+                end
+            end
+            print(string.format("SANTA_BINS count=%d min_mm=%.2f max_mm=%.2f",count,low,high))
             local passage = util.TraceHull({
                 start = position(568, 454, 306), endpos = position(559, 406, 306),
                 mins = Vector(-16,-16,0), maxs = Vector(16,16,72),
@@ -178,21 +284,21 @@ if SERVER then
 end
 
 local shots = {
-    {"01-garraf", 565, 467, 211, 13, 2.45, 80},
-    {"02-escala", 280, 558, 19, 34, 9.6, 83},
-    {"03-jocs", 437, 255, 323, 51, 15.6, 82},
-    {"04-nord", 545, 167, 55, 62, 26, 78},
-    {"05-porxo", 539, 477, 208, 2, 2.45, 82},
-    {"06-carrer", 417, 541, 209, 6, 2.45, 79},
-    {"07-front", 277, 534, 354, 4, 2.40, 88},
-    {"08-mur", 303, 581, 51, 4, 3.65, 87},
-    {"09-repla", 351, 533, 185, 21, 1.65, 87},
-    {"10-parc", 456, 282, 338, 3, 1.65, 87},
-    {"11-pas", 488, 283, 228, 9, 1.65, 86},
-    {"12-tanca", 441, 264, 321, 10, 2.55, 87},
+    {"01-passeig", 447, 355, 10, 31, 8.5, 85},
+    {"02-bancs", 537, 208, 250, 5, 1.74, 84},
+    {"03-roig", 579, 100, 65, 24, 1.65, 89},
+    {"04-porta", 444, 265, 319, 20, 1.62, 80},
+    {"05-oberta", 444, 265, 319, 20, 1.62, 80},
+    {"06-est", 515, 324, 107, 18, 1.58, 84},
+    {"07-acces", 463, 241, 317, 18, 1.68, 84},
+    {"08-jocs", 437, 255, 323, 51, 15.6, 82},
+    {"09-mur", 488, 399, 65, 5, 1.72, 83},
+    {"10-raco", 544, 216, 270, 8, 1.7, 84},
+    {"11-nord", 545, 167, 55, 62, 26, 78},
+    {"12-cruilla", 597, 60, 267, 9, 1.7, 83},
     {"13-valles", 521, 121, 48, 7, 2.35, 85},
-    {"14-cruilla", 563, 78, 340, 12, 2.30, 94},
-    {"15-mestre", 604, 53, 268, 14, 2.45, 93},
+    {"14-garraf", 565, 467, 211, 13, 2.45, 80},
+    {"15-carrer", 417, 541, 209, 6, 2.45, 79},
 }
 local index = 0
 local view
@@ -220,10 +326,10 @@ hook.Add("InitPostEntity", "SantaRevisionCapture", function()
         timer.Remove("HintSystem_" .. name)
     end
     file.CreateDir("santa_oliva_casas")
-    timer.Simple(6, function()
+    timer.Simple(22.5, function()
         local missing = 0
-        local materials = {"arch_brick", "arrebossat", "asfalt_garraf", "asphalt", "asphalt_red", "blanc", "blau", "brick", "brot_fosc", "brot_parc", "brot_plata", "buit", "butano", "cal", "canya", "canyes", "capcada", "carril", "cirera", "coping", "corten", "cortina", "court", "dark", "dovella", "dovella_clara", "escocell", "escorca", "espiga", "fanal_gris", "flors_porxo", "forja_porxo", "formigo", "fosa_sw", "franja", "fulla_ventall_0", "fulla_ventall_1", "fulla_ventall_2", "fusta", "galeria", "gelosia", "glass", "granat", "granit_sw", "grao", "grass", "grass_dry", "groc", "gual", "herba", "heura", "hill", "historic_brick", "humitat", "jonc", "lama", "lama_fosca", "lamela_cendra", "lamela_garatge", "lamela_vi", "llamborda", "llamborda_nord", "llambordi", "llima", "llisto", "llosa", "maons", "marc", "masonry", "metal", "ombra", "panot", "panot_sud", "paredat", "pas_roig", "persiana_fosca", "pintura_pas", "placa_carrer", "plaster_gray", "plaster_light", "plaster_ochre", "plaster_rose", "plaster_sand", "plata", "portal_pavers", "prop_diffuser", "prop_galvanized", "prop_iron", "prop_seat", "prop_wood_dark", "rajola", "ratlla", "reflex", "retol_porxo", "rock_hill", "roof", "roof_aged", "saulo", "senyal_p", "senyal_pas", "senyalitzacio", "shutter", "suro_blanc", "tapia", "taulell", "tauler", "terra_jardi", "terrace", "tree_bark", "tree_leaves", "trepig_caseta_est", "trepig_caseta_oest", "trepig_gronxadors", "trepig_molla_blava", "trepig_molla_roja", "trepig_xarxa", "vi", "vial", "vidre", "vidriera", "vorada", "vorada_plana", "vorera", "walk", "walk_brick", "wood", "xapa"}
-        local models = {"models/santa_oliva/alber_escala.mdl", "models/santa_oliva/alzina.mdl", "models/santa_oliva/alzina_h491.mdl", "models/santa_oliva/aparcabicis.mdl", "models/santa_oliva/aplic_porxo.mdl", "models/santa_oliva/arbrat_placeta.mdl", "models/santa_oliva/arbre_jove.mdl", "models/santa_oliva/arbre_jove_h445.mdl", "models/santa_oliva/arbre_parc.mdl", "models/santa_oliva/arbre_parc_alt.mdl", "models/santa_oliva/arc_descarrega.mdl", "models/santa_oliva/arc_valles.mdl", "models/santa_oliva/armari_escala.mdl", "models/santa_oliva/balco.mdl", "models/santa_oliva/balco_clar.mdl", "models/santa_oliva/balco_doble.mdl", "models/santa_oliva/balco_obert.mdl", "models/santa_oliva/banc_llistons.mdl", "models/santa_oliva/barana_escala.mdl", "models/santa_oliva/canyissar.mdl", "models/santa_oliva/cartell_parc.mdl", "models/santa_oliva/caseta_escalada.mdl", "models/santa_oliva/clos_central_0.mdl", "models/santa_oliva/clos_central_1.mdl", "models/santa_oliva/clos_central_2.mdl", "models/santa_oliva/clos_central_3.mdl", "models/santa_oliva/clos_norte_0.mdl", "models/santa_oliva/clos_norte_1.mdl", "models/santa_oliva/clos_norte_2.mdl", "models/santa_oliva/clos_norte_3.mdl", "models/santa_oliva/clos_norte_4.mdl", "models/santa_oliva/clos_sur_0.mdl", "models/santa_oliva/clos_sur_1.mdl", "models/santa_oliva/cornisa_porxo.mdl", "models/santa_oliva/embornal_garraf.mdl", "models/santa_oliva/escala_pati.mdl", "models/santa_oliva/fanal_nord.mdl", "models/santa_oliva/fanal_paret.mdl", "models/santa_oliva/fanal_placeta.mdl", "models/santa_oliva/fanal_valles.mdl", "models/santa_oliva/finestra.mdl", "models/santa_oliva/finestra_alta.mdl", "models/santa_oliva/finestra_clara.mdl", "models/santa_oliva/finestra_lona.mdl", "models/santa_oliva/finestral_porxo.mdl", "models/santa_oliva/fita_porxo.mdl", "models/santa_oliva/fita_turisme.mdl", "models/santa_oliva/garatge.mdl", "models/santa_oliva/garatge_clar.mdl", "models/santa_oliva/gelosia_pergola.mdl", "models/santa_oliva/gerani_rosat.mdl", "models/santa_oliva/gerani_vermell.mdl", "models/santa_oliva/graons_valles.mdl", "models/santa_oliva/gronxadors.mdl", "models/santa_oliva/herba_baixa.mdl", "models/santa_oliva/heura_paret.mdl", "models/santa_oliva/heura_penjant.mdl", "models/santa_oliva/lledoner.mdl", "models/santa_oliva/lledoner_h723.mdl", "models/santa_oliva/lledoner_h735.mdl", "models/santa_oliva/lledoner_h793.mdl", "models/santa_oliva/lledoner_h851.mdl", "models/santa_oliva/llorer_jardi.mdl", "models/santa_oliva/llum_difusor.mdl", "models/santa_oliva/malla_finestra.mdl", "models/santa_oliva/margallo_nord.mdl", "models/santa_oliva/matoll.mdl", "models/santa_oliva/mirall_garraf.mdl", "models/santa_oliva/molla_blava.mdl", "models/santa_oliva/molla_roja.mdl", "models/santa_oliva/olivera.mdl", "models/santa_oliva/olivera_placa.mdl", "models/santa_oliva/ombra_garraf.mdl", "models/santa_oliva/ombra_garraf_h723.mdl", "models/santa_oliva/ombra_garraf_h770.mdl", "models/santa_oliva/pantalla_garraf.mdl", "models/santa_oliva/paperera.mdl", "models/santa_oliva/pas_blau.mdl", "models/santa_oliva/pas_vianants.mdl", "models/santa_oliva/passama_east.mdl", "models/santa_oliva/passama_west.mdl", "models/santa_oliva/persiana.mdl", "models/santa_oliva/persiana_mitja.mdl", "models/santa_oliva/peu_paret.mdl", "models/santa_oliva/pilona_valles.mdl", "models/santa_oliva/placa_creu.mdl", "models/santa_oliva/placa_parking.mdl", "models/santa_oliva/platan.mdl", "models/santa_oliva/platan_h480.mdl", "models/santa_oliva/platan_h503.mdl", "models/santa_oliva/platan_h526.mdl", "models/santa_oliva/pollancre.mdl", "models/santa_oliva/pollancre_h1281.mdl", "models/santa_oliva/pollancre_h1292.mdl", "models/santa_oliva/pollancre_h1397.mdl", "models/santa_oliva/pont_jocs.mdl", "models/santa_oliva/porta.mdl", "models/santa_oliva/porta_blanca.mdl", "models/santa_oliva/porta_capella.mdl", "models/santa_oliva/porta_fosca.mdl", "models/santa_oliva/porta_serveis.mdl", "models/santa_oliva/portic.mdl", "models/santa_oliva/registre.mdl", "models/santa_oliva/reixa.mdl", "models/santa_oliva/senyal_doble.mdl", "models/santa_oliva/senyal_placa.mdl", "models/santa_oliva/tanca_1m.mdl", "models/santa_oliva/tanca_2m.mdl", "models/santa_oliva/tapa_valles.mdl", "models/santa_oliva/test_porxo.mdl", "models/santa_oliva/ull_de_bou.mdl", "models/santa_oliva/xarxa_jocs.mdl"}
+        local materials = {"arch_brick", "arrebossat", "asfalt_garraf", "asphalt", "asphalt_red", "blanc", "blau", "brick", "brot_fosc", "brot_parc", "brot_plata", "buit", "butano", "cal", "canya", "canyes", "capcada", "carril", "cirera", "coping", "corten", "cortina", "court", "dark", "dovella", "dovella_clara", "escocell", "escorca", "espiga", "fanal_gris", "flors_porxo", "forja_parc", "forja_porxo", "formigo", "fosa_sw", "franja", "fulla_ventall_0", "fulla_ventall_1", "fulla_ventall_2", "fusta", "galeria", "gelosia", "glass", "granat", "granit_sw", "grao", "grass", "grass_dry", "groc", "gual", "herba", "heura", "hill", "historic_brick", "humitat", "jonc", "lama", "lama_fosca", "lamela_cendra", "lamela_garatge", "lamela_vi", "llamborda", "llamborda_nord", "llambordi", "llima", "llisto", "llosa", "maons", "marc", "masonry", "metal", "ombra", "panot", "panot_sud", "paredat", "pas_roig", "persiana_fosca", "pintura_pas", "placa_carrer", "plaster_gray", "plaster_light", "plaster_ochre", "plaster_rose", "plaster_sand", "plata", "portal_pavers", "prop_diffuser", "prop_galvanized", "prop_iron", "prop_seat", "prop_wood_dark", "puerta_ferro", "puerta_llisto", "puerta_zinc", "rajola", "ratlla", "reflex", "retol_porxo", "rock_hill", "roof", "roof_aged", "roure_fumat", "saulo", "senyal_p", "senyal_pas", "senyalitzacio", "shutter", "suro_blanc", "tapia", "taulell", "tauler", "terra_jardi", "terrace", "tree_bark", "tree_leaves", "trepig_caseta_est", "trepig_caseta_oest", "trepig_gronxadors", "trepig_molla_blava", "trepig_molla_roja", "trepig_xarxa", "vi", "vial", "vidre", "vidriera", "vorada", "vorada_plana", "vorera", "walk", "walk_brick", "wood", "xapa"}
+        local models = {"models/santa_oliva/alber_escala.mdl", "models/santa_oliva/alzina.mdl", "models/santa_oliva/alzina_h491.mdl", "models/santa_oliva/aparcabicis.mdl", "models/santa_oliva/aplic_porxo.mdl", "models/santa_oliva/arbrat_placeta.mdl", "models/santa_oliva/arbre_jove.mdl", "models/santa_oliva/arbre_jove_h445.mdl", "models/santa_oliva/arbre_parc.mdl", "models/santa_oliva/arbre_parc_alt.mdl", "models/santa_oliva/arc_descarrega.mdl", "models/santa_oliva/arc_valles.mdl", "models/santa_oliva/armari_escala.mdl", "models/santa_oliva/balco.mdl", "models/santa_oliva/balco_clar.mdl", "models/santa_oliva/balco_doble.mdl", "models/santa_oliva/balco_obert.mdl", "models/santa_oliva/banc_llistons.mdl", "models/santa_oliva/banc_passeig.mdl", "models/santa_oliva/barana_escala.mdl", "models/santa_oliva/canyissar.mdl", "models/santa_oliva/cartell_parc.mdl", "models/santa_oliva/caseta_escalada.mdl", "models/santa_oliva/clos_central_0.mdl", "models/santa_oliva/clos_central_1.mdl", "models/santa_oliva/clos_central_2.mdl", "models/santa_oliva/clos_central_3.mdl", "models/santa_oliva/clos_norte_0.mdl", "models/santa_oliva/clos_norte_1.mdl", "models/santa_oliva/clos_norte_2.mdl", "models/santa_oliva/clos_norte_3.mdl", "models/santa_oliva/clos_norte_4.mdl", "models/santa_oliva/clos_sur_0.mdl", "models/santa_oliva/clos_sur_1.mdl", "models/santa_oliva/cornisa_porxo.mdl", "models/santa_oliva/embornal_garraf.mdl", "models/santa_oliva/escala_pati.mdl", "models/santa_oliva/fanal_nord.mdl", "models/santa_oliva/fanal_paret.mdl", "models/santa_oliva/fanal_placeta.mdl", "models/santa_oliva/fanal_valles.mdl", "models/santa_oliva/finestra.mdl", "models/santa_oliva/finestra_alta.mdl", "models/santa_oliva/finestra_clara.mdl", "models/santa_oliva/finestra_lona.mdl", "models/santa_oliva/finestral_porxo.mdl", "models/santa_oliva/fita_porxo.mdl", "models/santa_oliva/fita_turisme.mdl", "models/santa_oliva/garatge.mdl", "models/santa_oliva/garatge_clar.mdl", "models/santa_oliva/gelosia_pergola.mdl", "models/santa_oliva/gerani_rosat.mdl", "models/santa_oliva/gerani_vermell.mdl", "models/santa_oliva/graons_valles.mdl", "models/santa_oliva/gronxadors.mdl", "models/santa_oliva/herba_baixa.mdl", "models/santa_oliva/heura_paret.mdl", "models/santa_oliva/heura_penjant.mdl", "models/santa_oliva/lledoner.mdl", "models/santa_oliva/lledoner_h723.mdl", "models/santa_oliva/lledoner_h735.mdl", "models/santa_oliva/lledoner_h793.mdl", "models/santa_oliva/lledoner_h851.mdl", "models/santa_oliva/llorer_jardi.mdl", "models/santa_oliva/llum_difusor.mdl", "models/santa_oliva/malla_finestra.mdl", "models/santa_oliva/margallo_nord.mdl", "models/santa_oliva/matoll.mdl", "models/santa_oliva/mirall_garraf.mdl", "models/santa_oliva/molla_blava.mdl", "models/santa_oliva/molla_roja.mdl", "models/santa_oliva/olivera.mdl", "models/santa_oliva/olivera_placa.mdl", "models/santa_oliva/ombra_garraf.mdl", "models/santa_oliva/ombra_garraf_h723.mdl", "models/santa_oliva/ombra_garraf_h770.mdl", "models/santa_oliva/pantalla_garraf.mdl", "models/santa_oliva/paperera.mdl", "models/santa_oliva/paperera_passeig.mdl", "models/santa_oliva/pas_blau.mdl", "models/santa_oliva/pas_vianants.mdl", "models/santa_oliva/passama_east.mdl", "models/santa_oliva/passama_west.mdl", "models/santa_oliva/persiana.mdl", "models/santa_oliva/persiana_mitja.mdl", "models/santa_oliva/peu_paret.mdl", "models/santa_oliva/pilona_valles.mdl", "models/santa_oliva/placa_creu.mdl", "models/santa_oliva/placa_parking.mdl", "models/santa_oliva/platan.mdl", "models/santa_oliva/platan_h480.mdl", "models/santa_oliva/platan_h503.mdl", "models/santa_oliva/platan_h526.mdl", "models/santa_oliva/pollancre.mdl", "models/santa_oliva/pollancre_h1281.mdl", "models/santa_oliva/pollancre_h1292.mdl", "models/santa_oliva/pollancre_h1397.mdl", "models/santa_oliva/pont_jocs.mdl", "models/santa_oliva/porta.mdl", "models/santa_oliva/porta_blanca.mdl", "models/santa_oliva/porta_capella.mdl", "models/santa_oliva/porta_fosca.mdl", "models/santa_oliva/porta_serveis.mdl", "models/santa_oliva/portic.mdl", "models/santa_oliva/registre.mdl", "models/santa_oliva/reixa.mdl", "models/santa_oliva/senyal_doble.mdl", "models/santa_oliva/senyal_placa.mdl", "models/santa_oliva/tanca_1m.mdl", "models/santa_oliva/tanca_2m.mdl", "models/santa_oliva/tapa_valles.mdl", "models/santa_oliva/test_porxo.mdl", "models/santa_oliva/ull_de_bou.mdl", "models/santa_oliva/xarxa_jocs.mdl"}
         for _, name in ipairs(materials) do
             if Material("santa_oliva/" .. name):IsError() then missing = missing + 1 end
         end
@@ -251,7 +357,9 @@ hook.Add("InitPostEntity", "SantaRevisionCapture", function()
                 x = 0, y = 0, w = ScrW(), h = ScrH(), alpha = false})
             if not bytes then return end
             file.Write("santa_oliva_casas/" .. shots[index][1] .. ".jpg", bytes)
+            if index==4 then RunConsoleCommand("santa_obrir_centre") end
             nextView()
+            if index==5 then nextCapture=RealTime()+2.1 end
         end)
     end)
 end)

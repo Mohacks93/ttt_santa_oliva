@@ -1,5 +1,11 @@
 # Fuentes de Santa Oliva
 
+## Referencias de la R9
+
+Las dos capturas de GMod del jugador sitúan el espacio vacío bajo el mirador y el punto de bloqueo en el paso rojo. La fotografía aportada de Vallès orienta la disposición de los bancos de listones, las papeleras, la valla y los árboles. La foto no incluye una fecha verificable. Se han reutilizado las [referencias de calle documentadas en R8](VIALES.md). No se distribuye la imagen de Maps.
+
+El mobiliario de [mobiliari.py](mobiliari.py) usa una variación de color del escaneo de madera CC0 de Poly Haven que consta en [scans.json](scans.json). Los herrajes, las puertas y las nuevas superficies de la carretera proceden de los generadores locales. [Criterios y estimaciones](PUERTAS.md).
+
 ## Referencias de la R8
 
 Las cuatro capturas que envió el jugador corresponden al encuentro de Garraf con el Porxo, la escalinata de Vallès, la zona infantil y el cruce al norte del parque. La indicación de que los juegos comparten recinto aclara una parte que los árboles ocultan desde la calle. [Vistas fechadas, decisiones y límites](VIALES.md).

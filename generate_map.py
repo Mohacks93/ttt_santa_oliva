@@ -187,9 +187,9 @@ class VMF:
             sides.append(((top[i], top[n], bottom[n]), side_material, (*along, 0), (0, 0, -1)))
         output = [f'solid\n{{\n "id" "{uid}"\n']
         for plane, mat, u, v in sides:
-            scale = {"asfalt_garraf": .176, "panot": .069, "panot_sud": .1,
+            scale = {"asfalt_garraf": .101, "panot": .069, "panot_sud": .1,
                      "vorada": .124, "vorada_plana": .124, "formigo": .147,
-                     "pas_roig": .157, "llamborda_nord": .115, "ratlla": .156, "carril": .156, "franja": .125, "llamborda": .125, "vorera": .1275, "masonry": .041, "historic_brick": .37, "grass_dry": .107,
+                     "pas_roig": .108, "llamborda_nord": .115, "ratlla": .156, "carril": .156, "franja": .125, "llamborda": .125, "vorera": .1275, "masonry": .041, "historic_brick": .37, "grass_dry": .107,
                      "grass": .052,"saulo": .055,"asphalt": .136,"court": .128,
                      "terrace": .089,"walk": .066,"vial": .134,"coping": .071,
                      "hill": .72, "rock_hill": .85, "portal_pavers": .31, "maons": .08875,
@@ -381,9 +381,8 @@ class Survey:
         data = load(directory / "perimeter.geojson")["properties"]
         self.perimeter = Polygon([local(p) for p in data["epsg25831_ring"]])
         self.affine = load(directory / "screenshot-registration.json")["image_2"]["pixel_to_utm"]
-        # The stroke centre cut across the link between Vallès and the high walk.
-        # Only move the player barrier to the outer edge of that stroke. Retain
-        # the surveyed footprint for building, pavement and vegetation placement.
+        # The player can now cross the full red strip and the asphalt to
+        # either side. Keep the initial survey for ground and building LOD.
         north = data["north_player_clip"]["extension"]
         self.player_boundary = self.perimeter.union(Polygon([self.pixel(p) for p in north]))
         if self.player_boundary.geom_type != "Polygon" or self.player_boundary.interiors:
@@ -1233,6 +1232,8 @@ def build_props(vmf, survey, occupied):
             vmf.beam(xy_add(p,d,-width/2),xy_add(p,d,width/2),depth,floor-.13,floor+height,CLIP)
             sink=.006
         if kind=="bench":
+            if item["id"].startswith(("banco-norte-","banco-juegos-")):
+                model="santa_oliva/banc_passeig"
             yaw=bench_heading(survey,item)
             d=math.cos(math.radians(yaw)),math.sin(math.radians(yaw))
             za,zb=[survey.ground(xy_add(p,d,k)) for k in (-.68,.68)]
@@ -1280,6 +1281,10 @@ def build_props(vmf, survey, occupied):
                 add_prop(vmf,"santa_oliva/herba_baixa",p,survey.ground(p),rng.randrange(360))
     for key in ("vallado-juegos-norte", "vallado-juegos-sur", "vallado-juegos-central"):
         build_fence(vmf, survey.features[key], survey, key)
+    from puertas import build_gates
+    from mobiliari import build_furniture
+    build_gates(vmf,survey)
+    build_furniture(vmf,survey)
 
 
 def add_prop(vmf, model, p, z, yaw, pitch=0):
