@@ -21,6 +21,10 @@
     },
     "area_m2": 4374,
     "perimeter_m": 284.6,
+    "portal_player_clip": {
+      "reference": "R11. Acera entre la fuente de fundicion y la puerta junto al Porxo. Captura 2.",
+      "extension": [[582,439],[606,439],[606,461],[601,478],[583,474]]
+    },
     "north_player_clip": {
       "source": "R9. Ampliación solicitada en la tercera captura para cruzar toda la franja roja de Vallès y el asfalto contiguo. El registro del perímetro verde se conserva como referencia topográfica.",
       "coordinate_system": "screenshot_2_pixels",

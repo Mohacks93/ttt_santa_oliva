@@ -15,16 +15,20 @@ ZINC = "prop_galvanized"
 
 def texture(name, img, prop=False, surface="brick"):
     shader = "VertexLitGeneric" if prop else "LightmappedGeneric"
-    (DIR / (name + ".vtf")).write_bytes(vtf(img))
+    from make_scans import packed
+    encode = packed if name in ("dovella", "dovella_clara", "granat", "cirera", "retol_porxo") else vtf
+    (DIR / (name + ".vtf")).write_bytes(encode(img))
     (DIR / (name + ".vmt")).write_text(
         f'{shader}\n{{\n "$basetexture" "santa_oliva/{name}"\n "$surfaceprop" "{surface}"\n}}\n',
         encoding="ascii")
 
 
-def finishes():
+def finishes(porxo_only=False):
     rng = np.random.default_rng(1675)
     y, x = np.indices((256, 256))
     def write(name, rgb, prop=False, surface="brick"):
+        if porxo_only and not prop:
+            return
         texture(name, Image.fromarray(np.uint8(np.clip(rgb, 0, 255))), prop, surface)
 
     # Offset beds, irregular joints, salt deposits and limewash.
@@ -68,16 +72,23 @@ def finishes():
         if name == "granat":
             tex *= .24
         write(name, rgb+tex[:,:,None], True)
-    for name,base,color in (("forja_porxo","metal","1.31 1.32 1.37"),
-                            ("cirera","cirera","1.43 1.41 1.39")):
+    for name,base,color in (("forja_porxo","metal","1.60 1.61 1.65"),
+                            ("cirera","cirera","1.49 1.53 1.58")):
         (DIR/(name+".vmt")).write_text(
             f'VertexLitGeneric\n{{\n "$basetexture" "santa_oliva/{base}"\n "$color2" "[{color}]"\n}}\n',
             encoding="ascii")
-    # Sky and a dark ridge reflected in the three tall panes.
-    ridge = 122 + 14*np.sin(x*.019) + noise(rng, 87)[0]*2
-    sky = np.array([50,65,102]) + y[:,:,None]*[.18,.17,.13]
-    shadow = np.array([53,54,60])+noise(rng,16)[:,:,None]*4
-    write("reflex", np.where((y<ridge)[:,:,None], sky, shadow), True, "glass")
+    # One continuous static reflection. The three panes share a skyline,
+    # with a small shift in the reflected light across the glazing bars.
+    ridge = 124+12*np.cos(x*.039)+3*np.sin(x*.089)+noise(rng,73)[0]*2
+    distant = 112+9*np.sin(x*.044)+noise(rng,39)[0]*1.8
+    clouds = np.clip(noise(rng,7)*.7+noise(rng,19)*.3-.52,0,1.4)
+    sky = [68,91,125]+y[:,:,None]*[.58,.49,.43]+clouds[:,:,None]*18
+    sky = np.where((y<distant)[:,:,None],sky,[94,104,121])
+    shadow = [52,60,67]+(noise(rng,34)*4-13*(y>ridge+14))[:,:,None]
+    glass = np.where((y<ridge)[:,:,None], sky, shadow)
+    glass += np.where(x<71,5,np.where(x>184,-7,0))[:,:,None]
+    glass += (np.exp(-((x+y*.22-83)/9)**2)*7)[:,:,None]
+    write("reflex",glass,True,"glass")
     for name, color in (("llambordi", [151,148,142]),("espiga", [161,103,84])):
         if name == "espiga":
             u,v = (x+y)/2, (y-x)/2
@@ -113,8 +124,74 @@ def ribbon(mesh, mat, corners, front, back, start=0, end=1):
         quad(mesh,mat,[(x,back,z),(xx,back,zz),(xx,front,zz),(x,front,z)])
 
 
+def portal_lintel(mesh):
+    """Relief on the brick arrises and the lintel facing Garraf.
+
+    The chapel prop's origin sits 285 mm right of centre and 3.095 m
+    above portal datum. The two brick strips are tied into the VMF jambs.
+    """
+    rng = random.Random(1675)
+    for sign in (-1,1):
+        x = sign*1.55-.285
+        for i in range(37):
+            bottom = -3.195+i*.074
+            width = (.178 if i%2 else .239) + rng.uniform(-.011,.011)
+            shade = rng.choice(("dovella","dovella_clara","dovella_clara"))
+            # Alternating headers and stretchers turned around the inner corner.
+            inner = x-sign*.101
+            o = .133+rng.uniform(-.003,.003)
+            block(mesh,shade,inner+sign*width/2,o-.046,bottom+.033,
+                  width,.092,.065+rng.uniform(-.003,.002))
+        for j in range(3):
+            block(mesh,("dovella","dovella_clara","dovella")[j],
+                  x,.103+j*.015,-.431+j*.068,.31+j*.046,.10,.060)
+    # Recessed timber and the black angle under the painted soffit.
+    block(mesh,"prop_wood_dark",-.285,.086,-.365,2.966,.126,.133)
+    block(mesh,IRON,-.285,.134,-.451,2.987,.091,.044)
+    block(mesh,"forja_porxo",-.285,.177,-.438,2.97,.012,.014)
+    for s in (-1,1):
+        for x in (1.238,1.327):
+            line(mesh,[(s*x-.285,.148,-.356),(s*x-.285,.168,-.356)],.013,IRON)
+
+
+def street_sign(mesh):
+    """Blue one-way disc and ceramic street plaque above the wall fountain."""
+    m=[]
+    z=2.19
+    block(m,ZINC,0,.083,1.12,.045,.045,2.3)
+    for dz in (-.17,.17):
+        block(m,ZINC,0,.071,z+dz,.26,.115,.033)
+    for i in range(40):
+        a,b=[j*math.tau/40 for j in (i,i+1)]
+        p,q=[xyz(.313*math.cos(t),-.143,z+.313*math.sin(t)) for t in (a,b)]
+        uv=[(.75+.235*x,.742+.235*y)
+            for x,y in ((0,0),(math.cos(a),math.sin(a)),(math.cos(b),math.sin(b)))]
+        triangle("retol_porxo",(xyz(0,-.143,z),p,q),uv,m)
+        r,s=p+xyz(0,.026,0),q+xyz(0,.026,0)
+        triangle(ZINC,(p,r,q),((0,0),(0,1),(1,0)),m)
+        triangle(ZINC,(q,r,s),((1,0),(0,1),(1,1)),m)
+    for h,w,d,out,uv in ((1.766,.65,.185,.115,(.016,.485,.816,.975)),
+                          (3.22,.69,.455,.060,(.513,.986,.548,.962))):
+        block(m,"marc",0,out*.5,h,w,out,d)
+        quad(m,"retol_porxo",[(-w/2,out+.004,h-d/2),(w/2,out+.004,h-d/2),
+                             (w/2,out+.004,h+d/2),(-w/2,out+.004,h+d/2)],uv[0],uv[1],1-uv[3],1-uv[2])
+    # Match the wall tangent of the white house. SMD coordinates in Source
+    # units here precede the StudioMDL alignment carried out by save().
+    a=math.radians(.11413-8.47002)
+    c,s=math.cos(a),math.sin(a)
+    for row in m:
+        if not row.startswith("0 "):
+            mesh.append(row)
+            continue
+        x,y,h,nx,ny,nz,u,v=map(float,row.split()[1:])
+        p=xyz(3.59-.285,.932,-3.095)+(x*c-y*s,x*s+y*c,h)
+        mesh.append("0 "+" ".join(f"{n:.5f}" for n in (*p,nx*c-ny*s,nx*s+ny*c,nz,u,v)))
+
+
 def chapel():
     mesh = []
+    portal_lintel(mesh)
+    street_sign(mesh)
     # The window is a segmental arch with slender vertical mullions only.
     def head(t):
         return 2.40+.25*math.sqrt(max(0,1-t*t))
@@ -126,18 +203,33 @@ def chapel():
              j/32,(j+1)/32,0,hb/2.65)
         ribbon(mesh,"cirera",[(x,ha),(xx,hb),(b*1.15,hb+.111),(a*1.15,ha+.111)],
                .139,.004,j/32,(j+1)/32)
+        # A fine glazing bead and a projecting outer moulding.
+        ribbon(mesh,"cirera",[(x,ha),(xx,hb),(b*1.064,hb+.027),(a*1.064,ha+.027)],
+               .164,.133,j/32,(j+1)/32)
+        ribbon(mesh,"cirera",[(a*1.119,ha+.086),(b*1.119,hb+.086),
+               (b*1.15,hb+.111),(a*1.15,ha+.111)],.161,.136,j/32,(j+1)/32)
     for s in (-1,1):
         block(mesh,"cirera",s*1.094,.068,1.25,.112,.14,2.50)
+        for x in (1.05,1.135):
+            block(mesh,"cirera",s*x,.145,1.215,.024,.038,2.43)
         block(mesh,IRON,s*.464,.055,1.302,.083,.061,2.605)
         block(mesh,ZINC,s*.464-.028,.088,1.306,.008,.01,2.58)
-    block(mesh,"rajola",0,.089,-.018,2.22,.195,.053)
+        block(mesh,"forja_porxo",s*1.051,.109,.466,.034,.146,.891)
+        for z in (.09,.864):
+            block(mesh,IRON,s*1.053,.145,z,.097,.127,.053)
+    block(mesh,"rajola",0,.089,-.033,2.31,.221,.044)
+    for i in range(11):
+        block(mesh,"dovella_clara" if i%3==0 else "dovella",(i-5)*.212,.105,-.003,.208,.228,.027)
     for h in (.06,.878):
         block(mesh,"forja_porxo",0,.159,h,2.1,.035,.031)
     for k in range(-8,9):
         x=k*.126
         block(mesh,"forja_porxo",x,.159,.47,.016,.02,.87)
+        for z in (.265,.841):
+            block(mesh,"forja_porxo",x,.159,z,.037,.036,.024)
         for h,w,d in ((.189,.062,.073),(.783,.023,.052)):
             line(mesh,[(x+dx,.159,h+dz) for dx,dz in ((0,-d),(w,0),(0,d),(-w,0),(0,-d))],.007,"forja_porxo")
+    block(mesh,"forja_porxo",0,.159,.904,2.161,.056,.031)
     line(mesh,[(1.49,.117,3.36),(1.54,.18,3.20),(1.54,.18,1.93)],.046,ZINC)
     for h in (2.12,3.12):
         block(mesh,IRON,1.54,.145,h,.112,.182,.032)
@@ -225,28 +317,62 @@ def stairs():
     save("malla_finestra",mesh,"metal")
 
 
-def furniture():
+def marker():
     mesh = []
-    plaque = Image.new("RGB",(256,256),(139,39,39))
+    # A single local atlas for the visitor map, folded steel, traffic disc,
+    # exception panel and ceramic lettering. V increases upwards in the SMD.
+    plaque = Image.new("RGB",(512,512),(238,232,210))
     draw = ImageDraw.Draw(plaque)
-    cream = (250,239,222)
-    for text, y, size in (("OLESA DE MONTSERRAT",13,16),("Portal de",54,31),
-                          ("Santa Oliva",86,31),("EL PORXO",228,16)):
-        draw.text((17,y),text,font=ImageFont.load_default(size=size),fill=cream,anchor="lm")
-    for y in (30,112,208):
-        draw.line((17,y,238,y),cream,2)
-    draw.line([(64,191),(64,123),(183,123),(183,191),(161,191),(161,164),
-               (84,164),(84,191),(64,191)],cream,3)
-    draw.arc((100,129,148,146),180,360,cream,3)
-    for x in range(100,149,8):
-        draw.line((x,137,x,156),cream,2)
-    draw.line((100,156,148,156),cream,2)
+    ink=(32,55,93)
+    red=(114,56,33)
+    def label(x,y,text,size,color=ink,anchor="mm"):
+        draw.text((x,y),text,font=ImageFont.load_default(size=size),fill=color,anchor=anchor)
+    draw.rectangle((7,13,248,255),outline=red,width=4)
+    label(128,39,"Portal de",32,red)
+    label(128,77,"Santa Oliva",35,red)
+    draw.line((27,103,230,103),red,2)
+    draw.line([(64,192),(64,119),(189,119),(189,192),(168,192),(168,162),
+               (84,162),(84,192),(64,192)],red,4)
+    draw.arc((100,126,150,146),180,360,red,3)
+    for x in range(100,151,8):
+        draw.line((x,136,x,155),red,2)
+    draw.line((100,155,150,155),red,2)
+    label(128,226,"OLESA DE MONTSERRAT",18,red)
+    draw.rectangle((257,0,511,258),fill=(191,192,181))
+    draw.ellipse((263,7,505,249),fill=(247,247,240))
+    draw.ellipse((271,15,497,241),fill=(22,73,170))
+    draw.polygon([(296,128),(369,56),(393,81),(361,112),(469,112),
+                  (469,144),(361,144),(393,175),(369,200)],fill=(246,246,236))
+    for rect in ((265,276,503,488),(270,281,498,483),(9,419,247,498)):
+        draw.rectangle(rect,outline=ink,width=3)
+    label(384,324,"CARRER",33)
+    label(384,383,"DE",26)
+    label(384,440,"SANTA OLIVA",30)
+    label(128,462,"EXCEPTE RESIDENTS",21)
+    rng=np.random.default_rng(625)
+    rust = np.asarray(plaque).copy()
+    d=noise(rng,13)*10+noise(rng,50)*6+rng.normal(0,5,(256,256))
+    rust[264:410,:256] = np.clip([124,74,45]+d[:146,:,None],0,255)
+    plaque=Image.fromarray(rust)
     texture("retol_porxo",plaque,True,"metal")
-    block(mesh,"granat",0,0,.825,.277,.137,1.89)
-    quad(mesh,"retol_porxo",[(-.137,.071,1.197),(.137,.071,1.197),
-                             (.137,.071,1.744),(-.137,.071,1.744)])
-    block(mesh,IRON,0,0,.04,.303,.169,.088)
+    edge=[(-.159,.006),(0,.148),(.159,.006),(0,-.105)]
+    for i,(a,b) in enumerate(zip(edge,edge[1:]+edge[:1])):
+        quad(mesh,"retol_porxo",[(*a,-.06),(*b,-.06),(*b,1.784),(*a,1.784)],
+             .023,.467,.22,.464)
+        if i<2:
+            ax,ay=a
+            bx,by=b
+            def at(t,z):
+                return (ax+t*(bx-ax),ay+t*(by-ay)+.004,z)
+            quad(mesh,"retol_porxo",[at(.045,1.242),at(.956,1.242),at(.956,1.62),at(.045,1.62)],
+                 .012,.487,.503,.981)
+        triangle("retol_porxo",[xyz(0,0,1.82),xyz(a[0],-a[1],1.784),xyz(b[0],-b[1],1.784)],
+                 ((.28,.33),(.03,.24),(.48,.43)),mesh)
     save("fita_porxo",mesh,"metal")
+
+
+def furniture():
+    marker()
     mesh = []
     for k in range(20):
         def at(i,r,z):

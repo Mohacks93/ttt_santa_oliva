@@ -1,16 +1,29 @@
 # Capturas y referencias
 
+## R11 · Camino, mirador, recinto infantil y entrada
+
+[Comparar R10 y R11](Comparar.html) · [Fuentes y mediciones](CAMI.md) · [Repetir las capturas](BUILD.md)
+
+El deslizador muestra dos partidas de Sandbox con las mismas quince posiciones y campos de visión. Las primeras cuatro vistas siguen el orden de las capturas del jugador. La galería enlaza la panorámica de calle más cercana a cada zona. Su perspectiva puede diferir de la cámara del juego.
+
+| Zona | Detalle |
+|---|---|
+| [Garraf](Comparar.html#01-cami) | [Bajo los árboles](Comparar.html#05-ombra), [vuelta](Comparar.html#06-costa) y [acceso lateral](Comparar.html#07-placeta) |
+| [Mirador](Comparar.html#02-grao) | [Subida](Comparar.html#08-escala) y [bajada](Comparar.html#09-mirador) |
+| [Parque](Comparar.html#03-parc) | [Desde Vallès](Comparar.html#10-valles), [caseta y columpios](Comparar.html#11-gronxadors) y [red y balancines](Comparar.html#12-molles) |
+| [Portal](Comparar.html#04-portal) | [Fuente](Comparar.html#13-font), [paso bajo las vigas](Comparar.html#14-pas) y [esquina](Comparar.html#15-cruilla) |
+
 ## R10 · Escalera, rampa y fuente
 
-[Comparar R9 y R10](Comparar.html) · [Referencias y criterios de reconstrucción](RAMPA.md) · [Repetir la captura](BUILD.md)
+[Comparar R9 y R10](CompararR10.html) · [Referencias y criterios de reconstrucción](RAMPA.md) · [Repetir la captura](BUILD.md)
 
 Las tres primeras vistas siguen el orden de las capturas del jugador. La galería permite mover el separador entre versiones y saltar a cada punto desde el plano.
 
 | Vista | Qué comprobar |
 |---|---|
-| [01](Comparar.html#01-casa), [04](Comparar.html#04-pati) y [05](Comparar.html#05-carrer) | Fachada continua, escalera tras el cerramiento y entrada lateral. |
-| [02](Comparar.html#02-rampa) y [06](Comparar.html#06-entrada) a [10](Comparar.html#10-passeig) | Pendiente, arranque junto a los juegos, paso entre muros y desembarco en la terraza. |
-| [03](Comparar.html#03-font) y [11](Comparar.html#11-aigua) a [15](Comparar.html#15-nord) | Fuente, rejilla, banco, señales, canaleta y paso junto a la jardinera. |
+| [01](CompararR10.html#01-casa), [04](CompararR10.html#04-pati) y [05](CompararR10.html#05-carrer) | Fachada continua, escalera tras el cerramiento y entrada lateral. |
+| [02](CompararR10.html#02-rampa) y [06](CompararR10.html#06-entrada) a [10](CompararR10.html#10-passeig) | Pendiente, arranque junto a los juegos, paso entre muros y desembarco en la terraza. |
+| [03](CompararR10.html#03-font) y [11](CompararR10.html#11-aigua) a [15](CompararR10.html#15-nord) | Fuente, rejilla, banco, señales, canaleta y paso junto a la jardinera. |
 
 ## R9 · Entradas del parque, bancos y paso norte
 

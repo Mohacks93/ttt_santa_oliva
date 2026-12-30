@@ -3,7 +3,7 @@ import math
 
 from shapely.geometry import LineString, Polygon
 
-from generate_map import CLIP, direction, street_prop, xy_add
+from generate_map import CLIP, direction, material, profiled_wall, street_prop, xy_add
 
 
 # Both sides are traced independently. In particular the garage side swings
@@ -15,6 +15,11 @@ SOUTH = [(306,605),(328,596),(378,568),(411,550),(459,523),(511,493),
 WALL = [(313.5,564),(320,560.5),(328.5,556),(349,546),(367,536.5),
         (384,527.5),(400,520),(421,508),(448,492),(473,477),(497,463),(517,451)]
 NORTH_ROAD = [(478,176),(511,141),(541,111),(566,85),(608,52)]
+# The municipal plan (February 2009, p.164) shows the walkway behind the
+# parking bays. The ICGC ortho series fixes its two visible ends. The line
+# between them is an estimate under the canopy, in image 2 coordinates.
+CAMI_GARRAF = [(356,631),(386,615),(445,577),(493,548),(516,532),(526,518),(532,508)]
+CAMI_WIDTH = 2.12
 
 
 def street_zones(s):
@@ -98,6 +103,15 @@ def street_zones(s):
           (285,577),(266,570)],"formigo")
     face([(517,451),(528,449),(556,448),(551,457),(556,482),(560,504),
           (577,498),(577,464),(584,452),(579,436),(550,438),(526,443)],"portal_pavers")
+    # Keep the walking surface on the same triangles as the surrounding soil.
+    # The upper bend runs out onto the tiled apron under the placeta.
+    walk = band(CAMI_GARRAF,CAMI_WIDTH)
+    assert s.player_boundary.contains(walk)
+    approach=Polygon([px(q) for q in [(501,541),(518,548),(527,543),(523,536),(516,529)]])
+    apron=Polygon([px(q) for q in [(526,519),(526,497),(543,516),(534,523)]])
+    result.append((walk.union(approach).union(apron),"llosa"))
+    face([(365,617),(412,587),(456,559),(500,531),(521,526),
+          (531,562),(490,587),(441,620),(392,649)],"terra_jardi")
     face([(346,589),(528,494),(555,526),(528,552),(423,649),(363,689)],"saulo")
     return result
 
@@ -162,3 +176,33 @@ def detail(vmf,s):
         z=s.ground(q)
         street_prop(vmf,"pantalla_garraf",q,z,along)
         vmf.beam(xy_add(q,along,-.83),xy_add(q,along,.83),.124,z-.16,z+1.28,CLIP)
+
+    # Low retaining edge on the planted side, below the private gardens.
+    # Keep the ends clear at the car park and the small paved square.
+    bed=[px(pt) for pt in ((384,624),(414,605),(447,584),(476,567),(501,551),(520,549))]
+    profiled_wall(vmf,[(q,s.ground(q),s.ground(q),s.ground(q)+cap)
+                       for q,cap in zip(bed,(.19,.39,.45,.47,.47,.28))],.22)
+
+
+def placeta_steps(vmf,front,z):
+    """Side exit on the west end of the landing, looking down Garraf."""
+    # Match the slight fan in the municipal plan and the small offset
+    # between the top opening and the walking line below the tree canopy.
+    def at(i,side):
+        return front(10+.34*i,3.8+.0425*i+.89*side)
+    for i in range(8):
+        ring=[at(i,-1),at(i,1),at(i+1,1),at(i+1,-1)]
+        vmf.brush(ring,z-.132*(i+1),5.87,material("coping"),material("grao"))
+    # Solid weathering steel cheeks, three shallow rails and intermediate
+    # posts. The upper ends butt into the existing rails on the placeta.
+    for side in (-1,1):
+        start,end=at(0,side),at(8,side)
+        axis=direction(start,end)
+        def slope(p):
+            return z-1.056*sum((p[k]-start[k])*axis[k] for k in (0,1))/math.dist(start,end)
+        vmf.beam(start,end,.098,5.86,lambda p:slope(p)+.07,material("corten"))
+        for h in (.18,.58,.96):
+            vmf.beam(start,end,.047,lambda p:slope(p)+h,lambda p:slope(p)+h+.047,material("metal"))
+        for i in (4,8):
+            q=at(i,side)
+            vmf.column(q,.06,slope(q)-.012,slope(q)+1.01,material("metal"))

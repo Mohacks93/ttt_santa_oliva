@@ -4,8 +4,9 @@ param(
     [switch]$BaseR7,
     [switch]$BaseR8,
     [switch]$BaseR9,
+    [switch]$BaseR10,
     [string]$Bsp = (Join-Path $PSScriptRoot '../ttt_santa_oliva.bsp'),
-    [string]$OutputDir = (Join-Path $PSScriptRoot '../capturas/revision-rampa')
+    [string]$OutputDir = (Join-Path $PSScriptRoot '../capturas/revision-cami')
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $Gmod).Path
@@ -16,6 +17,13 @@ $lua = Join-Path $game 'lua/autorun/santa_oliva_casas_capture.lua'
 $results = Join-Path $game 'data/santa_oliva_casas'
 $capture = Join-Path $PSScriptRoot 'capture_casas.lua'
 if (($BaseR8 -and $BaseR7) -or ($BaseR9 -and ($BaseR8 -or $BaseR7))) { throw 'Elige una sola referencia.' }
+if ($BaseR10) {
+    if ($BaseR7 -or $BaseR8 -or $BaseR9 -or !$PSBoundParameters.ContainsKey('Bsp')) { throw 'Usa solo -BaseR10 y -Bsp con la R10.' }
+    $capture = Join-Path $PSScriptRoot 'capture_base_r10.lua'
+    if (!$PSBoundParameters.ContainsKey('OutputDir')) {
+        $OutputDir = Join-Path $PSScriptRoot '../capturas/base-r10'
+    }
+}
 if ($BaseR9) {
     if (!$PSBoundParameters.ContainsKey('Bsp')) { throw 'Indica la ruta de la R9 con -Bsp.' }
     $capture = Join-Path $PSScriptRoot 'capture_base_r9.lua'

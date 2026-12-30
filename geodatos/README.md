@@ -1,5 +1,9 @@
 # Base geográfica de Santa Oliva
 
+## Acera del Porxo en R11
+
+El polígono `portal_player_clip.extension` de [perimeter.geojson](perimeter.geojson) se expresa en píxeles de la segunda captura. Su unión con el perímetro jugable de R10 añade 11,21 m² frente a la puerta contigua a la fuente. El contorno resultante mide 304,58 m y encierra 4.578,77 m². Se conservan el anillo topográfico inicial y el ensanche del norte. Las colisiones del grifo y la pila se ajustan por separado en `generate_map.py`. [Referencias y pruebas](../CAMI.md).
+
 ## Ampliación del perímetro en R9
 
 El trazo original sigue en `epsg25831_ring`. [perimeter-r8.geojson](perimeter-r8.geojson) conserva el límite de la R8 para las pruebas de regresión. [perimeter.geojson](perimeter.geojson) amplía `north_player_clip.extension` sobre el cruce rojo y el asfalto contiguo. La unión de los polígonos mide 302,08 m de contorno y ocupa 4.567,56 m² en planta. Las cifras se refieren al eje de la barrera. [Comparación y comprobaciones](../PUERTAS.md).

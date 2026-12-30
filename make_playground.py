@@ -6,11 +6,18 @@ from PIL import Image, ImageDraw, ImageFont
 from make_porxo import block, quad, ribbon, line, IRON, ZINC
 from make_streets import xyz, save, MODELS, DIR
 from make_trees import triangle, compile_models
-from make_scans import asset, material, packed
+from make_scans import asset, material, packed, LAWN_DETAIL
 from puertas import GATES, PIVOT, STRAPS
 
 
+def meadow():
+    # Keep the worn areas a little warmer than the new turf, at equal texel density.
+    material("prat_jocs","grass","grass","gespa_n",
+             extra=LAWN_DETAIL+' "$color" "[1.13 1.05 0.94]"\n')
+
+
 def finish():
+    meadow()
     rng=np.random.default_rng(2025)
     for name,color in (("llima",[157,190,49]),("butano",[232,76,37]),("blau",[38,104,181]),
                        ("tauler",[204,185,142]),("fanal_gris",[162,162,154]),("groc",[243,186,32])):
@@ -384,11 +391,22 @@ def signs():
     for s in (-1,1):
         block(m,IRON,s*.694,0,.32,.068,.071,.96)
     save("cartell_parc",m,"metal")
+    mirror()
+
+
+def mirror():
     m=[]
     line(m,[(0,0,-.11),(0,0,3.033)],.033,ZINC)
-    for h,r,mat in ((2.156,.293,"blau"),(2.893,.383,"vidre")):
+    for h,r,mat in ((2.156,.293,"blau"),(2.893,.383,"reflex")):
         circle(m,"granat",0,.055,h,r)
-        circle(m,mat,0,.059,h,r*.855)
+        if mat=="reflex":
+            # A shallow convex mirror, with a static sky/roof reflection.
+            for i in range(32):
+                rim=[(math.cos(j*math.tau/32),math.sin(j*math.tau/32)) for j in (i,i+1)]
+                triangle(mat,[xyz(0,-.117,h)]+[xyz(.334*x,-.061,h+.334*y) for x,y in rim],
+                         [(.5,.5)]+[(.5+x*.477,.5+y*.477) for x,y in rim],m)
+        else:
+            circle(m,mat,0,.059,h,r*.855)
         circle(m,ZINC,0,.05,h,r,True)
     line(m,[(-.20,.071,2.349),(.20,.071,1.963)],.032,"granat")
     save("mirall_garraf",m,"metal")

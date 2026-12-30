@@ -1,5 +1,12 @@
 # Trabajo pendiente
 
+## Observaciones de la R11
+
+- Medir el sendero de Garraf bajo las copas y el desnivel de los ocho peldaños de la placeta. Verificar los muelles y las puertas desde dentro del parque y las dimensiones de la fuente del Porxo.
+- Contrastar con imágenes posteriores a marzo de 2025 cuando estén disponibles. [Medidas y supuestos de esta revisión](CAMI.md).
+- Para una fase posterior, separar asientos, cadenas y figuras de los muelles para animar los columpios y los balancines. Mantener el paso entre juegos y las holguras de las puertas.
+- Para TTT queda por decidir el acceso al piso del Porxo, el cristal de visión unilateral, los puntos de observación y el reparto de armas en cajas. [Propuesta](CAMI.md#ideas-para-ttt).
+
 ## Observaciones de la R10
 
 - Medir los dos descansos de la rampa y la separación de los muros en el tramo cubierto por árboles. El perfil actual interpola las cotas del parque y la terraza.

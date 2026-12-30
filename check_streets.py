@@ -47,11 +47,11 @@ def check_playground(survey, props, furniture, lua):
             assert math.dist(direction(a,b), (math.cos(yaw), math.sin(yaw))) < .001, model
 
     inside = Counter(name for name, p, _ in props if border.contains(Point(p)))
-    assert inside["banc_passeig"] == 2 and not inside["banc_llistons"] and not inside[BIN]
+    assert inside["banc_passeig"] == 0 and not inside["banc_llistons"] and not inside[BIN]
     assert all(inside[name] == 1 for name in PLAY_MODELS)
     for item in furniture:
         if item["id"].startswith("banco-juegos-"):
-            assert border.contains(Point(survey.pixel(item["center"])))
+            assert not border.contains(Point(survey.pixel(item["center"])))
         model = "gronxadors" if item["kind"] == "swing" else item.get("model")
         if model in PLAY_MODELS:
             p, = [pos for name, pos, _ in props if name == model]
@@ -73,8 +73,8 @@ def check_playground(survey, props, furniture, lua):
         assert routes[label].crosses(opening), label
     crossing = routes["jocs_unit"]
     assert border.contains(crossing) and list(crossing.coords)[::-1] == list(routes["jocs_tornada"].coords)
-    assert .90 < crossing.intersection(Polygon(survey.features["paseo-diagonal-norte"])).length < 1.10
-    print(f"Recinto infantil de {border.area:.2f} m², seis juegos, dos bancos y tres accesos con las puertas abiertas")
+    assert 1.59 < crossing.intersection(Polygon(survey.features["paseo-diagonal-norte"])).length < 1.70
+    print(f"Recinto infantil de {border.area:.2f} m², seis juegos, bancos exteriores y tres accesos con las puertas abiertas")
 
 
 def leaf_coverage(data):
@@ -228,7 +228,7 @@ def check_furniture(survey, zones, items, placements, trees):
                 feet.append(error)
                 if model in ("banc_passeig",BIN):
                     mat = next((name for poly,name in zones if poly.covers(Point(q))),"saulo")
-                    required = "grass" if key.startswith("banco-juegos-") else "saulo"
+                    required = "saulo"
                     if key in ("banco-paso-norte","papelera-fuente"):
                         required="llamborda_nord"
                     assert mat == required, (key,q,mat)
@@ -348,7 +348,7 @@ def check_scene():
     for name,n in (("porta_serveis",1),("graons_valles",1),("pilona_valles",7),("tapa_valles",1),
                    ("embornal_garraf",4),("pantalla_garraf",3),("margallo_nord",3),
                    ("pas_blau",1),("pas_vianants",1),("placa_parking",1),("aparcabicis",3),("passama_west",1),("passama_east",1),("fanal_nord",2),
-                   ("senyal_doble",1),("fita_turisme",1),("font_valles",1),("reixa_font",1),("plafo_parc",1),("armari_font",1),("canal_font",7),("escala_pati",1),("gelosia_pergola",36),("heura_penjant",5)):
+                   ("senyal_doble",1),("fita_turisme",1),("font_valles",1),("font_porxo",1),("reixa_font",1),("plafo_parc",1),("armari_font",1),("canal_font",7),("escala_pati",1),("gelosia_pergola",36),("heura_penjant",5)):
         assert counts[name] == n, (name, counts[name])
     assert counts["arc_valles"] == 3 and counts["ull_de_bou"] == 2
     assert sum(counts[model] for model in counts if re.search(r"_h[0-9]+$", model)) == 14
@@ -366,6 +366,16 @@ def check_road_faces(bsp):
     survey = Survey(ROOT/"geodatos")
     # Keep clear of the physical kerb and its gutter. Include the red paint.
     road = Polygon([survey.pixel(q) for q in PARK + SOUTH[::-1]]).buffer(-.38)
+    # Project actual stone faces onto the final step. Ignore only the masonry
+    # cheeks at the sides and allow 1 mm for BSP vertex quantisation.
+    from shapely.geometry import box
+    west = survey.surface.profiles["stair_west"]
+    a, b = west[0][0], survey.surface.profiles["stair_east"][0][0]
+    dx,dy = direction(a,b)
+    top = west[0][2]
+    rise = (top - west[3][2]) / sum(survey.surface.flights["mirador"])
+    step = box(.24,top-rise,math.dist(a,b)-.24,top)
+    stone = []
     covered = []
     with bsp.open("rb") as stream:
         header = stream.read(1036)
@@ -389,6 +399,15 @@ def check_road_faces(bsp):
             if texture < 0 or n < 3:
                 continue
             name = names[texdata[texinfo[texture,17],3]]
+            if name == b"santa_oliva/coping":
+                sides = surfedges[start:start+n]
+                points = vertices[edges[np.abs(sides),(sides < 0).astype(int)]]
+                xy = points[:,:2] - a
+                if np.abs(xy @ (-dy,dx)).max() < .003:
+                    wall = Polygon(np.column_stack((xy @ (dx,dy), points[:,2])))
+                    if wall.area > .00001:
+                        stone.append(wall.buffer(.001))
+                continue
             if name not in (b"santa_oliva/asfalt_garraf", b"santa_oliva/pas_roig",
                             b"santa_oliva/vorada_plana", b"santa_oliva/vorada"):
                 continue
@@ -402,6 +421,9 @@ def check_road_faces(bsp):
             x,y,z = points.mean(axis=0)
             if survey.ground((float(x),float(y))) - z < .011:
                 covered.append(outline.buffer(.0005))
+    gap = step.difference(unary_union(stone)).area
+    assert gap < .00001, f"Hueco del mirador de {gap:.6f} m²"
+    print(f"Mirador, contrahuella de {rise*100:.2f} cm, {gap:.6f} m² sin cubrir entre los muros")
     missing = road.difference(unary_union(covered)).area
     assert missing < .0001, f"Faltan {missing:.5f} m² de calzada"
     print(f"Garraf, {road.area:.2f} m² del interior de la calzada, {missing:.6f} m² sin cubrir")

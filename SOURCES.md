@@ -1,5 +1,11 @@
 # Fuentes de Santa Oliva
 
+## Referencias de la R11
+
+Las cuatro vistas del jugador delimitan los cambios. [CAMI.md](CAMI.md) enlaza las referencias de Google Street View de junio de 2024 en Garraf y marzo de 2025 en Vallès, la planta municipal de febrero de 2009, las ortofotos del ICGC y una vista histórica del Portal. La cobertura varía por calle. Los enlaces por coordenadas pueden abrir panorámicas posteriores.
+
+Las fotografías sirven para situar las piezas y estimar sus proporciones. La fuente, las letras, los carteles, la ornamentación de hierro y los reflejos son dibujos y mallas propios. Las ortofotos y las panorámicas de Google quedan fuera de los materiales del juego.
+
 ## Referencias de la R10
 
 Las tres capturas del jugador localizaron la casa del carrer Vallès, la rampa del paseo y la entrada del carrer del Mestre Joan Llongueras. Las [cuatro vistas de Street View](RAMPA.md) consultadas corresponden a marzo de 2025. El enlace por coordenadas puede abrir una toma posterior. Las imágenes se usaron para interpretación visual y quedan fuera del BSP y del repositorio.

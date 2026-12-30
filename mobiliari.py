@@ -4,8 +4,8 @@ La vista de Vallès aportada por el usuario muestra los bancos de listones
 oscuros, dos juntos y uno separado junto a la valla, más una hilera en el
 arranque de la curva de piedra. El recuento en segundo plano, las distancias
 y el tipo de papelera se estiman. Los ejes están en la captura 2, como en
-park-props.json. Los dos bancos de Vallès y los dos interiores mantienen sus
-anclajes originales en ese archivo.
+park-props.json. En R11 los bancos exteriores se alinean con los tramos
+del nuevo contorno sin invadir las entradas de Vallès.
 """
 import math
 
@@ -18,9 +18,9 @@ def _seat(name, center, axis, faces):
 
 
 BENCHES = (
-    _seat("banco-valla-1", (529.7,240.2), (522,234,536,271), (554,231)),
-    _seat("banco-valla-2", (533.32,249.77), (522,234,536,271), (554,242)),
-    _seat("banco-valla-3", (542.7,275.6), (536,271,544,297), (555,272)),
+    _seat("banco-valla-1", (512.95,235.6), (504,225,519,264), (554,220)),
+    _seat("banco-valla-2", (516.73,245.4), (504,225,519,264), (554,231)),
+    _seat("banco-valla-3", (523.78,263.7), (504,225,519,264), (555,252)),
     _seat("banco-curva-1", (542.04,316.69), (549,317,536,327), (530,301)),
     _seat("banco-curva-2", (533.32,323.4), (537.17,320.44,530.10,327.03), (521,310)),
     _seat("banco-curva-3", (526.13,331.71), (536,327,525,340), (510,318)),
@@ -33,7 +33,7 @@ BINS = (
     dict(id="papelera-rampa", kind="bin", model="paperera_passeig",
          center=(561,188), axis=(568.5,169,565.5,202), faces=(540,186)),
     dict(id="papelera-valla", kind="bin", model="paperera_passeig",
-         center=(526.2,231), axis=(522,234,536,271), faces=(554,220)),
+         center=(509.45,226.75), axis=(504,225,519,264), faces=(554,210)),
     dict(id="papelera-curva", kind="bin", model="paperera_passeig",
          center=(549.88,309.78), axis=(560,306,549,317), faces=(537,297)),
 )

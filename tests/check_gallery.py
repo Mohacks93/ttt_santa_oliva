@@ -26,7 +26,7 @@ def check_furniture(lua, html):
         if data.get("classname") == "func_door_rotating" and data.get("targetname", "").startswith("porta_jocs_"):
             doors.append(data["targetname"].removeprefix("porta_jocs_"))
         model = Path(data.get("model", "")).stem
-        if model in ("escala_pati", "font_valles", "reixa_font"):
+        if model in ("escala_pati", "font_valles", "reixa_font", "font_porxo"):
             models[model] += 1
         if model not in ("banc_llistons", "banc_passeig", "paperera_passeig"):
             continue
@@ -35,7 +35,7 @@ def check_furniture(lua, html):
         positions[group].append(tuple(map(float, (data["origin"]+" "+data["angles"]).split())))
     assert models["banc_llistons"] + models["banc_passeig"] == 25, models
     assert models["paperera_passeig"] == 4, models
-    assert all(models[name]==1 for name in ("escala_pati","font_valles","reixa_font")), models
+    assert all(models[name]==1 for name in ("escala_pati","font_valles","reixa_font","font_porxo")), models
     assert sorted(doors) == ["centre", "est", "nord"], doors
     assert sorted(re.findall(r'id="gate-([a-z]+)"', html)) == sorted(doors)
     for group, end in (("bins", "local seats = {"), ("seats", "local count, low")):
@@ -46,36 +46,35 @@ def check_furniture(lua, html):
 
 def main():
     current = cameras('capture_casas.lua')
-    assert current == cameras('capture_base_r9.lua')
+    assert current == cameras('capture_base_r10.lua')
     slugs = re.findall(r'\{"(\d\d-[a-z]+)"', current)
     assert len(set(slugs)) == 15
     html = (ROOT / 'Comparar.html').read_text(encoding='utf-8')
-    from build_plan import RAMP, FOUNTAIN, SERIES, fountain_geometry, ramp_geometry, render, render_results
+    from build_plan import ROUTES, SERIES, route_geometry, render, render_results
     assert render() in html, "Regenera el plano con tests/build_plan.py"
     assert render_results() in html and "Pendiente</td>" not in html, "Regenera la tabla con tests/build_plan.py"
     assert slugs == re.findall(r"\['(\d\d-[a-z]+)'", html)
-    for kind, count in (("gate", 3), ("seat", 25), ("bin", 4), ("pin", 2)):
+    for kind, count in (("gate", 3), ("seat", 25), ("bin", 4), ("pin", 2), ("game", 6)):
         assert html.count(f'class="{kind}"') == count, kind
-    for part in ("boundary-r10", "pin-font_valles", "pin-escala_pati", "ramp", "gates"):
+    for part in ("boundary-r11", "pin-font_porxo", "pin-escala", "cami", "gates"):
         assert f'id="{part}"' in html, part
-    previous = (ROOT / 'CompararR9.html').read_text(encoding="utf-8")
-    old_links = re.findall(r'href="CompararR9.html#([^"]+)"', html)
-    assert len(set(old_links))==3 and all(f"['{slug}'" in previous for slug in old_links)
+    for revision in (8, 9, 10):
+        archive = f'CompararR{revision}.html'
+        assert (ROOT / archive).is_file() and f'href="{archive}"' in html
     routes = re.findall(r'data-route="([^"]+)"', html)
-    assert routes == list(RAMP) + list(FOUNTAIN)
+    assert routes == list(ROUTES)
     assert all(f'id="route-{route}"' in html for route in routes)
     assert all(slug in slugs for slug in re.findall(r'href="#([^"]+)"', html))
     lua = (ROOT/'tests/capture_casas.lua').read_text(encoding='utf-8-sig')
     check_furniture(lua, html)
-    for folder, script in zip(SERIES, ('capture_base_r9.lua','capture_casas.lua')):
+    for folder, script in zip(SERIES, ('capture_base_r10.lua','capture_casas.lua')):
         path = ROOT / 'capturas' / folder
         assert 'capturas/' + folder + '/' in html
         log = (path/'prueba-motor.txt').read_text(encoding="utf-8-sig")
         assert "SANTA_CAPTURE_DONE 15" in log
         assert f'capturas/{folder}/prueba-motor.txt' in html
         checks = (ROOT / 'tests' / script).read_text(encoding='utf-8-sig')
-        assert ramp_geometry(lua)==ramp_geometry(checks)
-        assert fountain_geometry(lua)==fountain_geometry(checks)
+        assert route_geometry(lua)==route_geometry(checks)
         expected_routes = set(re.findall(r'walk\("([^"]+)",', checks))
         expected_routes.update(prefix+name for prefix in ("jocs_", "tornar_")
                                for name in ("nord", "centre", "est"))
@@ -84,8 +83,13 @@ def main():
         assert set(routes) <= expected_routes == observed, (folder, expected_routes ^ observed)
         assert len(results)==len(observed), "Recorridos duplicados"
         blocked = {name for name, result in results if result == 'BLOCKED'}
-        if folder == 'base-r9':
-            assert {"rampa_final","rampa_final_inv","font_pas"} <= blocked, (folder, blocked)
+        risers = re.findall(r'^SANTA_RISER x=(\d+) hit=true material=(\S+)',log,re.M)
+        assert [int(x) for x,_ in risers] == [503,506,510,514,517]
+        expected = "TOOLS/TOOLSNODRAW" if folder == 'base-r10' else "santa_oliva/coping"
+        assert all(mat == expected for _,mat in risers), (folder,risers)
+        assert len(results) >= 80
+        if folder == 'base-r10':
+            assert {"cami_1","cami_2","baixada","font_porxo"} <= blocked, (folder, blocked)
         else:
             assert not blocked, (folder, blocked)
         for slug in slugs:

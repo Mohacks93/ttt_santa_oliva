@@ -96,7 +96,12 @@ def check_north(survey):
             for area in (survey.perimeter,old,survey.player_boundary)]
     assert .91 < widths[0] < .93 and 2.71 < widths[1] < 2.73 and 6.38 < widths[2] < 6.39, widths
     assert old.difference(survey.player_boundary).area < 1e-8
-    added=survey.player_boundary.area-old.area
+    north=survey.perimeter.union(Polygon([survey.pixel(p) for p in
+          json.loads((ROOT/"geodatos/perimeter.geojson").read_text())["properties"]["north_player_clip"]["extension"]]))
+    added=north.area-old.area
+    assert survey.player_boundary.contains(LineString([survey.pixel(q) for q in
+        ((570,456),(599,454))]).buffer(.125+16*.0254*sqrt(2)))
+    print(f"Acera del Porxo, +{survey.player_boundary.area-north.area:.2f} m² de margen")
     assert 167.5 < added < 167.6
     for segment in (((600,104),(604,57)),((546,104),(596,65)),((569,82),(616,82))):
         swept=LineString([survey.pixel(p) for p in segment]).buffer(.125+16*.0254*sqrt(2))
@@ -156,6 +161,11 @@ def check_engine(survey, log):
             a,b=profile(key)
             c,d=profile(key+"_inv")
             assert abs(a-d)<.01 and abs(b-c)<.01,(key,a,b,c,d)
+    if "font_porxo.mdl" in data:
+        for name in ("baixada","enllac","font_porxo",*(f"cami_{i}" for i in range(1,7))):
+            expected.update((name,name+"_inv"))
+        risers=re.findall(r"^SANTA_RISER x=(\d+) hit=true material=santa_oliva/coping",data,re.M|re.I)
+        assert risers==["503","506","510","514","517"],risers
     assert labels == expected, (expected - labels, labels - expected)
     assert len(routes) == len(expected), "Recorridos duplicados en el registro"
     assert all(" OK " in line for line in routes), routes

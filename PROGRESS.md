@@ -1,8 +1,26 @@
 # Estado de Santa Oliva
 
+## R11 · Camino de Garraf y entrada del Porxo
+
+[Comparador](Comparar.html) · [Medidas y fuentes](CAMI.md) · [Control en R10](capturas/base-r10/prueba-motor.txt) · [Registro de R11](capturas/revision-cami/prueba-motor.txt)
+
+El camino discurre bajo los árboles de Garraf y tiene una escalera lateral hacia la placeta. La escalera del mirador conserva sus cotas y muestra el frente de piedra del último escalón. Los seis juegos se orientan según las vistas de Vallès y el arbolado. Se ampliaron el paso y el pavimento junto a la nueva fuente del Porxo y se detallaron el pilar, el ventanal, el espejo y las placas.
+
+| Prueba en Sandbox | R10 | R11 |
+|---|---:|---:|
+| Trayectos bloqueados de los 80 ensayados | 12 | 0 |
+| Puntos del escalón con piedra visible | 0 de 5 | 5 de 5 |
+| Área del frente sin cubrir en el BSP | 0,5064 m² | 0 m² |
+
+Se revisan 13 cotas, 108 apoyos de bancos y papeleras, el paso en ambos sentidos por las tres puertas y los 749 recursos incrustados. Los resultados comparan el BSP con el proyecto. El ajuste a la situación real depende de la cobertura y de la fecha de las imágenes.
+
+El compilador utiliza 63.604 de los 65.536 planos de Source. Para dejar margen se simplificaron las calles y cubiertas lejanas y se omitieron construcciones pequeñas fuera del área de juego. El VMF conserva los 29 frentes de calle detallados y 246 partes catastrales.
+
+El BSP con iluminación LDR y HDR ocupa 103.869.324 bytes. SHA-256 `C90E0351609D8F2A025B48515FFEC1F2731F14E8AD93006047183D3C4D54D1EC`. El registro de compilación incluye avisos por `cfg/mount.cfg`, `lights.rad` y 46 mensajes de subdivisiones de luz sin área entre las dos pasadas de VRAD. Estos avisos no detuvieron la generación del BSP.
+
 ## R10 · Escalera del patio, rampa y fuente de Vallès
 
-[Comparador](Comparar.html) · [Medidas y referencias](RAMPA.md) · [Control en R9](capturas/base-r9/prueba-motor.txt) · [Registro de R10](capturas/revision-rampa/prueba-motor.txt)
+[Comparador](CompararR10.html) · [Medidas y referencias](RAMPA.md) · [Control en R9](capturas/base-r9/prueba-motor.txt) · [Registro de R10](capturas/revision-rampa/prueba-motor.txt)
 
 La escalera se trasladó al patio de la casa y se reconstruyeron sus dos tramos, el rellano y la puerta lateral. El paseo bajo y la terraza ahora se comunican mediante una rampa continua. Junto al cruce se añadió la fuente del Mestre Joan Llongueras y se recolocaron el banco, las farolas, las señales y los aparcabicis.
 

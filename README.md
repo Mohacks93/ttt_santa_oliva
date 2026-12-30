@@ -1,15 +1,27 @@
 # Santa Oliva para Garry’s Mod
 
+## R11 · Garraf, la escalera del mirador, los juegos y el Porxo
+
+[Comparar las 15 vistas de R10 y R11](Comparar.html) · [Medidas y referencias](CAMI.md) · [Probar el mapa](#probar-el-mapa)
+
+Un camino de losas une el aparcamiento con la placeta por detrás de los árboles de Garraf. Desde la última huella de la escalera del mirador ya se ve el frente de piedra del rellano. Los seis juegos comparten un recinto con tres puertas que se abren y cierran con **E**. La fuente de fundición está a la derecha del Porxo mirando desde Garraf.
+
+| [Camino bajo los árboles](Comparar.html#05-ombra) | [Último peldaño](Comparar.html#02-grao) |
+|---|---|
+| ![Camino detrás de la hilera de Garraf](capturas/revision-cami/05-ombra.jpg) | ![Contrahuella bajo el rellano del mirador](capturas/revision-cami/02-grao.jpg) |
+| [Distribución de los juegos](Comparar.html#03-parc) | [Fuente junto al portal](Comparar.html#13-font) |
+| ![El recinto infantil desde arriba](capturas/revision-cami/03-parc.jpg) | ![Pila con rejilla y grifo de latón](capturas/revision-cami/13-font.jpg) |
+
 ## R10 · Escalera de Vallès, rampa y fuente
 
-[Ver las 15 comparaciones entre R9 y R10](Comparar.html) · [Medidas y referencias](RAMPA.md) · [Probar el mapa](#probar-el-mapa)
+[Ver las 15 comparaciones entre R9 y R10](CompararR10.html) · [Medidas y referencias](RAMPA.md) · [Probar el mapa](#probar-el-mapa)
 
 La escalera de la casa gira dentro del patio y deja la acera libre. Desde los juegos se puede subir a la terraza del Porxo entre los dos muros de piedra y volver por la misma rampa. La fuente del Mestre Joan Llongueras queda junto al banco del acceso norte.
 
-| [Escalera del patio](Comparar.html#04-pati) | [Entrada a la rampa](Comparar.html#06-entrada) |
+| [Escalera del patio](CompararR10.html#04-pati) | [Entrada a la rampa](CompararR10.html#06-entrada) |
 |---|---|
 | ![Escalera en dos tramos tras el cerramiento](capturas/revision-rampa/04-pati.jpg) | ![Rampa vista desde los juegos](capturas/revision-rampa/06-entrada.jpg) |
-| [Bajada desde la terraza](Comparar.html#09-baixada) | [Fuente y desagüe](Comparar.html#11-aigua) |
+| [Bajada desde la terraza](CompararR10.html#09-baixada) | [Fuente y desagüe](CompararR10.html#11-aigua) |
 | ![Conexión de la terraza con el parque](capturas/revision-rampa/09-baixada.jpg) | ![Caño y rejilla de la fuente](capturas/revision-rampa/11-aigua.jpg) |
 
 ## R9 · Puertas del parque y cruce de Vallès
@@ -72,7 +84,7 @@ Abre el comparador desde una copia local del proyecto. Las fotografías de Enfo 
 
 ## Probar el mapa
 
-Para probar la **R10** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r10.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r10`.
+Para probar la **R11** en Sandbox, usa el BSP que acompaña a esta revisión. Si lo guardas como `ttt_santa_oliva_r11.bsp` para conservar una copia anterior, el comando de consola es `map ttt_santa_oliva_r11`.
 
 Con el nombre original, copia `ttt_santa_oliva.bsp` a la carpeta `garrysmod/maps/` y ejecuta `map ttt_santa_oliva` en la consola del juego. El BSP incluye los materiales y los modelos propios del parque. El cielo 2D se carga del contenido base de Garry’s Mod.
 
